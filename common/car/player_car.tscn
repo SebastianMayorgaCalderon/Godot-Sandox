@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cte8l7h3tw6qx"]
+
+[ext_resource type="PackedScene" path="res://common/car/car_model.tscn" id="1_car_model"]
+[ext_resource type="Script" path="res://common/car/player_car_controller.gd" id="2_controller"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/debug_hud/debug_hud.tscn" id="3_hud"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(2, 0.5, 4)
+
+[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930]
+script = ExtResource("2_controller")
+hud_scene = ExtResource("3_hud")
+
+[node name="CarModel" parent="." unique_id=355453166 instance=ExtResource("1_car_model")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1868869879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 7)
+current = true
+
+[node name="Node" type="Node" parent="Camera3D" unique_id=1460851903]
+

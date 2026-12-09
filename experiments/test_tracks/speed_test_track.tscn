@@ -1,0 +1,1501 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="PackedScene" path="res://common/car/player_car.tscn" id="1_player_car"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.32, 0.45, 0.28, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector3(300, 1, 1200)
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(300, 1, 1200)
+
+[sub_resource type="StandardMaterial3D" id="Mat_road"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+
+[sub_resource type="PlaneMesh" id="Mesh_road"]
+material = SubResource("Mat_road")
+size = Vector2(14, 1100)
+
+[sub_resource type="StandardMaterial3D" id="Mat_post"]
+albedo_color = Color(0.92, 0.92, 0.92, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("Mat_post")
+size = Vector3(1, 1.5, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_marker"]
+albedo_color = Color(0.85, 0.15, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_marker"]
+material = SubResource("Mat_marker")
+size = Vector3(1.5, 4, 1.5)
+
+[sub_resource type="BoxMesh" id="Mesh_field"]
+size = Vector3(3, 3, 3)
+
+[node name="SpeedTestTrack" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 20, 0)
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -550)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Mesh_ground")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Shape_ground")
+
+[node name="Road" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -540)
+mesh = SubResource("Mesh_road")
+
+[node name="PlayerCar" parent="." instance=ExtResource("1_player_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="RoadPosts" type="Node3D" parent="."]
+
+[node name="FieldBoxes" type="Node3D" parent="."]
+[node name="Post_10m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -10)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_10m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -10)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_20m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -20)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_20m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -20)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_30m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -30)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_30m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -30)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_40m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -40)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_40m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -40)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_50m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -50)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_50m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -50)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_60m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -60)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_60m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -60)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_70m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -70)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_70m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -70)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_80m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -80)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_80m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -80)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_90m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -90)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_90m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -90)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_100m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -100)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_100m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -100)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_110m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -110)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_110m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -110)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_120m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -120)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_120m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -120)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_130m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -130)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_130m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -130)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_140m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -140)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_140m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -140)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_150m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -150)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_150m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -150)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_160m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -160)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_160m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -160)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_170m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -170)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_170m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -170)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_180m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -180)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_180m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -180)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_190m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -190)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_190m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -190)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_200m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -200)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_200m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -200)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_210m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -210)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_210m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -210)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_220m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -220)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_220m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -220)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_230m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -230)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_230m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -230)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_240m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -240)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_240m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -240)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_250m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -250)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_250m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -250)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_260m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -260)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_260m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -260)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_270m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -270)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_270m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -270)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_280m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -280)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_280m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -280)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_290m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -290)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_290m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -290)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_300m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -300)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_300m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -300)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_310m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -310)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_310m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -310)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_320m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -320)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_320m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -320)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_330m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -330)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_330m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -330)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_340m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -340)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_340m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -340)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_350m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -350)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_350m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -350)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_360m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -360)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_360m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -360)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_370m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -370)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_370m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -370)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_380m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -380)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_380m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -380)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_390m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -390)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_390m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -390)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_400m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -400)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_400m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -400)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_410m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -410)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_410m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -410)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_420m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -420)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_420m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -420)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_430m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -430)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_430m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -430)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_440m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -440)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_440m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -440)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_450m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -450)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_450m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -450)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_460m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -460)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_460m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -460)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_470m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -470)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_470m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -470)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_480m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -480)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_480m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -480)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_490m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -490)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_490m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -490)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_500m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -500)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_500m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -500)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_510m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -510)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_510m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -510)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_520m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -520)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_520m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -520)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_530m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -530)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_530m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -530)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_540m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -540)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_540m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -540)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_550m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -550)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_550m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -550)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_560m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -560)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_560m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -560)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_570m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -570)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_570m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -570)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_580m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -580)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_580m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -580)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_590m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -590)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_590m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -590)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_600m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -600)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_600m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -600)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_610m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -610)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_610m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -610)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_620m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -620)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_620m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -620)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_630m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -630)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_630m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -630)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_640m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -640)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_640m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -640)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_650m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -650)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_650m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -650)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_660m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -660)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_660m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -660)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_670m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -670)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_670m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -670)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_680m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -680)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_680m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -680)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_690m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -690)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_690m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -690)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_700m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -700)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_700m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -700)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_710m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -710)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_710m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -710)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_720m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -720)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_720m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -720)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_730m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -730)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_730m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -730)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_740m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -740)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_740m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -740)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_750m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -750)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_750m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -750)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_760m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -760)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_760m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -760)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_770m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -770)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_770m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -770)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_780m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -780)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_780m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -780)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_790m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -790)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_790m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -790)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_800m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -800)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_800m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -800)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_810m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -810)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_810m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -810)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_820m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -820)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_820m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -820)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_830m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -830)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_830m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -830)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_840m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -840)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_840m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -840)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_850m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -850)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_850m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -850)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_860m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -860)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_860m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -860)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_870m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -870)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_870m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -870)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_880m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -880)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_880m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -880)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_890m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -890)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_890m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -890)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_900m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -900)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_900m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -900)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_910m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -910)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_910m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -910)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_920m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -920)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_920m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -920)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_930m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -930)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_930m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -930)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_940m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -940)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_940m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -940)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_950m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -950)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_950m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -950)
+mesh = SubResource("Mesh_marker")
+
+[node name="Post_960m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -960)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_960m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -960)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_970m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -970)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_970m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -970)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_980m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -980)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_980m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -980)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_990m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.75, -990)
+mesh = SubResource("Mesh_post")
+
+[node name="Post_990m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.75, -990)
+mesh = SubResource("Mesh_post")
+
+[node name="Marker_1000m_L" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -1000)
+mesh = SubResource("Mesh_marker")
+
+[node name="Marker_1000m_R" type="MeshInstance3D" parent="RoadPosts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, -1000)
+mesh = SubResource("Mesh_marker")
+
+[node name="Box_-120_0" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, 0)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_40" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -40)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_80" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -80)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_120" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -120)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_160" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -160)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_200" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -200)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_240" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -240)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_280" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -280)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_320" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -320)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_360" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -360)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_400" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -400)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_440" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -440)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_480" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -480)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_520" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -520)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_560" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -560)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_600" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -600)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_640" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -640)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_680" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -680)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_720" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -720)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_760" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -760)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_800" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -800)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_840" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -840)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_880" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -880)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_920" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -920)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_960" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -960)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-120_1000" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 1.5, -1000)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_0" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, 0)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_40" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -40)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_80" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -80)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_120" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -120)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_160" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -160)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_200" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -200)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_240" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -240)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_280" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -280)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_320" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -320)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_360" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -360)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_400" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -400)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_440" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -440)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_480" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -480)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_520" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -520)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_560" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -560)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_600" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -600)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_640" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -640)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_680" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -680)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_720" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -720)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_760" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -760)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_800" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -800)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_840" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -840)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_880" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -880)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_920" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -920)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_960" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -960)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-80_1000" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 1.5, -1000)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_0" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, 0)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_40" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -40)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_80" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -80)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_120" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -120)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_160" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -160)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_200" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -200)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_240" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -240)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_280" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -280)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_320" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -320)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_360" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -360)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_400" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -400)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_440" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -440)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_480" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -480)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_520" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -520)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_560" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -560)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_600" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -600)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_640" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -640)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_680" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -680)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_720" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -720)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_760" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -760)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_800" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -800)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_840" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -840)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_880" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -880)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_920" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -920)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_960" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -960)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_-40_1000" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.5, -1000)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_0" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, 0)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_40" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -40)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_80" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -80)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_120" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -120)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_160" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -160)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_200" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -200)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_240" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -240)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_280" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -280)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_320" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -320)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_360" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -360)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_400" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -400)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_440" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -440)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_480" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -480)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_520" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -520)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_560" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -560)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_600" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -600)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_640" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -640)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_680" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -680)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_720" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -720)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_760" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -760)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_800" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -800)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_840" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -840)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_880" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -880)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_920" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -920)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_960" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -960)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_40_1000" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.5, -1000)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_0" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, 0)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_40" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -40)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_80" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -80)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_120" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -120)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_160" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -160)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_200" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -200)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_240" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -240)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_280" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -280)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_320" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -320)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_360" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -360)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_400" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -400)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_440" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -440)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_480" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -480)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_520" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -520)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_560" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -560)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_600" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -600)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_640" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -640)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_680" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -680)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_720" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -720)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_760" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -760)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_800" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -800)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_840" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -840)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_880" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -880)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_920" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -920)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_960" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -960)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_80_1000" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.5, -1000)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_0" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, 0)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_40" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -40)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_80" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -80)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_120" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -120)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_160" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -160)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_200" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -200)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_240" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -240)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_280" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -280)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_320" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -320)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_360" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -360)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_400" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -400)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_440" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -440)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_480" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -480)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_520" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -520)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_560" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -560)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_600" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -600)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_640" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -640)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_680" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -680)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_720" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -720)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_760" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -760)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_800" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -800)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_840" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -840)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_880" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -880)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_920" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -920)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_960" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -960)
+mesh = SubResource("Mesh_field")
+
+[node name="Box_120_1000" type="MeshInstance3D" parent="FieldBoxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 1.5, -1000)
+mesh = SubResource("Mesh_field")
+
