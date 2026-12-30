@@ -25,8 +25,7 @@ func _on_commands_applied(commands: CarCommands) -> void:
 
 func _on_drift_updated(is_drifting: bool, slip_angle: float, duration: float) -> void:
 	if is_drifting:
-		var side := "izquierda" if slip_angle > 0.0 else "derecha"
-		_drift_label.text = "DERRAPE %s %d°  %.1f s" % [side, roundi(absf(rad_to_deg(slip_angle))), duration]
+		_drift_label.text = "DERRAPE %d°  %.1f s" % [roundi(absf(rad_to_deg(slip_angle))), duration]
 	else:
 		_drift_label.text = "Último derrape: %.1f s" % duration
 

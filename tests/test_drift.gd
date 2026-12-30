@@ -1,5 +1,5 @@
 extends "res://tests/car_test.gd"
-## Automatic checks for KAN-15. Run from the project folder with:
+## Automatic checks for the drift and the 360 spin. Run from the project folder with:
 ##   godot --headless --fixed-fps 60 --path . -s tests/test_drift.gd
 
 const LEFT := 1.0
@@ -15,6 +15,10 @@ func _run_tests() -> void:
 	await _test_braking_ends_drift()
 	await _test_reset_ends_drift()
 	await _test_full_spin_keeps_travel_direction()
+	await _test_handbrake_tap_spins_once()
+	await _test_holding_handbrake_keeps_spinning()
+	await _test_spin_lands_forward_without_drift()
+	await _test_spin_needs_speed_and_drift()
 	await _test_skid_marks()
 	await _test_zigzag_fits_in_lane()
 
@@ -131,6 +135,81 @@ func _test_full_spin_keeps_travel_direction() -> void:
 	_car.drift_turn = original[0]
 	_car.drift_turn_tight = original[1]
 	_car.drift_response = original[2]
+
+
+func _test_handbrake_tap_spins_once() -> void:
+	for side: float in [LEFT, RIGHT]:
+		await _reach_top_speed()
+		_hold_drift(side)
+		await _ticks(5)
+		_driver.commands.steer = 0.0
+		await _ticks(40)
+		var travel := _car.get_travel_yaw()
+		var result := await _spin(3)
+		_check("tap on side %+d turns once" % side, absf(rad_to_deg(result.turned) * side - 360.0) < 5.0, rad_to_deg(result.turned))
+		_check("tap on side %+d takes about 1 s" % side, result.seconds > 0.8 and result.seconds < 1.4, result.seconds)
+		_check("spin on side %+d never jumps" % side, result.biggest_step < 10.0, result.biggest_step)
+		_check("spin on side %+d slides straight" % side, absf(angle_difference(travel, result.travel)) < 0.03)
+		_check("spin on side %+d keeps its speed" % side, is_equal_approx(_speed, 40.0), _speed)
+		_check("spin on side %+d lands in the drift" % side, _car.is_drifting())
+
+
+func _test_holding_handbrake_keeps_spinning() -> void:
+	await _reach_top_speed()
+	_hold_drift(LEFT)
+	await _ticks(30)
+	var result := await _spin(120)
+	var turns: float = result.turned / TAU
+	_check("holding it for 2 s spins more than 2 turns", turns > 2.0, turns)
+
+
+func _test_spin_lands_forward_without_drift() -> void:
+	await _reach_top_speed()
+	_hold_drift(LEFT)
+	await _ticks(30)
+	_driver.commands.handbrake = true
+	await _ticks(10)
+	_driver.commands = CarCommands.new()
+	_driver.commands.throttle = 1.0
+	await _seconds_until(func() -> bool: return not _car.is_spinning())
+	await _ticks(2)
+	_check("lands facing forward", absf(rad_to_deg(_car.get_slip_angle())) < 1.0 and not _car.is_drifting(), rad_to_deg(_car.get_slip_angle()))
+
+
+func _test_spin_needs_speed_and_drift() -> void:
+	await _reach_top_speed()
+	_driver.commands.handbrake = true
+	_driver.commands.steer = LEFT
+	await _ticks(10)
+	_check("no spin without a drift", not _car.is_spinning())
+
+	await _restart()
+	_driver.commands.throttle = 1.0
+	await _seconds_until(func() -> bool: return _speed >= 20.0)
+	_hold_drift(LEFT)
+	_driver.commands.throttle = 0.0
+	_driver.commands.handbrake = true
+	await _ticks(10)
+	_check("no spin at 72 km/h, it brakes", not _car.is_spinning() and _speed < 17.0, _speed)
+
+
+## Pulls the handbrake for [param held_ticks] and measures the whole spin.
+func _spin(held_ticks: int) -> Dictionary:
+	var turned := 0.0
+	var biggest_step := 0.0
+	var ticks := 0
+	var last_yaw := _car.global_rotation.y
+	_driver.commands.handbrake = true
+	while ticks < 600 and (ticks <= held_ticks or _car.is_spinning()):
+		await _ticks(1)
+		ticks += 1
+		if ticks == held_ticks:
+			_driver.commands.handbrake = false
+		var step := angle_difference(last_yaw, _car.global_rotation.y)
+		last_yaw = _car.global_rotation.y
+		turned += step
+		biggest_step = maxf(biggest_step, absf(rad_to_deg(step)))
+	return {turned = turned, biggest_step = biggest_step, seconds = ticks * TICK, travel = _car.get_travel_yaw()}
 
 
 func _test_skid_marks() -> void:

@@ -56,6 +56,11 @@ signal teleported
 @export var drift_response: float = 8.0      ## Higher = the car swings to its angle faster.
 @export var drift_recovery_time: float = 0.3 ## Seconds to grip again after a release.
 
+@export_group("Spin")
+@export var spin_min_speed: float = 27.8     ## Needed to spin. 27.8 m/s = 100 km/h
+@export var spin_rate: float = 7.5           ## Fastest rotation, in rad/s. 6.28 = one turn per second.
+@export var spin_acceleration: float = 25.0  ## How fast the rotation builds up, in rad/s per second.
+
 @export_group("Misc")
 @export var gravity: float = 20.0
 
@@ -69,6 +74,9 @@ var _travel_yaw: float = 0.0       ## Direction of movement, in radians around Y
 var _drift_side: float = 0.0       ## 1 = left, -1 = right, 0 = not drifting.
 var _drift_duration: float = 0.0
 var _recovery_rate: float = 0.0    ## rad/s at which the slip angle closes after a drift.
+var _is_spinning: bool = false
+var _spin_velocity: float = 0.0    ## Current rotation, in rad/s towards the drift side.
+var _spin_angle: float = 0.0       ## Like the slip angle, but goes past 180 degrees.
 
 
 func _ready() -> void:
@@ -79,9 +87,12 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var previous_speed := _speed
 	var commands := _read_commands()
-	_update_speed(commands, delta)
 	_update_drift_state(commands, delta)
-	if is_drifting():
+	_update_spin_state(commands)
+	_update_speed(commands, delta)
+	if _is_spinning:
+		_rotate_spinning(commands, delta)
+	elif is_drifting():
 		_steer_drifting(commands.steer, delta)
 	else:
 		_steer_gripping(commands.steer, delta)
@@ -100,12 +111,17 @@ func reset_to(target: Transform3D) -> void:
 	_travel_yaw = global_rotation.y
 	_drift_side = 0.0
 	_drift_duration = 0.0
+	_is_spinning = false
 	speed_changed.emit(_speed)
 	teleported.emit()
 
 
 func is_drifting() -> bool:
 	return _drift_side != 0.0
+
+
+func is_spinning() -> bool:
+	return _is_spinning
 
 
 ## Angle from where the car travels to where it faces, in radians. + = left.
@@ -149,7 +165,8 @@ func _update_speed(commands: CarCommands, delta: float) -> void:
 	else:
 		_speed = move_toward(_speed, 0.0, coast_drag * delta)
 
-	if commands.handbrake:
+	# During a spin the handbrake rotates the car instead of slowing it down.
+	if commands.handbrake and not _is_spinning:
 		_speed = move_toward(_speed, 0.0, handbrake_drag * delta)
 
 
@@ -167,7 +184,8 @@ func _drive_towards(target_speed: float, strength: float, delta: float) -> float
 ## and a new press.
 func _update_drift_state(commands: CarCommands, delta: float) -> void:
 	if is_drifting():
-		if commands.drift and _speed >= drift_end_speed:
+		# A spin always finishes its turn, even if the drift button is released.
+		if (commands.drift or _is_spinning) and _speed >= drift_end_speed:
 			_drift_duration += delta
 		else:
 			_drift_side = 0.0
@@ -190,6 +208,41 @@ func _steer_drifting(steer_input: float, delta: float) -> void:
 
 	_travel_yaw = wrapf(_travel_yaw + turn * _drift_side * delta, -PI, PI)
 	global_rotation.y = _travel_yaw + slip
+
+
+## Pulling the handbrake in a fast drift breaks the last bit of grip.
+func _update_spin_state(commands: CarCommands) -> void:
+	if not is_drifting():
+		_is_spinning = false
+	elif not _is_spinning and commands.handbrake and _speed >= spin_min_speed:
+		_is_spinning = true
+		_spin_velocity = 0.0
+		_spin_angle = get_slip_angle() * _drift_side
+
+
+## The car rotates freely while it keeps sliding in a straight line.
+## Holding the handbrake keeps it spinning. Letting go finishes the turn and
+## lands back in the drift, or facing forward if the drift was released too.
+func _rotate_spinning(commands: CarCommands, delta: float) -> void:
+	var landing_angle := TAU + (drift_angle if commands.drift else 0.0)
+	var remaining := landing_angle - _spin_angle
+
+	var target_velocity := spin_rate
+	if not commands.handbrake:
+		# Slow down near the end, so the car settles instead of stopping dead.
+		target_velocity = clampf(remaining * drift_response, 1.0, spin_rate)
+	_spin_velocity = move_toward(_spin_velocity, target_velocity, spin_acceleration * delta)
+	_spin_velocity = minf(_spin_velocity, target_velocity)
+	_spin_angle += _spin_velocity * delta
+
+	if _spin_angle >= landing_angle:
+		if commands.handbrake:
+			_spin_angle -= TAU
+		else:
+			_spin_angle = landing_angle
+			_is_spinning = false
+
+	global_rotation.y = _travel_yaw + _spin_angle * _drift_side
 
 
 func _pick_by_steer(steer_into: float, open: float, neutral: float, tight: float) -> float:

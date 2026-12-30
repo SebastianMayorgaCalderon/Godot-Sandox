@@ -15,9 +15,18 @@ than driving straight. No score, rivals or crash penalties yet.
 - To switch sides, release and press again while steering the other way.
 - After a release, the car lines up with where it faces in about 0.3 seconds.
 - Drifting never costs speed by itself.
-- The car **faces** one way and **travels** another. The two must be fully independent, so 360s are possible in v5.
+- The car **faces** one way and **travels** another. The two must be fully independent, so the car can spin.
 - The drift pushes the car sideways. On a straight, the player runs out of road and has to switch sides.
 - Drifting on straights and zigzagging are encouraged.
+
+## 360 spin
+
+Physics only. Points, levels and bad landings come in v5.
+
+- Pull the handbrake during a drift, at 100 km/h or more. Slower than that, it just brakes.
+- The car spins towards the drift side and keeps sliding straight, with no steering and no speed lost.
+- A tap spins once, in a little over 1 second. Holding it keeps spinning, and letting go finishes the turn.
+- It lands back in the drift, or facing forward if the drift button was released.
 
 ## Drift levels and boost
 

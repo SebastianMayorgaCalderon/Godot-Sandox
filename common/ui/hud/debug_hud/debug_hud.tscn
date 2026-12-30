@@ -50,6 +50,6 @@ text = "W / gatillo derecho: acelerar
 S / gatillo izquierdo: frenar y reversa
 A, D / stick izquierdo: girar
 Espacio + girar / botón superior derecho + girar: drift (a 50 km/h o más)
-Shift / botón superior izquierdo: freno de mano
+Shift / botón superior izquierdo: freno de mano; en un drift a 100 km/h o más: giro de 360°
 R / botón frontal inferior: volver al inicio"
 vertical_alignment = 2

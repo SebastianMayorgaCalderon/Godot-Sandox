@@ -26,6 +26,9 @@ Optional extra: a bonus for pressing the buttons on the beat of the music.
 Going backwards is normally a mistake. Done on purpose, it is the best move in
 the game.
 
+The spin itself already works since v1. This version adds the level needed to
+start it, its rewards and the risk of a bad landing.
+
 **How:** at level 2 or higher, steer into the drift and pull the handbrake.
 
 - The car keeps sliding in the same direction for about 1 second, with **no steering**.
