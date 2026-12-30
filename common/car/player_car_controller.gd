@@ -3,7 +3,11 @@ extends CharacterBody3D
 ## Simple arcade driving for prototyping.
 ##
 ## Not physics-accurate on purpose: speed is a single signed number
-## (+ forward, - reverse) pushed along the car's forward direction (-Z).
+## (+ forward, - reverse) pushed along the direction the car travels.
+##
+## The car faces one way ([code]global_rotation.y[/code]) and travels another
+## ([member _travel_yaw]). The difference is the slip angle: 0 when driving
+## normally, and what makes a drift look and feel like a drift.
 ##
 ## The car never reads the keyboard or gamepad. It asks its
 ## [member input_source] for [CarCommands], so players, recordings and rivals
@@ -14,6 +18,14 @@ signal speed_changed(speed_mps: float)
 
 ## Emitted every physics frame with the commands the car just followed.
 signal commands_applied(commands: CarCommands)
+
+## Emitted every physics frame. [param slip_angle] is in radians, + = facing
+## left of the travel direction. [param duration] is in seconds and keeps the
+## last drift's value after it ends.
+signal drift_updated(is_drifting: bool, slip_angle: float, duration: float)
+
+## Emitted when the car is placed somewhere else instead of driving there.
+signal teleported
 
 ## Who is driving. Without one, the car just coasts to a stop.
 @export var input_source: CarInput
@@ -30,6 +42,20 @@ signal commands_applied(commands: CarCommands)
 @export var turn_speed: float = 2.0          ## rad/s at full steering.
 @export var full_steer_speed: float = 8.0    ## Below this speed steering is reduced.
 
+@export_group("Drift")
+@export var drift_min_speed: float = 13.9    ## Needed to start a drift. 13.9 m/s = 50 km/h
+@export var drift_end_speed: float = 8.0     ## Going slower than this ends the drift.
+## How far the car points away from where it travels.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var drift_angle: float = deg_to_rad(35.0)
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var drift_angle_tight: float = deg_to_rad(50.0) ## Steering into the drift.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var drift_angle_open: float = deg_to_rad(20.0)  ## Steering against the drift.
+## How fast the path curves, in rad/s.
+@export var drift_turn: float = 0.8
+@export var drift_turn_tight: float = 1.6    ## Steering into the drift.
+@export var drift_turn_open: float = 0.1     ## Steering against the drift.
+@export var drift_response: float = 8.0      ## Higher = the car swings to its angle faster.
+@export var drift_recovery_time: float = 0.3 ## Seconds to grip again after a release.
+
 @export_group("Misc")
 @export var gravity: float = 20.0
 
@@ -39,9 +65,14 @@ signal commands_applied(commands: CarCommands)
 @export var hud_scene: PackedScene
 
 var _speed: float = 0.0
+var _travel_yaw: float = 0.0       ## Direction of movement, in radians around Y.
+var _drift_side: float = 0.0       ## 1 = left, -1 = right, 0 = not drifting.
+var _drift_duration: float = 0.0
+var _recovery_rate: float = 0.0    ## rad/s at which the slip angle closes after a drift.
 
 
 func _ready() -> void:
+	_travel_yaw = global_rotation.y
 	_spawn_hud()
 
 
@@ -49,9 +80,14 @@ func _physics_process(delta: float) -> void:
 	var previous_speed := _speed
 	var commands := _read_commands()
 	_update_speed(commands, delta)
-	_steer(commands.steer, delta)
+	_update_drift_state(commands, delta)
+	if is_drifting():
+		_steer_drifting(commands.steer, delta)
+	else:
+		_steer_gripping(commands.steer, delta)
 	_move(delta)
 	commands_applied.emit(commands)
+	drift_updated.emit(is_drifting(), get_slip_angle(), _drift_duration)
 	if _speed != previous_speed:
 		speed_changed.emit(_speed)
 
@@ -61,7 +97,25 @@ func reset_to(target: Transform3D) -> void:
 	global_transform = target
 	velocity = Vector3.ZERO
 	_speed = 0.0
+	_travel_yaw = global_rotation.y
+	_drift_side = 0.0
+	_drift_duration = 0.0
 	speed_changed.emit(_speed)
+	teleported.emit()
+
+
+func is_drifting() -> bool:
+	return _drift_side != 0.0
+
+
+## Angle from where the car travels to where it faces, in radians. + = left.
+func get_slip_angle() -> float:
+	return angle_difference(_travel_yaw, global_rotation.y)
+
+
+## Direction the car moves in, in radians around Y.
+func get_travel_yaw() -> float:
+	return _travel_yaw
 
 
 func _read_commands() -> CarCommands:
@@ -109,22 +163,60 @@ func _drive_towards(target_speed: float, strength: float, delta: float) -> float
 	return move_toward(_speed, target_speed, acceleration * strength * delta)
 
 
+## The side is chosen when the drift starts. Switching sides takes a release
+## and a new press.
+func _update_drift_state(commands: CarCommands, delta: float) -> void:
+	if is_drifting():
+		if commands.drift and _speed >= drift_end_speed:
+			_drift_duration += delta
+		else:
+			_drift_side = 0.0
+			_recovery_rate = absf(get_slip_angle()) / drift_recovery_time
+	elif commands.drift and commands.steer != 0.0 and _speed >= drift_min_speed:
+		_drift_side = signf(commands.steer)
+		_drift_duration = 0.0
+
+
+## The path curves gently towards the drift side while the car swings out
+## to its drift angle. Steering picks between the open and tight values.
+func _steer_drifting(steer_input: float, delta: float) -> void:
+	var steer_into := steer_input * _drift_side # 1 = into the drift, -1 = against it.
+	var turn := _pick_by_steer(steer_into, drift_turn_open, drift_turn, drift_turn_tight)
+	var angle := _pick_by_steer(steer_into, drift_angle_open, drift_angle, drift_angle_tight)
+
+	# Same smoothing at any frame rate.
+	var weight := 1.0 - exp(-drift_response * delta)
+	var slip := lerpf(get_slip_angle(), angle * _drift_side, weight)
+
+	_travel_yaw = wrapf(_travel_yaw + turn * _drift_side * delta, -PI, PI)
+	global_rotation.y = _travel_yaw + slip
+
+
+func _pick_by_steer(steer_into: float, open: float, neutral: float, tight: float) -> float:
+	if steer_into >= 0.0:
+		return lerpf(neutral, tight, steer_into)
+	return lerpf(neutral, open, -steer_into)
+
+
 ## Steering scales with speed so the car can't spin in place,
-## and flips when reversing like a real car.
-func _steer(steer_input: float, delta: float) -> void:
+## and flips when reversing like a real car. Any slip angle left over from
+## a drift closes, so the car ends up travelling where it faces.
+func _steer_gripping(steer_input: float, delta: float) -> void:
+	var slip := move_toward(get_slip_angle(), 0.0, _recovery_rate * delta)
 	var speed_factor := clampf(absf(_speed) / full_steer_speed, 0.0, 1.0)
 	var direction := signf(_speed)
 	rotate_y(steer_input * turn_speed * speed_factor * direction * delta)
+	_travel_yaw = wrapf(global_rotation.y - slip, -PI, PI)
 
 
 func _move(delta: float) -> void:
-	var forward := -global_basis.z
-	var new_velocity := forward * _speed
+	var travel_direction := Vector3.FORWARD.rotated(Vector3.UP, _travel_yaw)
+	var new_velocity := travel_direction * _speed
 	new_velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 	velocity = new_velocity
 	move_and_slide()
 
 	# Lose speed when hitting walls: keep only what survived the collision
-	# along the forward direction.
-	var speed_after_collision := absf(velocity.dot(forward))
+	# along the travel direction.
+	var speed_after_collision := absf(velocity.dot(travel_direction))
 	_speed = signf(_speed) * minf(absf(_speed), speed_after_collision)

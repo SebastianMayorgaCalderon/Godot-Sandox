@@ -4,9 +4,23 @@
 [ext_resource type="Script" path="res://common/car/player_car_controller.gd" id="2_controller"]
 [ext_resource type="PackedScene" path="res://common/ui/hud/debug_hud/debug_hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://common/car/input/player_car_input.gd" id="4_player_input"]
+[ext_resource type="Script" path="res://common/car/chase_camera.gd" id="5_camera"]
+[ext_resource type="Script" path="res://common/car/effects/skid_marks.gd" id="6_skid_marks"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4)
+
+[sub_resource type="StandardMaterial3D" id="SkidMaterial"]
+shading_mode = 0
+albedo_color = Color(0.01, 0.01, 0.012, 1)
+
+[sub_resource type="PlaneMesh" id="SkidMesh"]
+material = SubResource("SkidMaterial")
+size = Vector2(1, 1)
+
+[sub_resource type="MultiMesh" id="SkidMultiMesh"]
+transform_format = 1
+mesh = SubResource("SkidMesh")
 
 [node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source")]
 script = ExtResource("2_controller")
@@ -22,9 +36,18 @@ script = ExtResource("4_player_input")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_body")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1868869879]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1868869879 node_paths=PackedStringArray("car")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 7)
 current = true
+script = ExtResource("5_camera")
+car = NodePath("..")
 
 [node name="Node" type="Node" parent="Camera3D" unique_id=1460851903]
+
+[node name="SkidMarks" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("car")]
+cast_shadow = 0
+custom_aabb = AABB(-20000, -1000, -20000, 40000, 2000, 40000)
+multimesh = SubResource("SkidMultiMesh")
+script = ExtResource("6_skid_marks")
+car = NodePath("..")
 

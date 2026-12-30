@@ -16,6 +16,7 @@ extends CanvasLayer
 func bind_to_car(car: PlayerCarController) -> void:
 	car.speed_changed.connect(_on_speed_changed)
 	car.commands_applied.connect(_on_commands_applied)
+	car.drift_updated.connect(_on_drift_updated)
 
 
 ## Override to display speed. [param speed_mps] is signed:
@@ -27,4 +28,11 @@ func _on_speed_changed(_speed_mps: float) -> void:
 ## Override to display what the driver is asking the car to do.
 ## Called every physics frame.
 func _on_commands_applied(_commands: CarCommands) -> void:
+	pass
+
+
+## Override to display the drift. Called every physics frame.
+## [param slip_angle] is in radians, + = left. [param duration] is in seconds
+## and keeps the last drift's value after it ends.
+func _on_drift_updated(_is_drifting: bool, _slip_angle: float, _duration: float) -> void:
 	pass

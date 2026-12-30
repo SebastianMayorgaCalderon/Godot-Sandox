@@ -1,27 +1,11 @@
-extends SceneTree
+extends "res://tests/car_test.gd"
 ## Automatic checks for KAN-13 and KAN-14. Run from the project folder with:
 ##   godot --headless --fixed-fps 60 --path . -s tests/test_flat_plane_and_controls.gd
 
-const PLANE_SCENE := "res://experiments/test_tracks/flat_test_plane/flat_test_plane.tscn"
-const ScriptedCarInput := preload("res://tests/scripted_car_input.gd")
 const KEYBOARD_DEVICE := 16
-const TICK := 1.0 / 60.0
-
-var _plane: FlatTestPlane
-var _car: PlayerCarController
-var _driver: ScriptedCarInput
-var _player_input: CarInput
-var _speed := 0.0
-var _last_commands: CarCommands
-var _failures := 0
 
 
-func _initialize() -> void:
-	_run()
-
-
-func _run() -> void:
-	await _load_plane()
+func _run_tests() -> void:
 	await _test_starts_still_on_the_floor()
 	await _test_acceleration()
 	await _test_coasting()
@@ -31,21 +15,6 @@ func _run() -> void:
 	await _test_handbrake()
 	await _test_edges()
 	await _test_real_controls()
-	print("\n%s" % ("ALL PASSED" if _failures == 0 else "%d FAILED" % _failures))
-	quit(_failures)
-
-
-func _load_plane() -> void:
-	_plane = load(PLANE_SCENE).instantiate()
-	root.add_child(_plane)
-	await _ticks(1)
-	_car = _plane.get_node("%PlayerCar")
-	_car.speed_changed.connect(func(speed: float) -> void: _speed = speed)
-	_car.commands_applied.connect(func(commands: CarCommands) -> void: _last_commands = commands)
-	_player_input = _car.input_source
-	_driver = ScriptedCarInput.new()
-	root.add_child(_driver)
-	_car.input_source = _driver
 
 
 func _test_starts_still_on_the_floor() -> void:
@@ -201,29 +170,3 @@ func _send_axis(axis: JoyAxis, value: float) -> void:
 	event.axis = axis
 	event.axis_value = value
 	Input.parse_input_event(event)
-
-
-func _restart() -> void:
-	_driver.commands = CarCommands.new()
-	_car.reset_to(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.05, 0.0)))
-	await _ticks(10)
-
-
-func _ticks(count: int) -> void:
-	for i in count:
-		await physics_frame
-
-
-## Gives up after 20 simulated seconds.
-func _seconds_until(condition: Callable) -> float:
-	var ticks := 0
-	while not condition.call() and ticks < 1200:
-		await physics_frame
-		ticks += 1
-	return ticks * TICK
-
-
-func _check(description: String, passed: bool, actual: Variant = "") -> void:
-	if not passed:
-		_failures += 1
-	print("%s  %s  %s" % ["ok  " if passed else "FAIL", description, actual])

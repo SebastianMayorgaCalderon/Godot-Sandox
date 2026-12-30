@@ -23,6 +23,7 @@ and this file documents it.
 | `bind_to_car(car: PlayerCarController) -> void` | The car, once, right after adding the HUD to the tree | Usually no. If you do, call `super(car)` first. | Connects the car's signals to the `_on_*` hooks below. |
 | `_on_speed_changed(speed_mps: float) -> void` | Car's `speed_changed` signal | Optional (default does nothing) | Display speed. Signed m/s: `+` forward, `-` reverse. Convert units here, not in the car. |
 | `_on_commands_applied(commands: CarCommands) -> void` | Car's `commands_applied` signal, every physics frame | Optional (default does nothing) | Display what the driver is asking for: throttle, brake, steer, drift, handbrake. |
+| `_on_drift_updated(is_drifting: bool, slip_angle: float, duration: float) -> void` | Car's `drift_updated` signal, every physics frame | Optional (default does nothing) | Display the drift. Angle in radians, `+` left. Duration in seconds; keeps the last drift's value after it ends. |
 
 ### Car signals the HUD listens to
 
@@ -30,12 +31,13 @@ and this file documents it.
 |---|---|
 | `speed_changed(speed_mps: float)` | `_on_speed_changed` |
 | `commands_applied(commands: CarCommands)` | `_on_commands_applied` |
+| `drift_updated(is_drifting: bool, slip_angle: float, duration: float)` | `_on_drift_updated` |
 
 ## Implementations
 
 | Scene | Shows |
 |---|---|
-| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, and the controls. Default for `player_car.tscn`. |
+| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, and the controls. Default for `player_car.tscn`. |
 
 ## Adding a new HUD
 

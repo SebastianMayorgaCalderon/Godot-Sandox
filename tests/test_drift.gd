@@ -1,0 +1,180 @@
+extends "res://tests/car_test.gd"
+## Automatic checks for KAN-15. Run from the project folder with:
+##   godot --headless --fixed-fps 60 --path . -s tests/test_drift.gd
+
+const LEFT := 1.0
+const RIGHT := -1.0
+
+
+func _run_tests() -> void:
+	await _test_faces_and_travels_differently()
+	await _test_steering_tightens_and_opens()
+	await _test_release_grips_again()
+	await _test_needs_steering_and_speed()
+	await _test_keeps_side_until_released()
+	await _test_braking_ends_drift()
+	await _test_reset_ends_drift()
+	await _test_full_spin_keeps_travel_direction()
+	await _test_skid_marks()
+	await _test_zigzag_fits_in_lane()
+
+
+func _test_faces_and_travels_differently() -> void:
+	for side: float in [LEFT, RIGHT]:
+		await _reach_top_speed()
+		_hold_drift(side)
+		await _ticks(5)
+		_driver.commands.steer = 0.0
+		await _ticks(60)
+		var slip := _car.get_slip_angle() * side
+		_check("side %+d faces 35 degrees into the drift" % side, absf(rad_to_deg(slip) - 35.0) < 1.0, rad_to_deg(slip))
+		var moving := Vector3(_car.velocity.x, 0.0, _car.velocity.z).normalized()
+		var real_angle := (-_car.global_basis.z).angle_to(moving)
+		_check("side %+d really moves in another direction" % side, absf(real_angle - slip) < 0.02, rad_to_deg(real_angle))
+		_check("side %+d curves to its own side" % side, signf(_car.position.x) == -side, _car.position.x)
+		_check("side %+d keeps all its speed" % side, is_equal_approx(_speed, 40.0), _speed)
+
+
+func _test_steering_tightens_and_opens() -> void:
+	var turned: Array[float] = []
+	for steer: float in [RIGHT, 0.0, LEFT]:
+		await _reach_top_speed()
+		_hold_drift(LEFT)
+		await _ticks(2)
+		_driver.commands.steer = steer
+		await _ticks(60)
+		turned.append(_car.get_travel_yaw())
+	_check("against < neutral < into", turned[0] < turned[1] and turned[1] < turned[2], turned)
+
+
+func _test_release_grips_again() -> void:
+	await _reach_top_speed()
+	_hold_drift(LEFT)
+	await _ticks(60)
+	_driver.commands.drift = false
+	_driver.commands.steer = 0.0
+	var facing := _car.global_rotation.y
+	var seconds := await _seconds_until(func() -> bool: return is_zero_approx(_car.get_slip_angle()))
+	_check("lines up in about 0.3 s", absf(seconds - 0.3) < 0.04, seconds)
+	_check("ends up travelling where it faced", absf(angle_difference(facing, _car.get_travel_yaw())) < 0.01)
+	_check("release keeps all the speed", is_equal_approx(_speed, 40.0), _speed)
+
+
+func _test_needs_steering_and_speed() -> void:
+	await _reach_top_speed()
+	_driver.commands.drift = true
+	await _ticks(30)
+	_check("no drift without steering", not _car.is_drifting())
+	_driver.commands.steer = LEFT
+	await _ticks(2)
+	_check("steering later starts it", _car.is_drifting())
+
+	await _restart()
+	_driver.commands.throttle = 1.0
+	_hold_drift(LEFT)
+	await _seconds_until(func() -> bool: return _car.is_drifting())
+	_check("starts at 50 km/h, not before", absf(_speed * 3.6 - 50.0) < 1.5, _speed * 3.6)
+
+
+func _test_keeps_side_until_released() -> void:
+	await _reach_top_speed()
+	_hold_drift(LEFT)
+	await _ticks(20)
+	_driver.commands.steer = RIGHT
+	await _ticks(60)
+	_check("steering against it keeps the side", _car.get_slip_angle() > 0.0, rad_to_deg(_car.get_slip_angle()))
+	_driver.commands.drift = false
+	await _ticks(2)
+	_driver.commands.drift = true
+	await _ticks(20)
+	_check("a new press switches sides", _car.get_slip_angle() < 0.0, rad_to_deg(_car.get_slip_angle()))
+
+
+func _test_braking_ends_drift() -> void:
+	await _reach_top_speed()
+	_hold_drift(LEFT)
+	await _ticks(20)
+	_driver.commands.throttle = 0.0
+	_driver.commands.brake = 1.0
+	await _ticks(180)
+	_check("braking ends the drift", not _car.is_drifting() and is_zero_approx(_car.get_slip_angle()))
+	_check("and the car can reverse", is_equal_approx(_speed, -10.0), _speed)
+
+
+func _test_reset_ends_drift() -> void:
+	await _reach_top_speed()
+	_hold_drift(LEFT)
+	await _ticks(20)
+	await _restart()
+	_check("reset ends the drift", not _car.is_drifting() and is_zero_approx(_car.get_slip_angle()))
+	_check("reset stays in place", _car.position.length() < 0.1, _car.position)
+
+
+## Combos in v5 spin the car, so the drift must not depend on where it faces.
+func _test_full_spin_keeps_travel_direction() -> void:
+	var original := [_car.drift_turn, _car.drift_turn_tight, _car.drift_response]
+	await _reach_top_speed()
+	_car.drift_turn = 0.0
+	_car.drift_turn_tight = 0.0
+	_car.drift_response = 0.0
+	_hold_drift(LEFT)
+	await _ticks(2)
+	var travel := _car.get_travel_yaw()
+	var start_x := _car.position.x
+	var start_z := _car.position.z
+	for i in 60:
+		_car.rotate_y(TAU / 60.0)
+		await _ticks(1)
+	_check("a 360 doesn't change the travel direction", absf(angle_difference(travel, _car.get_travel_yaw())) < 0.001)
+	_check("a 360 moves 40 m straight on", absf(start_z - _car.position.z - 40.0) < 1.0 and absf(_car.position.x - start_x) < 1.0, start_z - _car.position.z)
+	_check("a 360 keeps all the speed", is_equal_approx(_speed, 40.0), _speed)
+	_car.drift_turn = original[0]
+	_car.drift_turn_tight = original[1]
+	_car.drift_response = original[2]
+
+
+func _test_skid_marks() -> void:
+	var marks: MultiMesh = _car.get_node("SkidMarks").multimesh
+	await _reach_top_speed()
+	var before := marks.visible_instance_count
+	await _ticks(30)
+	_check("no marks when driving straight", marks.visible_instance_count == before)
+	_hold_drift(LEFT)
+	await _ticks(60)
+	_check("drifting leaves marks", marks.visible_instance_count > before + 80, marks.visible_instance_count - before)
+
+
+## Drifts long enough to earn a boost in KAN-16, switching sides each time.
+func _test_zigzag_fits_in_lane() -> void:
+	for seconds: float in [1.0, 1.5]:
+		await _reach_top_speed()
+		var side := LEFT
+		var widest := 0.0
+		var start_z := _car.position.z
+		# The first drift is half as long, so the zigzag stays centered.
+		var ticks := roundi(seconds * 30.0)
+		for i in 7:
+			_hold_drift(side)
+			for tick in ticks:
+				await _ticks(1)
+				_driver.commands.steer = -side # Hold it open after starting it.
+				widest = maxf(widest, absf(_car.position.x))
+			_driver.commands.drift = false
+			_driver.commands.steer = 0.0
+			await _ticks(6)
+			side = -side
+			ticks = roundi(seconds * 60.0)
+		_check("zigzag of %.1f s drifts fits the 60 m lane" % seconds, widest < 30.0, widest)
+		_check("zigzag of %.1f s drifts goes down the road" % seconds, start_z - _car.position.z > 200.0, start_z - _car.position.z)
+		_check("zigzag of %.1f s drifts keeps its speed" % seconds, is_equal_approx(_speed, 40.0), _speed)
+
+
+func _reach_top_speed() -> void:
+	await _restart()
+	_driver.commands.throttle = 1.0
+	await _seconds_until(func() -> bool: return _speed >= _car.max_speed)
+
+
+func _hold_drift(side: float) -> void:
+	_driver.commands.drift = true
+	_driver.commands.steer = side
