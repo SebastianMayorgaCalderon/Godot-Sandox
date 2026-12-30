@@ -15,9 +15,16 @@ extends CanvasLayer
 ## Called once by the car right after the HUD is added to the tree.
 func bind_to_car(car: PlayerCarController) -> void:
 	car.speed_changed.connect(_on_speed_changed)
+	car.commands_applied.connect(_on_commands_applied)
 
 
 ## Override to display speed. [param speed_mps] is signed:
 ## positive = forward, negative = reverse.
 func _on_speed_changed(_speed_mps: float) -> void:
+	pass
+
+
+## Override to display what the driver is asking the car to do.
+## Called every physics frame.
+func _on_commands_applied(_commands: CarCommands) -> void:
 	pass

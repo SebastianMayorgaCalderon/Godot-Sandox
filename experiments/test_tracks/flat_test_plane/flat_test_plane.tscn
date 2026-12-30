@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://experiments/test_tracks/flat_test_plane/flat_test_plane.gd" id="1_script"]
+[ext_resource type="Shader" path="res://experiments/test_tracks/flat_test_plane/dotted_floor.gdshader" id="2_shader"]
+[ext_resource type="PackedScene" path="res://common/car/player_car.tscn" id="3_car"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+ground_bottom_color = Color(0.1, 0.11, 0.14, 1)
+ground_horizon_color = Color(0.65, 0.67, 0.7, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="PlaneMesh" id="FloorPlane"]
+size = Vector2(10000, 10000)
+
+[sub_resource type="ShaderMaterial" id="FloorMaterial"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="BoxShape3D" id="FloorBox"]
+size = Vector3(10000, 1, 10000)
+
+[node name="FlatTestPlane" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 20, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Floor"]
+unique_name_in_owner = true
+material_override = SubResource("FloorMaterial")
+mesh = SubResource("FloorPlane")
+
+[node name="FloorShape" type="CollisionShape3D" parent="Floor"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("FloorBox")
+
+[node name="Start" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="PlayerCar" parent="." instance=ExtResource("3_car")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

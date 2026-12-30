@@ -4,9 +4,19 @@ extends CharacterBody3D
 ##
 ## Not physics-accurate on purpose: speed is a single signed number
 ## (+ forward, - reverse) pushed along the car's forward direction (-Z).
+##
+## The car never reads the keyboard or gamepad. It asks its
+## [member input_source] for [CarCommands], so players, recordings and rivals
+## all drive the same car with the same rules.
 
 ## Emitted whenever the speed changes. Signed m/s: + forward, - reverse.
 signal speed_changed(speed_mps: float)
+
+## Emitted every physics frame with the commands the car just followed.
+signal commands_applied(commands: CarCommands)
+
+## Who is driving. Without one, the car just coasts to a stop.
+@export var input_source: CarInput
 
 @export_group("Speed (m/s)")
 @export var max_speed: float = 40.0          ## 40 m/s = 144 km/h
@@ -37,11 +47,27 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var previous_speed := _speed
-	_update_speed(delta)
-	_steer(delta)
+	var commands := _read_commands()
+	_update_speed(commands, delta)
+	_steer(commands.steer, delta)
 	_move(delta)
+	commands_applied.emit(commands)
 	if _speed != previous_speed:
 		speed_changed.emit(_speed)
+
+
+## Places the car somewhere else, standing still.
+func reset_to(target: Transform3D) -> void:
+	global_transform = target
+	velocity = Vector3.ZERO
+	_speed = 0.0
+	speed_changed.emit(_speed)
+
+
+func _read_commands() -> CarCommands:
+	if input_source == null:
+		return CarCommands.new()
+	return input_source.get_commands()
 
 
 func _spawn_hud() -> void:
@@ -59,34 +85,33 @@ func _spawn_hud() -> void:
 	hud.bind_to_car(self)
 
 
-func _update_speed(delta: float) -> void:
-	var accelerate := Input.is_action_pressed("accelerate_key")
-	var backwards := Input.is_action_pressed("backwards")
+func _update_speed(commands: CarCommands, delta: float) -> void:
+	var drive := commands.throttle - commands.brake
 
-	if accelerate and not backwards:
-		_speed = _drive_towards(max_speed, delta)
-	elif backwards and not accelerate:
-		_speed = _drive_towards(-max_reverse_speed, delta)
+	if drive > 0.0:
+		_speed = _drive_towards(max_speed, drive, delta)
+	elif drive < 0.0:
+		_speed = _drive_towards(-max_reverse_speed, -drive, delta)
 	else:
 		_speed = move_toward(_speed, 0.0, coast_drag * delta)
 
-	if Input.is_action_pressed("hand_break"):
+	if commands.handbrake:
 		_speed = move_toward(_speed, 0.0, handbrake_drag * delta)
 
 
 ## Moves speed towards [param target_speed]. If the car is currently going
 ## the opposite way, it brakes to a stop first instead of accelerating.
-func _drive_towards(target_speed: float, delta: float) -> float:
+## [param strength] (0 to 1) is how hard the pedal is pressed.
+func _drive_towards(target_speed: float, strength: float, delta: float) -> float:
 	var is_going_opposite_way := signf(_speed) == -signf(target_speed)
 	if is_going_opposite_way:
-		return move_toward(_speed, 0.0, brake_force * delta)
-	return move_toward(_speed, target_speed, acceleration * delta)
+		return move_toward(_speed, 0.0, brake_force * strength * delta)
+	return move_toward(_speed, target_speed, acceleration * strength * delta)
 
 
 ## Steering scales with speed so the car can't spin in place,
 ## and flips when reversing like a real car.
-func _steer(delta: float) -> void:
-	var steer_input := Input.get_axis("turn_right", "turn_left") # + = left
+func _steer(steer_input: float, delta: float) -> void:
 	var speed_factor := clampf(absf(_speed) / full_steer_speed, 0.0, 1.0)
 	var direction := signf(_speed)
 	rotate_y(steer_input * turn_speed * speed_factor * direction * delta)

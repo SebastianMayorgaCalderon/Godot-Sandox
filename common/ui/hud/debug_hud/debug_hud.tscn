@@ -11,5 +11,35 @@ offset_left = 16.0
 offset_top = 16.0
 offset_right = 216.0
 offset_bottom = 56.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 28
 text = "0 km/h"
+
+[node name="CommandsLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 64.0
+offset_right = 316.0
+offset_bottom = 200.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+
+[node name="ControlsLabel" type="Label" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -196.0
+offset_right = 416.0
+offset_bottom = -16.0
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "W / gatillo derecho: acelerar
+S / gatillo izquierdo: frenar y reversa
+A, D / stick izquierdo: girar
+Espacio / botón superior derecho: drift
+Shift / botón superior izquierdo: freno de mano
+R / botón frontal inferior: volver al inicio"
+vertical_alignment = 2

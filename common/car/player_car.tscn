@@ -3,13 +3,18 @@
 [ext_resource type="PackedScene" path="res://common/car/car_model.tscn" id="1_car_model"]
 [ext_resource type="Script" path="res://common/car/player_car_controller.gd" id="2_controller"]
 [ext_resource type="PackedScene" path="res://common/ui/hud/debug_hud/debug_hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://common/car/input/player_car_input.gd" id="4_player_input"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4)
 
-[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930]
+[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source")]
 script = ExtResource("2_controller")
+input_source = NodePath("PlayerInput")
 hud_scene = ExtResource("3_hud")
+
+[node name="PlayerInput" type="Node" parent="."]
+script = ExtResource("4_player_input")
 
 [node name="CarModel" parent="." unique_id=355453166 instance=ExtResource("1_car_model")]
 
