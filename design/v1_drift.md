@@ -1,11 +1,20 @@
 # v1: Drift
 
 **Goal:** prove that zigzagging down an empty road is fun and clearly faster
-than driving straight. One long, wide road. No score, rivals or crashes yet.
+than driving straight. No score, rivals or crash penalties yet.
+
+## Test areas
+
+- **Flat plane:** 10 x 10 km with a dotted floor, to test speed and drifting in any direction. A 60 m wide lane is painted on it, to check that a drift would fit on a real road.
+- **Curves and walls:** a simple track to try the drift in corners.
 
 ## Drifting
 
-- Hold the drift button while steering to start a drift.
+- Hold the drift button while steering, at 50 km/h or more, to start a drift.
+- Steering into the drift tightens it. Steering the other way opens it.
+- To switch sides, release and press again while steering the other way.
+- After a release, the car lines up with where it faces in about 0.3 seconds.
+- Drifting never costs speed by itself.
 - The car **faces** one way and **travels** another. The two must be fully independent, so 360s are possible in v5.
 - The drift pushes the car sideways. On a straight, the player runs out of road and has to switch sides.
 - Drifting on straights and zigzagging are encouraged.
@@ -21,6 +30,8 @@ current speed.
 | 2 | 2.5 s | +20 km/h |
 | 3 | 5 s | +35 km/h |
 | 4 | 8 s | +50 km/h |
+
+The boost arrives over 0.5 seconds, so it feels like a push.
 
 There is no top speed while chaining. The road is the limit: more speed means
 less time to react.
@@ -38,6 +49,7 @@ less time to react.
 
 ## Feel
 
+- The camera looks where the car is **travelling**, not where it faces.
 - While chaining: wider camera view, louder wind, building music.
 - When the chain ends, all of it drains away.
 - Sparks change color with each drift level.
@@ -49,10 +61,17 @@ less time to react.
 | Accelerate | Right trigger | W |
 | Brake / reverse | Left trigger | S |
 | Steer | Left stick | A / D |
-| Drift | Right bumper | Shift |
-| Handbrake | Left bumper | Space |
+| Drift | Right bumper | Space |
+| Handbrake | Left bumper | Shift |
 
 The face buttons stay free for resets (v3) and combos (v5).
+
+Drift is not on Shift because players tap it constantly, and pressing Shift
+five times in a row opens the Sticky Keys window on Windows.
+
+The car never reads the keyboard or gamepad directly. It receives commands
+from a separate input source: the player, a recording or a rival (v4). Every
+car then follows the same rules.
 
 ## Done when
 
