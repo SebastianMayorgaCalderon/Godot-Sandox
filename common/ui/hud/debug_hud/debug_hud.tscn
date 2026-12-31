@@ -47,7 +47,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 
-[node name="BoostLabel" type="Label" parent="."]
+[node name="GainedSpeedLabel" type="Label" parent="."]
 unique_name_in_owner = true
 offset_left = 16.0
 offset_top = 290.0

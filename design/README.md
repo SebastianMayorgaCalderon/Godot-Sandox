@@ -17,7 +17,7 @@ Each version is playable and builds on the one before.
 
 | Version | Adds | It works if |
 |---|---|---|
-| [v1: Drift](v1_drift.md) | Drift, boost, chaining | Zigzagging down an empty road is fun |
+| [v1: Drift](v1_drift.md) | Drift, speed gain, chaining | Zigzagging down an empty road is fun |
 | [v2: Score](v2_score.md) | Temp score, multiplier, banking | Players hold drifts longer than is safe |
 | [v3: Checkpoints and crashes](v3_checkpoints_and_crashes.md) | Checkpoints, visible damage, tow, reset, timer | Mistakes hurt but feel fair |
 | [v4: Rivals](v4_rivals.md) | Opponents, overtake bonus, opening race | A new player learns to drift by losing once |
@@ -41,7 +41,7 @@ of the world is tested in one zone before the other six are built.
 | **Temp score** | Points collected during the current drift, not banked yet. |
 | **Drift level** | 0 to 4. Rises while the drift is held. |
 | **Multiplier** | Set by the drift level: X2, X3, X9, X20. |
-| **Release** | Letting go of the drift. Gives the boost and banks the temp score. |
+| **Release** | Letting go of the drift. Banks the temp score. |
 | **Chain** | Drifts linked with less than 0.4 seconds between them. |
 | **Re-drift timer** | The 0.4 seconds after a release to start another drift and continue the chain. |
 | **Hit points** | The car's health, from 100 to 0. Shown by how damaged the car looks. |

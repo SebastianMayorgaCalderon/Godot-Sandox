@@ -36,8 +36,9 @@ signal drift_level_changed(level: int)
 ## to 0 while the car isn't drifting.
 signal drift_chain_updated(drifts: int, level_progress: float, redrift_left: float)
 
-## Emitted when a boost starts pushing the car. [param added_speed] is in m/s.
-signal boost_released(level: int, added_speed: float)
+## Emitted every physics frame. [param gained_speed] is what the current chain
+## has added, in m/s. Keeps the last chain's value after it ends.
+signal drift_speed_updated(gained_speed: float)
 
 ## Emitted every physics frame. [param half_turns] counts the current spin and
 ## keeps the last spin's value after it ends.
@@ -50,7 +51,7 @@ signal teleported
 @export var input_source: CarInput
 
 @export_group("Speed (m/s)")
-@export var max_speed: float = 61.1          ## Without boosts. 61.1 m/s = 220 km/h
+@export var max_speed: float = 61.1          ## Without drifting. 61.1 m/s = 220 km/h
 @export var max_reverse_speed: float = 10.0
 @export var acceleration: float = 18.0       ## From a standstill.
 @export var top_speed_acceleration: float = 6.0 ## What is left of it close to max_speed.
@@ -78,23 +79,15 @@ signal teleported
 @export var drift_turn_tight: float = 1.6    ## Steering into the drift.
 @export var drift_turn_open: float = 0.1     ## Steering against the drift.
 @export var drift_response: float = 8.0      ## Higher = the car swings to its angle faster.
-@export var drift_recovery_time: float = 0.3 ## Seconds to grip again after a release.
+@export var drift_recovery_time: float = 0.4 ## Seconds the car takes to point along its path after a release.
 
-@export_group("Drift boost")
+@export_group("Drift speed")
 ## Seconds of drift needed for each level, adding up the whole chain. Time spent spinning doesn't count.
 @export var drift_level_times: Array[float] = [1.0, 2.5, 5.0, 8.0]
-## Speed added by each level, in km/h. Needs one value per level.
-@export var drift_level_boosts: Array[float] = [3.0, 5.0, 8.0, 12.0]
-@export var boost_time: float = 0.1          ## Seconds a boost takes to arrive.
-## The boost throws the car where the stick points: straight on without steering,
-## and this far to the side with full steering.
-@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var boost_aim_angle: float = deg_to_rad(40.0)
-@export var boost_aim_time: float = 0.3      ## Seconds the car takes to point there.
-@export var boost_kick: float = 80.0         ## Extra km/h that every boost starts with. It never adds up.
-@export var boost_kick_time: float = 1.5     ## Seconds the kick takes to fade away.
-## While accelerating, the kick and the extra speed never fade.
+## Speed gained while drifting, in km/h per second. The first value is for level 0.
+@export var drift_level_gains: Array[float] = [10.0, 12.0, 14.0, 16.0, 18.0]
+## While accelerating, the speed gained is never lost.
 @export var keep_extra_speed: bool = true
-@export var boost_min_drift: float = 0.5     ## Drifts shorter than this give no boost, even in a chain.
 @export var redrift_time: float = 0.4        ## Re-drift timer: seconds to start another drift and keep the level.
 @export var extra_speed_fade: float = 15.0   ## km/h lost per second after a chain, down to max_speed.
 
@@ -131,12 +124,7 @@ var _chain_duration: float = 0.0   ## Seconds drifted in the whole chain. Decide
 var _redrift_time_left: float = 0.0 ## Seconds left on the re-drift timer.
 var _recovery_rate: float = 0.0    ## rad/s at which the slip angle closes after a drift.
 var _drift_level: int = 0          ## Last level reported.
-var _boost_left: float = 0.0       ## Speed the current boost still has to add, in m/s.
-var _kick_speed: float = 0.0       ## Temporary speed on top of _speed, in m/s.
-var _aim_time_left: float = 0.0    ## Seconds left to point where the boost goes. 0 = not aiming.
-var _aim_from_yaw: float = 0.0     ## Where the car was travelling when the boost was released.
-var _boost_rate: float = 0.0       ## m/s added per second.
-var _is_lining_up_with_wall: bool = false
+var _gained_speed: float = 0.0     ## Speed added by the current chain, in m/s.
 var _is_spinning: bool = false
 var _spin_velocity: float = 0.0    ## Current rotation, in rad/s towards the drift side.
 var _spin_angle: float = 0.0       ## Like the slip angle, but keeps counting past 180 degrees.
@@ -155,19 +143,18 @@ func _physics_process(delta: float) -> void:
 	_update_drift_state(commands, delta)
 	_update_chain(delta)
 	_update_speed(commands, delta)
-	_update_boost(commands, delta)
+	_gain_drift_speed(commands, delta)
 	if _is_spinning:
 		_rotate_spinning(commands, delta)
 	elif is_drifting():
 		_steer_drifting(commands.steer, delta)
-	elif _aim_time_left > 0.0:
-		_aim_boost(commands.steer, delta)
 	else:
 		_steer_gripping(commands.steer, delta)
 	_move(delta)
 	commands_applied.emit(commands)
 	drift_updated.emit(is_drifting(), get_slip_angle(), _drift_duration)
 	_report_drift_chain()
+	drift_speed_updated.emit(_gained_speed)
 	spin_updated.emit(_is_spinning, _spin_half_turns)
 	if get_speed() != previous_speed:
 		speed_changed.emit(get_speed())
@@ -183,9 +170,8 @@ func reset_to(target: Transform3D) -> void:
 	_drift_side = 0.0
 	_drift_duration = 0.0
 	_is_spinning = false
-	_is_lining_up_with_wall = false
 	_spin_half_turns = 0
-	_cancel_boost()
+	_recovery_rate = 0.0
 	_end_chain()
 	speed_changed.emit(_speed)
 	teleported.emit()
@@ -193,7 +179,7 @@ func reset_to(target: Transform3D) -> void:
 
 ## Signed m/s: + forward, - reverse.
 func get_speed() -> float:
-	return _speed + _kick_speed
+	return _speed
 
 
 func is_drifting() -> bool:
@@ -277,10 +263,9 @@ func _update_speed(commands: CarCommands, delta: float) -> void:
 		_speed = move_toward(_speed, 0.0, handbrake_drag * delta)
 
 
-## Speed above [member max_speed] lasts as long as the chain, and always until
-## the last boost has fully arrived.
+## Speed above [member max_speed] always lasts as long as the chain.
 func _is_extra_speed_fading() -> bool:
-	return not keep_extra_speed and _chain_drifts == 0 and _boost_left <= 0.0
+	return not keep_extra_speed and _chain_drifts == 0
 
 
 ## Moves speed towards [param target_speed]. If the car is currently going
@@ -298,36 +283,15 @@ func _drive_towards(target_speed: float, strength: float, delta: float) -> float
 	return move_toward(_speed, target_speed, pull * strength * delta)
 
 
-func _update_boost(commands: CarCommands, delta: float) -> void:
-	var is_braking := commands.brake > 0.0 or (commands.handbrake and not is_drifting())
-	if is_braking:
-		_cancel_boost()
-
-	var added := minf(_boost_left, _boost_rate * delta)
-	_speed += added
-	_boost_left -= added
-	var is_accelerating := commands.throttle > 0.0
-	if not (keep_extra_speed and is_accelerating):
-		_kick_speed = move_toward(_kick_speed, 0.0, boost_kick * KMH_TO_MPS / boost_kick_time * delta)
-
-
-func _release_boost() -> void:
-	var level := get_drift_level()
-	if level == 0 or _drift_duration < boost_min_drift:
+## Drifting makes the car faster little by little, with no top speed. Higher
+## levels gain more. Spinning gains nothing.
+func _gain_drift_speed(commands: CarCommands, delta: float) -> void:
+	var drive := commands.throttle - commands.brake
+	if not is_drifting() or _is_spinning or drive <= 0.0:
 		return
-	var added_speed := drift_level_boosts[level - 1] * KMH_TO_MPS
-	_boost_left += added_speed
-	_boost_rate = _boost_left / boost_time
-	_kick_speed = boost_kick * KMH_TO_MPS
-	_aim_time_left = boost_aim_time
-	_aim_from_yaw = _travel_yaw
-	boost_released.emit(level, added_speed)
-
-
-func _cancel_boost() -> void:
-	_boost_left = 0.0
-	_kick_speed = 0.0
-	_aim_time_left = 0.0
+	var gain := drift_level_gains[get_drift_level()] * KMH_TO_MPS * drive * delta
+	_speed += gain
+	_gained_speed += gain
 
 
 ## The re-drift timer only runs between drifts. When it ends, so does the chain.
@@ -370,17 +334,17 @@ func _update_drift_state(commands: CarCommands, delta: float) -> void:
 			_start_spin()
 		elif commands.steer != 0.0 and _speed >= drift_min_speed:
 			_drift_side = signf(commands.steer)
-			_aim_time_left = 0.0
 			_drift_duration = 0.0
+			if _chain_drifts == 0:
+				_gained_speed = 0.0
 			_chain_drifts += 1
 			_redrift_time_left = redrift_time
 
 
-## Letting go gives the boost and starts the countdown to continue the chain.
+## Letting go starts the countdown to continue the chain. The car keeps its path
+## and turns to point along it.
 ## If the car ended up facing backwards, it keeps rolling that way in reverse.
 func _end_drift() -> void:
-	# A spin continues a drift that already gave its boost.
-	var gives_boost := not _is_spinning
 	if absf(get_slip_angle()) > PI * 0.5:
 		_travel_yaw = wrapf(_travel_yaw + PI, -PI, PI)
 		_speed = -_speed
@@ -391,10 +355,7 @@ func _end_drift() -> void:
 
 	var is_too_slow_or_backwards := _speed < drift_end_speed
 	if is_too_slow_or_backwards:
-		_cancel_boost()
 		_end_chain()
-	elif gives_boost:
-		_release_boost()
 
 
 ## The path curves gently towards the drift side while the car swings out
@@ -426,7 +387,6 @@ func _can_spin(steer_input: float) -> bool:
 func _start_spin() -> void:
 	_drift_side = signf(get_slip_angle())
 	_is_spinning = true
-	_aim_time_left = 0.0
 	_turn_rate = 0.0
 	_spin_velocity = 0.0
 	_spin_angle = absf(get_slip_angle())
@@ -476,34 +436,19 @@ func _pick_by_steer(steer_into: float, open: float, neutral: float, tight: float
 
 
 ## Steering scales with speed so the car can't spin in place,
-## and flips when reversing like a real car. Any slip angle left over from
-## a drift closes, so the car ends up travelling where it faces.
+## and flips when reversing like a real car.
 ## The turn builds up instead of starting at once, and grip limits it at speed.
+## Any slip angle left over from a drift closes by turning the car, never its path.
 func _steer_gripping(steer_input: float, delta: float) -> void:
-	if _is_lining_up_with_wall:
-		_line_up_with_wall(delta)
-	var slip := move_toward(get_slip_angle(), 0.0, _recovery_rate * delta)
 	var speed_factor := clampf(absf(_speed) / full_steer_speed, 0.0, 1.0)
-	var strongest_turn := minf(turn_speed * speed_factor, grip / maxf(absf(get_speed()), 1.0))
-	var direction := signf(_speed)
-	_turn_towards(steer_input * strongest_turn * direction, delta)
+	var strongest_turn := minf(turn_speed * speed_factor, grip / maxf(absf(_speed), 1.0))
+	_turn_towards(steer_input * strongest_turn * signf(_speed), delta)
 	if is_zero_approx(_speed):
 		_turn_rate = 0.0
-	rotate_y(_turn_rate * delta)
-	_travel_yaw = wrapf(global_rotation.y - slip, -PI, PI)
 
-
-## Turns both the path and the car towards the stick, so they arrive together
-## and the car is gripping by then. The stick can still be moved on the way.
-func _aim_boost(steer_input: float, delta: float) -> void:
-	var step := minf(delta / _aim_time_left, 1.0)
-	_aim_time_left = maxf(_aim_time_left - delta, 0.0)
-	var target := _aim_from_yaw + steer_input * boost_aim_angle
-	var slip := get_slip_angle() * (1.0 - step)
-	_travel_yaw = wrapf(_travel_yaw + angle_difference(_travel_yaw, target) * step, -PI, PI)
+	var slip := move_toward(get_slip_angle(), 0.0, _recovery_rate * delta)
+	_travel_yaw = wrapf(_travel_yaw + _turn_rate * delta, -PI, PI)
 	global_rotation.y = _travel_yaw + slip
-	_turn_rate = 0.0
-	_recovery_rate = absf(slip) / drift_recovery_time
 
 
 ## The car is heavy, so its path can't start or stop turning at once.
@@ -513,27 +458,17 @@ func _turn_towards(target_rate: float, delta: float) -> void:
 	_turn_rate = move_toward(_turn_rate, target_rate, change * delta)
 
 
-## The path already follows the wall, so here the car turns to its path instead
-## of the path turning to the car.
-func _line_up_with_wall(delta: float) -> void:
-	var slip := move_toward(get_slip_angle(), 0.0, wall_turn_speed * delta)
-	global_rotation.y = _travel_yaw + slip
-	_recovery_rate = 0.0
-	_is_lining_up_with_wall = not is_zero_approx(slip)
-
-
 func _move(delta: float) -> void:
 	var travel_direction := Vector3.FORWARD.rotated(Vector3.UP, _travel_yaw)
-	var new_velocity := travel_direction * get_speed()
+	var new_velocity := travel_direction * _speed
 	new_velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 	velocity = new_velocity
 	move_and_slide()
 
 	var speed_after_collision := absf(velocity.dot(travel_direction))
 	if is_on_wall():
-		speed_after_collision = _hit_wall(travel_direction * signf(get_speed()))
+		speed_after_collision = _hit_wall(travel_direction * signf(_speed))
 	_speed = signf(_speed) * minf(absf(_speed), speed_after_collision)
-	_kick_speed = clampf(speed_after_collision - absf(_speed), 0.0, _kick_speed)
 
 
 ## Soft hits turn the path along the wall and lose little speed. Hard ones keep
@@ -545,8 +480,7 @@ func _hit_wall(moving_direction: Vector3) -> float:
 		return maxf(velocity.dot(moving_direction), 0.0)
 
 	_travel_yaw = wrapf(_travel_yaw + turn, -PI, PI)
-	_aim_time_left = 0.0
 	if _is_spinning:
 		_spin_angle -= turn * _drift_side # The wall changes the path, not the rotation.
-	_is_lining_up_with_wall = not is_drifting()
+	_recovery_rate = wall_turn_speed
 	return sliding.length()

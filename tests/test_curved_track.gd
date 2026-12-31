@@ -22,7 +22,7 @@ func _run_tests() -> void:
 	await _test_walls_are_solid()
 	await _test_hits()
 	await _test_getting_unstuck()
-	await _test_boost_into_wall()
+	await _test_release_into_wall()
 	await _test_hit_while_spinning()
 	await _test_laps()
 	await _test_minimap()
@@ -99,23 +99,17 @@ func _test_getting_unstuck() -> void:
 				print("info  %.0f degrees, %s: %.1f s" % [angle, way, seconds])
 
 
-## Aims the boost at the closest wall.
-func _test_boost_into_wall() -> void:
-	print("\nBoosting into a wall")
+## Lets go of a drift while steering into the closest wall.
+func _test_release_into_wall() -> void:
+	print("\nReleasing a drift into a wall")
 	for side: float in [-1.0, 1.0]:
 		await _throw_at_wall(5.0, 0.0, 220.0)
 		_driver.commands.throttle = 1.0
 		_pull(side)
-		await _ticks(3)
-		_driver.commands.steer = -side # Open drift: stays on the road until the boost.
-		await _ticks(63)
+		await _ticks(40)
 		_let_go()
 		_driver.commands.steer = side
-		var was_boosted := _car._aim_time_left > 0.0
-		await _ticks(1)
-		was_boosted = was_boosted or _car._aim_time_left > 0.0
 		await _ticks(60)
-		_check("side %+d: boosted" % side, was_boosted)
 		_check("side %+d: stays on the road, lined up with the wall" % side,
 				_get_side_distance() < _half_road and absf(_car.get_slip_angle()) < 0.05, [_get_side_distance(), _car.get_slip_angle()])
 

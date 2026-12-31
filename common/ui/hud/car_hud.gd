@@ -19,7 +19,7 @@ func bind_to_car(car: PlayerCarController) -> void:
 	car.drift_updated.connect(_on_drift_updated)
 	car.drift_level_changed.connect(_on_drift_level_changed)
 	car.drift_chain_updated.connect(_on_drift_chain_updated)
-	car.boost_released.connect(_on_boost_released)
+	car.drift_speed_updated.connect(_on_drift_speed_updated)
 	car.spin_updated.connect(_on_spin_updated)
 
 
@@ -54,8 +54,9 @@ func _on_drift_chain_updated(_drifts: int, _level_progress: float, _redrift_left
 	pass
 
 
-## Override to celebrate a boost. [param added_speed] is in m/s.
-func _on_boost_released(_level: int, _added_speed: float) -> void:
+## Override to display the speed gained by the chain, in m/s. Called every
+## physics frame. Keeps the last chain's value after it ends.
+func _on_drift_speed_updated(_gained_speed: float) -> void:
 	pass
 
 

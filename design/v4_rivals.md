@@ -70,7 +70,7 @@ after a reset or tow (v3).
 1. **Race, about 30 seconds.** One rival on a wide, simple road. They pull ahead with every drift, always in view.
 2. **Loss.** No game over screen, just the rival's lights disappearing.
 3. **Phone call.** *"Yo, you've been street racing for a while, but this is different. You saw how they took that road sideways? Drift, and you'll fly."*
-4. **Rematch.** Same road and rival, taught one step at a time: hold to drift, release to boost, switch sides to chain.
+4. **Rematch.** Same road and rival, taught one step at a time: hold to drift and gain speed, release to grip, switch sides to chain.
 5. **Win.** The player beats the rival who just crushed them.
 
 The loss is not forced. A player who already drifts well can win, and gets a

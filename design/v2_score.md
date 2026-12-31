@@ -44,8 +44,7 @@ during a drift earns extra (v5).
 
 1. `score += temp score x multiplier`, **immediately**, whether or not the player drifts again.
 2. Temp score goes back to 0.
-3. The car gets its speed boost (v1).
-4. The multiplier waits 0.4 seconds:
+3. The multiplier waits 0.4 seconds:
    - **New drift in time:** the chain continues and the multiplier is kept.
    - **No new drift:** the multiplier resets.
 

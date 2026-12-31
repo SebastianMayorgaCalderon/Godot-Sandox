@@ -14,7 +14,7 @@ than driving straight. No score, rivals or crash penalties yet.
 - Turns build up and settle instead of starting and stopping at once.
 - **Grip limits normal steering:** the faster the car goes, the wider it turns. About 36 m of radius at 144 km/h and 88 m at 227. Drifting isn't limited, so at high speed it is the way to take tight corners.
 - The engine pulls hard from a standstill and less near the top speed: 0 to 220 km/h takes 5.6 seconds.
-- The body leans to the outside of curves, lifts its nose when accelerating or boosting, and dips when braking. This is only visual.
+- The body leans to the outside of curves, lifts its nose when accelerating, and dips when braking. This is only visual.
 - The front wheels turn with the steering, and countersteer in a drift.
 
 ## Drifting
@@ -44,45 +44,39 @@ Physics only. Points, levels and bad landings come in v5.
 - Rolling backwards, the throttle brakes and then drives off the other way. With no throttle, the car slowly loses speed.
 - While rolling backwards the camera keeps looking down the road. It turns around once the car slows down to reverse speed.
 
-## Drift levels and boost
+## Drift levels and speed
 
-Holding the drift raises its level. Releasing it adds speed on top of the
-current speed.
+**There is no boost on release.** The car gets faster little by little while it
+drifts. We tried a boost and dropped it: it felt like a jump and threw the car
+into walls.
 
-| Level | Hold time | Speed added on release |
+| Level | Hold time | Speed gained while drifting |
 |---|---|---|
-| 1 | 1 s | +3 km/h |
-| 2 | 2.5 s | +5 km/h |
-| 3 | 5 s | +8 km/h |
-| 4 | 8 s | +12 km/h |
+| 0 | - | +10 km/h every second |
+| 1 | 1 s | +12 km/h every second |
+| 2 | 2.5 s | +14 km/h every second |
+| 3 | 5 s | +16 km/h every second |
+| 4 | 8 s | +18 km/h every second |
 
-The boost arrives in 0.1 seconds. Every boost also starts with a **kick** of
-+80 km/h that lasts while accelerating. Kicks never add up, so they make the
-release feel strong without making the chain faster and faster.
-
-- Boosts are small because they add up on every release: a good zigzag reaches about 450 km/h in 3 km.
-- The push starts the instant the handbrake is released.
-- **The boost goes where the stick points**, not where the car faces: straight on without steering, and up to 40 degrees to the side with full steering. The car takes 0.3 seconds to point there, and the stick can still be moved meanwhile. A release without a boost still goes where the car faces.
-- Braking stops the push.
-- **Full turn:** keeps the chain and its level, but gives no second boost. Time spent spinning doesn't raise the level.
+- It needs the throttle.
+- **Release:** the car keeps its path and speed, and turns to point along that path in 0.4 seconds. It never shoots off to where it was facing.
+- **Full turn:** keeps the chain and its level. Spinning gains no speed and doesn't raise the level.
 - **Half turn:** ending up backwards ends the chain.
 
-There is no top speed. The road is the limit: more speed means
+There is no top speed while drifting. The road is the limit: more speed means
 less time to react.
 
 ## Chaining
 
 - **Re-drift timer:** starting a new drift **within 0.4 seconds** of a release continues the chain.
-- The new drift continues from the level and progress the last one reached, instead of 0.
-- Every release gives the boost of the current level, and boosts add up.
+- The new drift continues from the level and progress the last one reached, instead of 0, so it gains speed faster.
 - A circular bar shows the percentage to the next level. Its thin outer ring is the re-drift timer.
-- A chained drift must be held at least 0.5 s to give its boost.
 
 ## Keeping speed
 
-- Without a boost, driving straight tops out at 220 km/h, the car's current `max_speed`.
-- While accelerating, the kick and the boosts are **never lost**, even after the chain ends. The chain only decides the level.
-- Braking cancels the kick. Speed is also lost by letting go of the throttle, ending up backwards, or resetting.
+- Without drifting, the car tops out at 220 km/h, its current `max_speed`.
+- While accelerating, the speed gained is **never lost**, even after the chain ends. The chain only decides the level.
+- Speed is lost by braking, letting go of the throttle, ending up backwards, or resetting.
 - The car has a switch, `keep_extra_speed`, to bring back the other version we tried: after a chain, extra speed fades by 15 km/h every second.
 
 ## Minimap

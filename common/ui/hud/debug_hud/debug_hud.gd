@@ -1,6 +1,6 @@
 extends CarHud
 ## HUD for prototyping: speed, the commands the car receives, the
-## drift, its boost, the minimap and the controls.
+## drift, the speed it gains, the minimap and the controls.
 
 const MS_TO_KMH := 3.6
 
@@ -11,7 +11,7 @@ var _shown_half_turns: int = 0
 @onready var _drift_label: Label = %DriftLabel
 @onready var _chain_label: Label = %ChainLabel
 @onready var _drift_ring: DriftRing = %DriftRing
-@onready var _boost_label: Label = %BoostLabel
+@onready var _gained_speed_label: Label = %GainedSpeedLabel
 @onready var _spin_label: Label = %SpinLabel
 @onready var _spin_hide_timer: Timer = %SpinHideTimer
 @onready var _minimap: Minimap = %Minimap
@@ -57,8 +57,8 @@ func _on_drift_chain_updated(drifts: int, level_progress: float, redrift_left: f
 	_drift_ring.redrift_left = redrift_left
 
 
-func _on_boost_released(level: int, added_speed: float) -> void:
-	_boost_label.text = "Último boost: +%d km/h (nivel %d)" % [roundi(added_speed * MS_TO_KMH), level]
+func _on_drift_speed_updated(gained_speed: float) -> void:
+	_gained_speed_label.text = "Ganado derrapando: +%d km/h" % roundi(gained_speed * MS_TO_KMH)
 
 
 ## The counter stays on screen for a moment after the spin ends.

@@ -14,7 +14,6 @@ extends Node3D
 @export var max_lean: float = 7.0           ## In degrees.
 @export var stiffness: float = 130.0        ## Higher = the body reacts faster.
 @export var damping: float = 9.0            ## Lower = it keeps rocking for longer.
-@export var boost_squat: float = 50.0       ## How hard a boost throws the nose up, in degrees per second.
 
 @export_group("Front wheels")
 @export_range(0.0, 60.0, 1.0, "radians_as_degrees") var max_wheel_angle: float = deg_to_rad(35.0)
@@ -34,7 +33,6 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	car.commands_applied.connect(func(commands: CarCommands) -> void: _steer = commands.steer)
-	car.boost_released.connect(func(_level: int, _speed: float) -> void: _lean_velocity.x += boost_squat)
 	car.teleported.connect(_settle)
 
 

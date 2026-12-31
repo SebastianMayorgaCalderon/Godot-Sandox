@@ -9,6 +9,7 @@ const RIGHT := -1.0
 func _run_tests() -> void:
 	var real_top_speed := _car.max_speed
 	_car.max_speed = RULES_TOP_SPEED
+	_car.drift_level_gains = [0.0, 0.0, 0.0, 0.0, 0.0] # Checked in test_drift_speed.gd.
 	await _test_faces_and_travels_differently()
 	await _test_steering_tightens_and_opens()
 	await _test_release_grips_again()
@@ -63,11 +64,11 @@ func _test_release_grips_again() -> void:
 	await _ticks(60)
 	_driver.commands.handbrake = false
 	_driver.commands.steer = 0.0
-	var facing := _car.global_rotation.y
+	var path := _car.get_travel_yaw()
 	var seconds := await _seconds_until(func() -> bool: return is_zero_approx(_car.get_slip_angle()))
-	_check("lines up in about 0.3 s", absf(seconds - 0.3) < 0.04, seconds)
-	var carried := rad_to_deg(angle_difference(facing, _car.get_travel_yaw()))
-	_check("ends up travelling where it faced, plus a little momentum", carried >= 0.0 and carried < 6.0, carried)
+	_check("lines up in about 0.4 s", absf(seconds - 0.4) < 0.04, seconds)
+	var carried := rad_to_deg(angle_difference(path, _car.get_travel_yaw()))
+	_check("keeps its path, plus a little momentum", carried >= 0.0 and carried < 6.0, carried)
 	_check("release keeps all the speed", is_equal_approx(_speed, 40.0), _speed)
 
 
@@ -320,7 +321,7 @@ func _test_skid_marks() -> void:
 	_check("drifting leaves marks", marks.visible_instance_count > before + 80, marks.visible_instance_count - before)
 
 
-## Without boosts, to check only the drift. Switches sides each time.
+## Without gaining speed, to check only the drift. Switches sides each time.
 func _test_zigzag_fits_in_lane() -> void:
 	_car.drift_level_times = []
 	for seconds: float in [0.7, 1.0]:
