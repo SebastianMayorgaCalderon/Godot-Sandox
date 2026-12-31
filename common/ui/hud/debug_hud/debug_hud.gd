@@ -1,12 +1,14 @@
 extends CarHud
 ## HUD for prototyping: speed, the commands the car receives, the
-## drift and the controls.
+## drift, its boost and the controls.
 
 const MS_TO_KMH := 3.6
 
 @onready var _speed_label: Label = %SpeedLabel
 @onready var _commands_label: Label = %CommandsLabel
 @onready var _drift_label: Label = %DriftLabel
+@onready var _level_label: Label = %LevelLabel
+@onready var _boost_label: Label = %BoostLabel
 
 
 func _on_speed_changed(speed_mps: float) -> void:
@@ -27,6 +29,18 @@ func _on_drift_updated(is_drifting: bool, slip_angle: float, duration: float) ->
 		_drift_label.text = "DERRAPE %d°  %.1f s" % [roundi(absf(rad_to_deg(slip_angle))), duration]
 	else:
 		_drift_label.text = "Último derrape: %.1f s" % duration
+
+
+func _on_drift_level_changed(level: int) -> void:
+	_level_label.text = "NIVEL %d" % level if level > 0 else ""
+
+
+func _on_boost_released(level: int, added_speed: float) -> void:
+	_boost_label.text = "Último boost: +%d km/h (nivel %d)" % [roundi(added_speed * MS_TO_KMH), level]
+
+
+func _on_boost_lost(level: int) -> void:
+	_boost_label.text = "Boost perdido (nivel %d)" % level
 
 
 func _format_steer(steer: float) -> String:

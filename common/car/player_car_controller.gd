@@ -13,6 +13,7 @@ extends CharacterBody3D
 ## [member input_source] for [CarCommands], so players, recordings and rivals
 ## all drive the same car with the same rules.
 
+const KMH_TO_MPS := 1.0 / 3.6
 const SPIN_LANDING_MARGIN := 0.02 ## Radians. Close enough to count as landed.
 
 ## Emitted whenever the speed changes. Signed m/s: + forward, - reverse.
@@ -25,6 +26,16 @@ signal commands_applied(commands: CarCommands)
 ## left of the travel direction. [param duration] is in seconds and keeps the
 ## last drift's value after it ends.
 signal drift_updated(is_drifting: bool, slip_angle: float, duration: float)
+
+## Emitted when the drift reaches a new level, and with 0 once its boost is
+## released or lost.
+signal drift_level_changed(level: int)
+
+## Emitted when a boost starts pushing the car. [param added_speed] is in m/s.
+signal boost_released(level: int, added_speed: float)
+
+## Emitted when a drift that had earned a boost ends without giving it.
+signal boost_lost(level: int)
 
 ## Emitted when the car is placed somewhere else instead of driving there.
 signal teleported
@@ -58,6 +69,13 @@ signal teleported
 @export var drift_response: float = 8.0      ## Higher = the car swings to its angle faster.
 @export var drift_recovery_time: float = 0.3 ## Seconds to grip again after a release.
 
+@export_group("Drift boost")
+## Seconds of drift needed for each level. Time spent spinning doesn't count.
+@export var drift_level_times: Array[float] = [1.0, 2.5, 5.0, 8.0]
+## Speed added by each level, in km/h. Needs one value per level.
+@export var drift_level_boosts: Array[float] = [10.0, 20.0, 35.0, 50.0]
+@export var boost_time: float = 0.5          ## Seconds a boost takes to arrive.
+
 @export_group("Spin")
 @export var spin_min_speed: float = 27.8     ## Needed to spin. 27.8 m/s = 100 km/h
 ## The car must still be sliding at least this much when the handbrake is pulled again.
@@ -81,6 +99,10 @@ var _travel_yaw: float = 0.0       ## Direction of movement, in radians around Y
 var _drift_side: float = 0.0       ## 1 = left, -1 = right, 0 = not drifting.
 var _drift_duration: float = 0.0
 var _recovery_rate: float = 0.0    ## rad/s at which the slip angle closes after a drift.
+var _drift_level: int = 0          ## Last level reported.
+var _is_boost_waiting: bool = false ## The drift ended, but the tires haven't gripped yet.
+var _boost_left: float = 0.0       ## Speed the current boost still has to add, in m/s.
+var _boost_rate: float = 0.0       ## m/s added per second.
 var _is_spinning: bool = false
 var _spin_velocity: float = 0.0    ## Current rotation, in rad/s towards the drift side.
 var _spin_angle: float = 0.0       ## Like the slip angle, but keeps counting past 180 degrees.
@@ -97,6 +119,7 @@ func _physics_process(delta: float) -> void:
 	var commands := _read_commands()
 	_update_drift_state(commands, delta)
 	_update_speed(commands, delta)
+	_update_boost(commands, delta)
 	if _is_spinning:
 		_rotate_spinning(commands, delta)
 	elif is_drifting():
@@ -106,6 +129,7 @@ func _physics_process(delta: float) -> void:
 	_move(delta)
 	commands_applied.emit(commands)
 	drift_updated.emit(is_drifting(), get_slip_angle(), _drift_duration)
+	_report_drift_level()
 	if _speed != previous_speed:
 		speed_changed.emit(_speed)
 
@@ -119,6 +143,8 @@ func reset_to(target: Transform3D) -> void:
 	_drift_side = 0.0
 	_drift_duration = 0.0
 	_is_spinning = false
+	_is_boost_waiting = false
+	_boost_left = 0.0
 	speed_changed.emit(_speed)
 	teleported.emit()
 
@@ -129,6 +155,17 @@ func is_drifting() -> bool:
 
 func is_spinning() -> bool:
 	return _is_spinning
+
+
+## Level earned by the current drift. It lasts until its boost is released or
+## lost, and is 0 the rest of the time.
+func get_drift_level() -> int:
+	if not is_drifting() and not _is_boost_waiting:
+		return 0
+	var level := 0
+	while level < drift_level_times.size() and _drift_duration >= drift_level_times[level]:
+		level += 1
+	return level
 
 
 ## Angle from where the car travels to where it faces, in radians. + = left.
@@ -173,7 +210,8 @@ func _update_speed(commands: CarCommands, delta: float) -> void:
 	var drive := commands.throttle - commands.brake
 
 	if drive > 0.0:
-		_speed = _drive_towards(max_speed, drive, delta)
+		# The throttle never takes away the extra speed from a boost.
+		_speed = _drive_towards(maxf(max_speed, _speed), drive, delta)
 	elif drive < 0.0:
 		_speed = _drive_towards(-max_reverse_speed, -drive, delta)
 	else:
@@ -197,6 +235,43 @@ func _drive_towards(target_speed: float, strength: float, delta: float) -> float
 	return move_toward(_speed, target_speed, acceleration * strength * delta)
 
 
+## The boost waits for the tires to grip, because until then the player can
+## still turn the release into a spin.
+func _update_boost(commands: CarCommands, delta: float) -> void:
+	var is_braking := commands.brake > 0.0 or (commands.handbrake and not is_drifting())
+	if is_braking:
+		_boost_left = 0.0
+		_lose_waiting_boost()
+	elif _is_boost_waiting and is_zero_approx(get_slip_angle()):
+		_release_boost()
+
+	var added := minf(_boost_left, _boost_rate * delta)
+	_speed += added
+	_boost_left -= added
+
+
+func _release_boost() -> void:
+	var level := get_drift_level()
+	var added_speed := drift_level_boosts[level - 1] * KMH_TO_MPS
+	_is_boost_waiting = false
+	_boost_left += added_speed
+	_boost_rate = _boost_left / boost_time
+	boost_released.emit(level, added_speed)
+
+
+func _lose_waiting_boost() -> void:
+	if _is_boost_waiting:
+		boost_lost.emit(get_drift_level())
+		_is_boost_waiting = false
+
+
+func _report_drift_level() -> void:
+	var level := get_drift_level()
+	if level != _drift_level:
+		_drift_level = level
+		drift_level_changed.emit(level)
+
+
 ## Pulling the handbrake while steering breaks the grip, and holding it keeps
 ## the car sliding. The side is chosen at the start, so switching sides takes
 ## a release and a new pull.
@@ -204,22 +279,32 @@ func _update_drift_state(commands: CarCommands, delta: float) -> void:
 	if is_drifting():
 		# A spin always finishes its turn, even after letting go.
 		if (commands.handbrake or _is_spinning) and _speed >= drift_end_speed:
-			_drift_duration += delta
+			if not _is_spinning:
+				_drift_duration += delta
 		else:
 			_end_drift()
 	elif commands.handbrake:
 		if _can_spin(commands.steer):
 			_start_spin()
 		elif commands.steer != 0.0 and _speed >= drift_min_speed:
+			# Switching sides quickly doesn't cost the last drift's boost.
+			if _is_boost_waiting:
+				_release_boost()
 			_drift_side = signf(commands.steer)
 			_drift_duration = 0.0
 
 
-## If the car ended up facing backwards, it keeps rolling that way in reverse.
+## If the car ended up facing backwards, it keeps rolling that way in reverse
+## and gets no boost. Braking until the drift ends loses it too.
 func _end_drift() -> void:
+	_is_boost_waiting = get_drift_level() > 0
+	if _speed < drift_end_speed:
+		_lose_waiting_boost()
 	if absf(get_slip_angle()) > PI * 0.5:
 		_travel_yaw = wrapf(_travel_yaw + PI, -PI, PI)
 		_speed = -_speed
+		_boost_left = 0.0
+		_lose_waiting_boost()
 	_drift_side = 0.0
 	_is_spinning = false
 	_recovery_rate = absf(get_slip_angle()) / drift_recovery_time
@@ -249,8 +334,9 @@ func _can_spin(steer_input: float) -> bool:
 	return is_still_sliding and not is_switching_sides and _speed >= spin_min_speed
 
 
-## Continues the slide that was ending, so its duration keeps counting.
+## Continues the slide that was ending, so it keeps its level.
 func _start_spin() -> void:
+	_is_boost_waiting = false
 	_drift_side = signf(get_slip_angle())
 	_is_spinning = true
 	_spin_velocity = 0.0

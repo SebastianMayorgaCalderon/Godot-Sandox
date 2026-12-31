@@ -17,6 +17,9 @@ func bind_to_car(car: PlayerCarController) -> void:
 	car.speed_changed.connect(_on_speed_changed)
 	car.commands_applied.connect(_on_commands_applied)
 	car.drift_updated.connect(_on_drift_updated)
+	car.drift_level_changed.connect(_on_drift_level_changed)
+	car.boost_released.connect(_on_boost_released)
+	car.boost_lost.connect(_on_boost_lost)
 
 
 ## Override to display speed. [param speed_mps] is signed:
@@ -35,4 +38,19 @@ func _on_commands_applied(_commands: CarCommands) -> void:
 ## [param slip_angle] is in radians, + = left. [param duration] is in seconds
 ## and keeps the last drift's value after it ends.
 func _on_drift_updated(_is_drifting: bool, _slip_angle: float, _duration: float) -> void:
+	pass
+
+
+## Override to display the drift level. 0 = no level.
+func _on_drift_level_changed(_level: int) -> void:
+	pass
+
+
+## Override to celebrate a boost. [param added_speed] is in m/s.
+func _on_boost_released(_level: int, _added_speed: float) -> void:
+	pass
+
+
+## Override to show that a drift ended without giving the boost it had earned.
+func _on_boost_lost(_level: int) -> void:
 	pass

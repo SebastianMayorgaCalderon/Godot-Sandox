@@ -48,6 +48,12 @@ current speed.
 
 The boost arrives over 0.5 seconds, so it feels like a push.
 
+- After letting go, the boost waits about 0.3 seconds, until the tires grip. Until then the release can still become a spin.
+- Starting another drift before that gives the boost right away, so switching sides quickly never loses it.
+- **Full turn:** keeps the level and gives the boost on landing. Time spent spinning doesn't raise the level.
+- **Half turn:** ending up backwards loses the boost.
+- Braking before the boost arrives loses it.
+
 There is no top speed while chaining. The road is the limit: more speed means
 less time to react.
 

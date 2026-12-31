@@ -300,8 +300,9 @@ func _test_skid_marks() -> void:
 	_check("drifting leaves marks", marks.visible_instance_count > before + 80, marks.visible_instance_count - before)
 
 
-## Drifts long enough to earn a boost in KAN-16, switching sides each time.
+## Without boosts, to check only the drift. Switches sides each time.
 func _test_zigzag_fits_in_lane() -> void:
+	_car.drift_level_times = []
 	for seconds: float in [1.0, 1.5]:
 		await _reach_top_speed()
 		var side := LEFT
