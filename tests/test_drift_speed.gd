@@ -36,7 +36,7 @@ func _run_tests() -> void:
 
 
 func _test_real_level_times() -> void:
-	for case: Array in [[1.4, 0], [1.6, 1], [2.9, 1], [3.1, 2], [5.4, 2], [5.6, 3], [8.4, 3], [8.6, 4]]:
+	for case: Array in [[1.1, 0], [1.3, 1], [2.3, 1], [2.5, 2], [4.3, 2], [4.5, 3], [6.7, 3], [6.9, 4]]:
 		await _drift_for(case[0])
 		_check("in the game, %.1f s is level %d" % case, _car.get_drift_level() == case[1], _car.get_drift_level())
 

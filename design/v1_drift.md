@@ -58,10 +58,10 @@ into walls.
 | Level | Hold time | Speed gained while drifting |
 |---|---|---|
 | 0 | - | +10 km/h every second |
-| 1 | 1.5 s | +12 km/h every second |
-| 2 | 3 s | +14 km/h every second |
-| 3 | 5.5 s | +16 km/h every second |
-| 4 | 8.5 s | +18 km/h every second |
+| 1 | 1.2 s | +12 km/h every second |
+| 2 | 2.4 s | +14 km/h every second |
+| 3 | 4.4 s | +16 km/h every second |
+| 4 | 6.8 s | +18 km/h every second |
 
 - It needs the throttle.
 - **Release:** the car keeps its path and speed, and turns to point along that path in 0.4 seconds. It never shoots off to where it was facing.

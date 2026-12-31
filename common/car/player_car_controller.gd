@@ -94,7 +94,7 @@ signal teleported
 
 @export_group("Drift speed")
 ## Seconds of drift needed for each level, adding up the whole chain. Time spent spinning doesn't count.
-@export var drift_level_times: Array[float] = [1.5, 3.0, 5.5, 8.5]
+@export var drift_level_times: Array[float] = [1.2, 2.4, 4.4, 6.8]
 ## Speed gained while drifting, in km/h per second. The first value is for level 0.
 @export var drift_level_gains: Array[float] = [10.0, 12.0, 14.0, 16.0, 18.0]
 ## While accelerating, the speed gained is never lost.
