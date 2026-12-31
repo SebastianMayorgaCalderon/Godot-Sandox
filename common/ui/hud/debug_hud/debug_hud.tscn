@@ -143,7 +143,7 @@ text = "W / gatillo derecho: acelerar
 S / gatillo izquierdo: frenar y reversa
 A, D / stick izquierdo: girar
 Espacio / botón superior izquierdo (L1, LB o L): freno de mano
-Freno de mano + girar: derrape mientras lo mantengas (a 50 km/h o más)
+Girar + freno de mano: derrapar (a 50 km/h o más). Gira al otro lado para cruzar el auto
 Soltar y volver a jalar enseguida (a 100 km/h o más): corto = media vuelta, largo = vuelta completa
 R / Share, View o botón -: volver al inicio
 1: plano    2: pista con curvas    C: cambiar de carro    H: ocultar esto    F11: pantalla completa    V: quitar temblor"

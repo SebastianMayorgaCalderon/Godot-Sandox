@@ -14,7 +14,9 @@ func _run_tests() -> void:
 	await _test_steering_tightens_and_opens()
 	await _test_release_grips_again()
 	await _test_needs_steering_and_speed()
-	await _test_keeps_side_until_released()
+	await _test_breaks_loose_little_by_little()
+	await _test_straightens_by_itself()
+	await _test_swings_to_the_other_side()
 	await _test_braking_ends_drift()
 	await _test_reset_ends_drift()
 	await _test_full_spin_keeps_travel_direction()
@@ -34,28 +36,26 @@ func _test_faces_and_travels_differently() -> void:
 	for side: float in [LEFT, RIGHT]:
 		await _reach_top_speed()
 		_hold_drift(side)
-		await _ticks(5)
-		_driver.commands.steer = 0.0
-		await _ticks(60)
+		await _ticks(90)
 		var slip := _car.get_slip_angle() * side
-		_check("side %+d faces 35 degrees into the drift" % side, absf(rad_to_deg(slip) - 35.0) < 1.0, rad_to_deg(slip))
+		_check("side %+d opens up to 50 degrees" % side, absf(rad_to_deg(slip) - 50.0) < 1.0, rad_to_deg(slip))
 		var moving := Vector3(_car.velocity.x, 0.0, _car.velocity.z).normalized()
 		var real_angle := (-_car.global_basis.z).angle_to(moving)
-		_check("side %+d really moves in another direction" % side, absf(real_angle - slip) < 0.02, rad_to_deg(real_angle))
+		_check("side %+d really moves in another direction" % side, absf(real_angle - slip) < 0.03, rad_to_deg(real_angle))
 		_check("side %+d curves to its own side" % side, signf(_car.position.x) == -side, _car.position.x)
 		_check("side %+d keeps all its speed" % side, is_equal_approx(_speed, 40.0), _speed)
 
 
 func _test_steering_tightens_and_opens() -> void:
 	var turned: Array[float] = []
-	for steer: float in [RIGHT, 0.0, LEFT]:
+	for steer: float in [RIGHT, 0.0, 0.5, LEFT]:
 		await _reach_top_speed()
 		_hold_drift(LEFT)
-		await _ticks(2)
+		await _ticks(30)
 		_driver.commands.steer = steer
-		await _ticks(60)
+		await _ticks(45)
 		turned.append(_car.get_travel_yaw())
-	_check("against < neutral < into", turned[0] < turned[1] and turned[1] < turned[2], turned)
+	_check("against < neutral < half < into", turned[0] < turned[1] and turned[1] < turned[2] and turned[2] < turned[3], turned)
 
 
 func _test_release_grips_again() -> void:
@@ -78,7 +78,7 @@ func _test_needs_steering_and_speed() -> void:
 	await _ticks(30)
 	_check("no drift without steering", not _car.is_drifting())
 	_driver.commands.steer = LEFT
-	await _ticks(2)
+	await _ticks(10)
 	_check("steering later starts it", _car.is_drifting())
 
 	for kmh: float in [48.0, 52.0]:
@@ -86,22 +86,69 @@ func _test_needs_steering_and_speed() -> void:
 		_driver.commands.throttle = 1.0
 		await _seconds_until(func() -> bool: return _speed * 3.6 >= kmh)
 		_hold_drift(LEFT)
-		await _ticks(5)
+		await _ticks(12)
 		_check("at %d km/h it %s" % [kmh, "drifts" if kmh > 50.0 else "only brakes"], _car.is_drifting() == (kmh > 50.0), _speed * 3.6)
 
 
-func _test_keeps_side_until_released() -> void:
+## The drift comes from the turn, not from the button.
+func _test_breaks_loose_little_by_little() -> void:
 	await _reach_top_speed()
 	_hold_drift(LEFT)
-	await _ticks(20)
+	await _ticks(1)
+	_driver.commands.steer = 0.0
+	await _ticks(30)
+	_check("a tap of the stick is not enough", not _car.is_drifting() and absf(_car.get_slip_angle()) < 0.01)
+
+	var opened: Array[float] = []
+	for steer: float in [0.5, 1.0]:
+		await _reach_top_speed()
+		_hold_drift(steer)
+		var biggest_step := 0.0
+		var last := 0.0
+		for i in 30:
+			await _ticks(1)
+			biggest_step = maxf(biggest_step, rad_to_deg(_car.get_slip_angle()) - last)
+			last = rad_to_deg(_car.get_slip_angle())
+			if i == 11:
+				_check("%.1f stick: after 0.2 s it is still opening" % steer, last < 20.0, last)
+		_check("it never jumps", biggest_step < 3.0, biggest_step)
+		opened.append(last)
+	_check("a softer turn slides less", opened[0] < opened[1] * 0.6, opened)
+
+
+func _test_straightens_by_itself() -> void:
+	await _reach_top_speed()
+	_hold_drift(LEFT)
+	await _ticks(40)
+	_driver.commands.steer = 0.0
+	await _ticks(30)
+	_check("without steering it keeps sliding for a while", _car.is_drifting() and _car.get_slip_angle() > 0.5, rad_to_deg(_car.get_slip_angle()))
+	var seconds := await _seconds_until(func() -> bool: return not _car.is_drifting())
+	_check("until it grips again by itself", seconds > 0.7 and seconds < 2.5, seconds)
+	await _ticks(10)
+	_check("which is not a spin", not _car.is_spinning())
+
+
+func _test_swings_to_the_other_side() -> void:
+	var drifts := {count = 0}
+	var on_chain := func(count: int, _progress: float, _left: float) -> void: drifts.count = count
+	_car.drift_chain_updated.connect(on_chain)
+	await _reach_top_speed()
+	_hold_drift(LEFT)
+	await _ticks(40)
 	_driver.commands.steer = RIGHT
-	await _ticks(60)
-	_check("steering against it keeps the side", _car.get_slip_angle() > 0.0, rad_to_deg(_car.get_slip_angle()))
+	var always_drifting := true
+	for i in 50:
+		await _ticks(1)
+		always_drifting = always_drifting and _car.is_drifting()
+	_check("steering against it swings to the other side", rad_to_deg(_car.get_slip_angle()) < -35.0, rad_to_deg(_car.get_slip_angle()))
+	_check("in the same drift", always_drifting and drifts.count == 1, drifts.count)
 	_driver.commands.handbrake = false
 	await _ticks(2)
-	_driver.commands.handbrake = true
-	await _ticks(20)
-	_check("a new press switches sides", _car.get_slip_angle() < 0.0, rad_to_deg(_car.get_slip_angle()))
+	_hold_drift(LEFT)
+	await _ticks(40)
+	_check("letting go and pulling again works too", _car.get_slip_angle() > 0.3 and drifts.count == 2, [rad_to_deg(_car.get_slip_angle()), drifts.count])
+	_car.drift_chain_updated.disconnect(on_chain)
 
 
 func _test_braking_ends_drift() -> void:
@@ -129,13 +176,13 @@ func _test_reset_ends_drift() -> void:
 
 ## Combos in v5 spin the car, so the drift must not depend on where it faces.
 func _test_full_spin_keeps_travel_direction() -> void:
-	var original := [_car.drift_turn, _car.drift_turn_tight, _car.drift_response]
+	var original := [_car.drift_turn, _car.drift_swing, _car.drift_kick]
 	await _reach_top_speed()
 	_car.drift_turn = 0.0
-	_car.drift_turn_tight = 0.0
-	_car.drift_response = 0.0
+	_car.drift_swing = 0.0
+	_car.drift_kick = 0.0
 	_hold_drift(LEFT)
-	await _ticks(2)
+	await _ticks(20)
 	var travel := _car.get_travel_yaw()
 	var start_x := _car.position.x
 	var start_z := _car.position.z
@@ -146,8 +193,8 @@ func _test_full_spin_keeps_travel_direction() -> void:
 	_check("a 360 moves 40 m straight on", absf(start_z - _car.position.z - 40.0) < 1.0 and absf(_car.position.x - start_x) < 1.0, start_z - _car.position.z)
 	_check("a 360 keeps all the speed", is_equal_approx(_speed, 40.0), _speed)
 	_car.drift_turn = original[0]
-	_car.drift_turn_tight = original[1]
-	_car.drift_response = original[2]
+	_car.drift_swing = original[1]
+	_car.drift_kick = original[2]
 
 
 func _test_short_pull_ends_backwards() -> void:
@@ -223,7 +270,7 @@ func _test_holding_second_pull_keeps_spinning() -> void:
 	if _speed < 0.0:
 		await _seconds_until(func() -> bool: return _speed >= 20.0)
 	_hold_drift(LEFT)
-	await _ticks(5)
+	await _ticks(12)
 	_check("a drift can follow the spin", _car.is_drifting() and not _car.is_spinning())
 
 
@@ -247,7 +294,7 @@ func _test_when_it_does_not_spin() -> void:
 	_driver.commands.handbrake = false
 	await _ticks(25)
 	_hold_drift(LEFT)
-	await _ticks(5)
+	await _ticks(12)
 	_check("pulling after it grips is a new drift", _car.is_drifting() and not _car.is_spinning())
 
 	await _restart()
@@ -258,7 +305,7 @@ func _test_when_it_does_not_spin() -> void:
 	await _ticks(20)
 	await _let_go_briefly()
 	_hold_drift(LEFT)
-	await _ticks(5)
+	await _ticks(12)
 	_check("no spin under 100 km/h, it drifts", _car.is_drifting() and not _car.is_spinning(), _speed * 3.6)
 
 
@@ -321,30 +368,28 @@ func _test_skid_marks() -> void:
 	_check("drifting leaves marks", marks.visible_instance_count > before + 80, marks.visible_instance_count - before)
 
 
-## Without gaining speed, to check only the drift. Switches sides each time.
+## One long drift, steering from side to side. Without gaining speed, to check only the path.
 func _test_zigzag_fits_in_lane() -> void:
 	_car.drift_level_times = []
-	for seconds: float in [0.7, 1.0]:
+	for seconds: float in [0.4, 0.7, 1.0]:
 		await _reach_top_speed()
 		var side := LEFT
 		var widest := 0.0
 		var start_z := _car.position.z
-		# The first drift is half as long, so the zigzag stays centered.
+		# The first swing is half as long, so the zigzag stays centered.
 		var ticks := roundi(seconds * 30.0)
-		for i in 7:
+		var always_drifting := true
+		for i in 8:
 			_hold_drift(side)
 			for tick in ticks:
 				await _ticks(1)
-				_driver.commands.steer = -side # Hold it open after starting it.
 				widest = maxf(widest, absf(_car.position.x))
-			_driver.commands.handbrake = false
-			_driver.commands.steer = 0.0
-			await _ticks(6)
+				always_drifting = always_drifting and (_car.is_drifting() or i == 0)
 			side = -side
 			ticks = roundi(seconds * 60.0)
-		_check("zigzag of %.1f s drifts fits the 60 m lane" % seconds, widest < 30.0, widest)
-		_check("zigzag of %.1f s drifts goes down the road" % seconds, start_z - _car.position.z > 200.0, start_z - _car.position.z)
-		_check("zigzag of %.1f s drifts keeps its speed" % seconds, absf(_speed - _car.max_speed) < 0.01, _speed)
+		_check("zigzag of %.1f s swings fits the 60 m lane" % seconds, widest < 30.0, widest)
+		_check("zigzag of %.1f s swings goes down the road" % seconds, start_z - _car.position.z > 120.0, start_z - _car.position.z)
+		_check("zigzag of %.1f s swings is one drift at full speed" % seconds, always_drifting and absf(_speed - _car.max_speed) < 0.01, _speed)
 
 
 func _reach_top_speed() -> void:

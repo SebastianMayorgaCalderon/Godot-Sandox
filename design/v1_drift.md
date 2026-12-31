@@ -21,14 +21,17 @@ than driving straight. No score, rivals or crash penalties yet.
 ## Drifting
 
 - There is no drift button. As in a real car, the **handbrake** breaks the grip.
-- Pull the handbrake while steering, at 50 km/h or more, to start a drift. Hold it to keep sliding.
-- Without steering, or slower than that, the handbrake just brakes.
-- Steering into the drift tightens it. Steering the other way opens it.
-- To switch sides, let go and pull again while steering the other way.
-- After a release, the car lines up with where it faces in about 0.3 seconds.
+- **The turn starts the drift, not the button.** Pull the handbrake while the car is already turning, at 50 km/h or more, and the rear steps out. The harder the turn, the more it slides. Hold it to keep sliding.
+- Going straight, turning very little, or slower than that, the handbrake just brakes.
+- The car opens little by little, up to 50 degrees in about a second. It never snaps to an angle.
+- **The angle of the car is what curves the path**, so the stick controls the slide:
+  - **Into the drift:** opens it, and the curve gets tighter.
+  - **No steering:** the car slowly straightens and grips again in about 2 seconds, which ends the drift.
+  - **Against it:** closes it and, if held, swings the car to the other side. It is still the same drift, so points and level keep growing.
+- Long drifts on a straight are zigzags: steer from side to side without letting go.
 - Drifting never costs speed by itself, even with the handbrake pulled.
 - The car **faces** one way and **travels** another. The two must be fully independent, so the car can spin.
-- The drift pushes the car sideways. On a straight, the player runs out of road and has to switch sides.
+- The drift pushes the car sideways. On a straight, the player runs out of road and has to swing to the other side.
 - Drifting on straights and zigzagging are encouraged.
 
 ## Spins: 180 and 360
@@ -36,7 +39,7 @@ than driving straight. No score, rivals or crash penalties yet.
 Physics only. Points, levels and bad landings come in v5.
 
 - Let go and pull the handbrake again **while the car is still sliding** (about 0.3 seconds), at 100 km/h or more.
-- Steering to the other side switches the drift instead. Slower than 100 km/h, the drift just continues.
+- Steering to the other side switches the drift instead. Slower than 100 km/h, a turn starts a new drift instead.
 - The car spins towards the drift side and keeps sliding straight, with no steering and no speed lost.
 - How long the second pull lasts decides where it lands:
   - **Short** (up to about 0.5 seconds): half a turn. The car ends up backwards and keeps rolling the same way.

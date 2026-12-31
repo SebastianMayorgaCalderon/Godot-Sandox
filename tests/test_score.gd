@@ -60,7 +60,7 @@ func _test_chain_keeps_multiplier() -> void:
 	_check("the multiplier waits between drifts", _score.get_multiplier() == 9, _score.get_multiplier())
 	var before := _score.get_total()
 	_pull(RIGHT)
-	await _ticks(60)
+	await _keep_drifting(1.0)
 	_let_go()
 	await _ticks(2)
 	_check("a 1 s drift in the chain is worth X9", absf(_score.get_total() - before - 1800) < 60, _score.get_total() - before)
@@ -199,10 +199,16 @@ func _drift_towards_wall(degrees: float) -> void:
 	_lost.clear()
 
 
+## Counts from the moment the car breaks loose.
 func _drift_for(seconds: float, kmh: float = 200.0) -> void:
 	await _drive_at(kmh)
 	_pull(LEFT)
-	await _ticks(roundi(seconds * 60.0))
+	await _keep_drifting(seconds)
+
+
+func _keep_drifting(seconds: float) -> void:
+	await _seconds_until(_car.is_drifting)
+	await _ticks(roundi(seconds * 60.0) - 1)
 
 
 func _drive_at(kmh: float) -> void:

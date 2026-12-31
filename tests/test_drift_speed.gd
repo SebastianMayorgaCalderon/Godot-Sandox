@@ -107,7 +107,7 @@ func _test_drift_stops_the_fade() -> void:
 	_let_go()
 	await _ticks(60)
 	_pull(RIGHT)
-	await _ticks(2)
+	await _keep_drifting(0.05)
 	var before := _speed
 	await _ticks(50)
 	_check("drifting stops the fade", _speed > before, _speed * KMH)
@@ -120,7 +120,7 @@ func _test_chain_window() -> void:
 		_let_go()
 		await _ticks(roundi(case[0] * 60.0))
 		_pull(RIGHT)
-		await _ticks(3)
+		await _keep_drifting(0.05)
 		var continues: bool = _car.get_drift_level() == 2 and _chain.drifts == 2
 		_check("%.1f s later the chain %s" % [case[0], "continues" if case[1] else "starts again"], continues == case[1], [_car.get_drift_level(), _chain.drifts])
 
@@ -133,7 +133,7 @@ func _test_chain_continues() -> void:
 	_check("the level waits between drifts", _car.get_drift_level() == 1)
 	_check("the re-drift timer goes down", absf(_chain.redrift_left - 0.5) < 0.03, _chain.redrift_left)
 	_pull(RIGHT)
-	await _ticks(90)
+	await _keep_drifting(1.5)
 	_check("the second drift reaches level 2", _car.get_drift_level() == 2 and _car.get_slip_angle() < 0.0)
 	_check("the speed gained adds up: 3 s x 10", absf(_gained * KMH - 30.0) < 0.5, _gained * KMH)
 
@@ -152,7 +152,7 @@ func _test_full_turn_keeps_chain() -> void:
 	_check("spinning gains no speed", is_equal_approx(_gained, before), _gained - before)
 	_check("a full turn keeps the level without raising it", _car.get_drift_level() == 1 and _chain.drifts == 1, _chain)
 	_pull(RIGHT)
-	await _ticks(15)
+	await _keep_drifting(0.2)
 	_check("and the chain can continue after it", _car.get_drift_level() == 2 and _chain.drifts == 2, _chain)
 
 
@@ -183,10 +183,16 @@ func _test_hud() -> void:
 	_check("the ring hides when the chain ends", not ring.visible)
 
 
+## Counts from the moment the car breaks loose.
 func _drift_for(seconds: float, side: float = LEFT) -> void:
 	await _reach_top_speed()
 	_pull(side)
-	await _ticks(roundi(seconds * 60.0))
+	await _keep_drifting(seconds)
+
+
+func _keep_drifting(seconds: float) -> void:
+	await _seconds_until(_car.is_drifting)
+	await _ticks(roundi(seconds * 60.0) - 1)
 
 
 ## Lets go for 0.1 s and pulls again, until the spin ends.

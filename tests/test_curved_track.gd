@@ -106,7 +106,7 @@ func _test_release_into_wall() -> void:
 		await _throw_at_wall(5.0, 0.0, 220.0)
 		_driver.commands.throttle = 1.0
 		_pull(side)
-		await _ticks(40)
+		await _ticks(30)
 		_let_go()
 		_driver.commands.steer = side
 		await _ticks(60)

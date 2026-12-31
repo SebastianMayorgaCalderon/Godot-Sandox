@@ -6,7 +6,7 @@ extends "res://tests/car_test.gd"
 const DISTANCE := 3000.0
 const LANE_HALF_WIDTH := 30.0
 const LEFT := 1.0
-const MAX_HEADING := 0.25  ## Radians away from the road before switching sides.
+const MAX_HEADING := 0.35  ## Radians away from the road before switching sides.
 
 
 func _run_tests() -> void:
@@ -20,9 +20,9 @@ func _run_tests() -> void:
 
 
 func _race_zigzags(straight_seconds: float) -> void:
-	# Human-like zigzags: how long each drift lasts, and the pause between them.
-	for style: Array in [["perfect", 0.7, 0.1], ["good", 1.0, 0.25], ["slow", 1.5, 0.35], ["breaks the chain", 1.5, 0.8]]:
-		var driver := Zigzag.new(self, style[1], style[2])
+	# Human-like zigzags: how long it lets go of the handbrake each time it switches sides.
+	for style: Array in [["one long drift", 0.0], ["lets go for a moment", 0.1], ["slow hands", 0.3], ["breaks the chain", 0.8]]:
+		var driver := Zigzag.new(self, style[1])
 		var result := await _race(driver.drive)
 		print("info  %s: %.1f s, top %d km/h, %.1f m from the center" % [style[0], result.seconds, result.top * 3.6, result.widest])
 		if style[0] != "breaks the chain":
@@ -47,35 +47,24 @@ func _race(drive: Callable) -> Dictionary:
 ## Drifts from side to side while following the road.
 class Zigzag:
 	var _test: SceneTree
-	var _drift_time: float
 	var _pause: float
 	var _side := LEFT
-	var _elapsed := 0.0
-	var _is_pulling := false
+	var _pause_left := 0.0
 
-	func _init(test: SceneTree, drift_time: float, pause: float) -> void:
+	func _init(test: SceneTree, pause: float) -> void:
 		_test = test
-		_drift_time = drift_time
 		_pause = pause
 
 	func drive() -> void:
 		var car: PlayerCarController = _test._car
 		var commands: CarCommands = _test._driver.commands
-		_elapsed += TICK
-		if not _is_pulling:
-			commands.handbrake = false
-			commands.steer = 0.0
-			if _elapsed >= _pause and car.position.z < -60.0:
-				_is_pulling = true
-				_elapsed = 0.0
-				# Turn back towards the center of the road.
-				var drifting_out := signf(wrapf(car.get_travel_yaw(), -PI, PI))
-				_side = -drifting_out if drifting_out != 0.0 else LEFT
-		if _is_pulling:
-			var heading := wrapf(car.get_travel_yaw(), -PI, PI) * _side
-			commands.handbrake = true
-			# Turn hard until it points to the other side, then hold it open.
-			commands.steer = _side if _elapsed < TICK * 2.0 or heading < 0.0 else -_side
-			if _elapsed >= _drift_time and heading > 0.0 or heading > MAX_HEADING:
-				_is_pulling = false
-				_elapsed = 0.0
+		if car.position.z > -60.0:
+			return
+		_pause_left -= TICK
+		var heading := wrapf(car.get_travel_yaw(), -PI, PI) * _side
+		# Further from the center it turns back sooner.
+		if heading > MAX_HEADING - car.position.x * -_side * 0.02:
+			_side = -_side
+			_pause_left = _pause
+		commands.handbrake = _pause_left <= 0.0
+		commands.steer = _side if commands.handbrake else 0.0
