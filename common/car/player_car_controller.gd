@@ -13,6 +13,8 @@ extends CharacterBody3D
 ## [member input_source] for [CarCommands], so players, recordings and rivals
 ## all drive the same car with the same rules.
 
+const SPIN_LANDING_MARGIN := 0.02 ## Radians. Close enough to count as landed.
+
 ## Emitted whenever the speed changes. Signed m/s: + forward, - reverse.
 signal speed_changed(speed_mps: float)
 
@@ -62,6 +64,9 @@ signal teleported
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var spin_min_slip: float = deg_to_rad(3.0)
 @export var spin_rate: float = 7.5           ## Fastest rotation, in rad/s. 6.28 = one turn per second.
 @export var spin_acceleration: float = 25.0  ## How fast the rotation builds up, in rad/s per second.
+@export var spin_braking: float = 60.0       ## How fast the rotation slows down after letting go.
+## Going past a half turn by less than this still settles on it.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var spin_overshoot: float = deg_to_rad(45.0)
 
 @export_group("Misc")
 @export var gravity: float = 20.0
@@ -78,7 +83,8 @@ var _drift_duration: float = 0.0
 var _recovery_rate: float = 0.0    ## rad/s at which the slip angle closes after a drift.
 var _is_spinning: bool = false
 var _spin_velocity: float = 0.0    ## Current rotation, in rad/s towards the drift side.
-var _spin_angle: float = 0.0       ## Like the slip angle, but goes past 180 degrees.
+var _spin_angle: float = 0.0       ## Like the slip angle, but keeps counting past 180 degrees.
+var _spin_landing: float = INF     ## Spin angle where it will settle. INF while the handbrake is pulled.
 
 
 func _ready() -> void:
@@ -130,9 +136,16 @@ func get_slip_angle() -> float:
 	return angle_difference(_travel_yaw, global_rotation.y)
 
 
-## Direction the car moves in, in radians around Y.
+## Direction the car moves in, in radians around Y. In reverse, the car moves
+## the opposite way.
 func get_travel_yaw() -> float:
 	return _travel_yaw
+
+
+## True when rolling backwards faster than the reverse gear can go, like after
+## half a spin.
+func is_sliding_backwards() -> bool:
+	return _speed < -max_reverse_speed
 
 
 func _read_commands() -> CarCommands:
@@ -173,11 +186,14 @@ func _update_speed(commands: CarCommands, delta: float) -> void:
 
 ## Moves speed towards [param target_speed]. If the car is currently going
 ## the opposite way, it brakes to a stop first instead of accelerating.
+## If it is already faster than that, it just coasts down to it.
 ## [param strength] (0 to 1) is how hard the pedal is pressed.
 func _drive_towards(target_speed: float, strength: float, delta: float) -> float:
 	var is_going_opposite_way := signf(_speed) == -signf(target_speed)
 	if is_going_opposite_way:
 		return move_toward(_speed, 0.0, brake_force * strength * delta)
+	if absf(_speed) > absf(target_speed):
+		return move_toward(_speed, target_speed, coast_drag * delta)
 	return move_toward(_speed, target_speed, acceleration * strength * delta)
 
 
@@ -199,7 +215,11 @@ func _update_drift_state(commands: CarCommands, delta: float) -> void:
 			_drift_duration = 0.0
 
 
+## If the car ended up facing backwards, it keeps rolling that way in reverse.
 func _end_drift() -> void:
+	if absf(get_slip_angle()) > PI * 0.5:
+		_travel_yaw = wrapf(_travel_yaw + PI, -PI, PI)
+		_speed = -_speed
 	_drift_side = 0.0
 	_is_spinning = false
 	_recovery_rate = absf(get_slip_angle()) / drift_recovery_time
@@ -235,28 +255,41 @@ func _start_spin() -> void:
 	_is_spinning = true
 	_spin_velocity = 0.0
 	_spin_angle = absf(get_slip_angle())
+	_spin_landing = INF
 
 
 ## The car rotates freely while it keeps sliding in a straight line.
-## Holding the handbrake keeps it spinning. Letting go finishes the turn and
-## lands facing forward.
+## Holding the handbrake keeps it spinning. Letting go settles it on a half
+## turn (rolling backwards) or a full turn (facing forward).
 func _rotate_spinning(commands: CarCommands, delta: float) -> void:
 	var target_velocity := spin_rate
+	var remaining := INF
 	if not commands.handbrake:
+		if is_inf(_spin_landing):
+			_spin_landing = _pick_spin_landing()
+		remaining = _spin_landing - _spin_angle
 		# Slow down near the end, so the car settles instead of stopping dead.
-		target_velocity = clampf((TAU - _spin_angle) * drift_response, 1.0, spin_rate)
-	_spin_velocity = move_toward(_spin_velocity, target_velocity, spin_acceleration * delta)
-	_spin_velocity = minf(_spin_velocity, target_velocity)
+		target_velocity = signf(remaining) * clampf(absf(remaining) * drift_response, 1.0, spin_rate)
+	else:
+		_spin_landing = INF
+
+	var rate := spin_acceleration if target_velocity > _spin_velocity else spin_braking
+	_spin_velocity = move_toward(_spin_velocity, target_velocity, rate * delta)
 	_spin_angle += _spin_velocity * delta
 
-	if _spin_angle >= TAU:
-		if commands.handbrake:
-			_spin_angle -= TAU
-		else:
-			_spin_angle = TAU
-			_is_spinning = false
-
+	var has_landed := absf(_spin_landing - _spin_angle) < SPIN_LANDING_MARGIN
+	if has_landed:
+		_spin_angle = _spin_landing
 	global_rotation.y = _travel_yaw + _spin_angle * _drift_side
+	if has_landed:
+		_end_drift()
+
+
+## The next half or full turn, or the last one if the car barely went past it.
+func _pick_spin_landing() -> float:
+	var angle_when_stopped := _spin_angle + _spin_velocity * _spin_velocity / (2.0 * spin_braking)
+	var half_turns := ceilf((angle_when_stopped - spin_overshoot) / PI)
+	return maxf(half_turns, 1.0) * PI
 
 
 func _pick_by_steer(steer_into: float, open: float, neutral: float, tight: float) -> float:

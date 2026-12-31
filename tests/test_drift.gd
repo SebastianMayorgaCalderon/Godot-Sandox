@@ -15,7 +15,9 @@ func _run_tests() -> void:
 	await _test_braking_ends_drift()
 	await _test_reset_ends_drift()
 	await _test_full_spin_keeps_travel_direction()
-	await _test_second_pull_spins_once()
+	await _test_short_pull_ends_backwards()
+	await _test_longer_pull_ends_forward()
+	await _test_rolling_backwards()
 	await _test_holding_second_pull_keeps_spinning()
 	await _test_when_it_does_not_spin()
 	await _test_handbrake_only_brakes_without_steering()
@@ -142,22 +144,66 @@ func _test_full_spin_keeps_travel_direction() -> void:
 	_car.drift_response = original[2]
 
 
-func _test_second_pull_spins_once() -> void:
+func _test_short_pull_ends_backwards() -> void:
 	for side: float in [LEFT, RIGHT]:
-		await _reach_top_speed()
-		_hold_drift(side)
-		await _ticks(45)
-		await _let_go_briefly()
-		var travel := _car.get_travel_yaw()
-		var slip := rad_to_deg(_car.get_slip_angle()) * side
-		var result := await _spin(3)
-		_check("second pull on side %+d turns once" % side, absf(rad_to_deg(result.turned) * side + slip - 360.0) < 5.0, rad_to_deg(result.turned))
-		_check("spin on side %+d takes about 1 s" % side, result.seconds > 0.8 and result.seconds < 1.4, result.seconds)
-		_check("spin on side %+d never jumps" % side, result.biggest_step < 10.0, result.biggest_step)
-		_check("spin on side %+d slides straight" % side, absf(angle_difference(travel, result.travel)) < 0.03)
-		_check("spin on side %+d keeps its speed" % side, is_equal_approx(_speed, 40.0), _speed)
-		await _ticks(2)
-		_check("spin on side %+d lands facing forward" % side, absf(rad_to_deg(_car.get_slip_angle())) < 1.0 and not _car.is_drifting(), rad_to_deg(_car.get_slip_angle()))
+		for held: int in [1, 10, 25]:
+			var label := "side %+d, %d ticks:" % [side, held]
+			var before := await _start_spin(side, held)
+			var moving := _car.velocity.normalized()
+			_check(label + " half a turn", absf(before.total - 180.0) < 3.0, before.total)
+			_check(label + " takes under 1 s", before.seconds < 1.0, before.seconds)
+			_check(label + " never jumps", before.biggest_step < 10.0, before.biggest_step)
+			_check(label + " rolls backwards the same way", absf(rad_to_deg((_car.global_basis.z).angle_to(moving))) < 1.0 and moving.dot(before.moving) > 0.999, moving.dot(before.moving))
+			_check(label + " keeps its speed", _speed < -39.0 and not _car.is_drifting(), _speed)
+
+
+func _test_longer_pull_ends_forward() -> void:
+	for side: float in [LEFT, RIGHT]:
+		for held: int in [35, 50]:
+			var label := "side %+d, %d ticks:" % [side, held]
+			var before := await _start_spin(side, held)
+			var moving := _car.velocity.normalized()
+			_check(label + " a full turn", absf(before.total - 360.0) < 3.0, before.total)
+			_check(label + " never jumps", before.biggest_step < 10.0, before.biggest_step)
+			_check(label + " faces forward the same way", moving.dot(before.moving) > 0.999, moving.dot(before.moving))
+			_check(label + " keeps its speed", is_equal_approx(_speed, 40.0) and not _car.is_drifting(), _speed)
+
+
+func _test_rolling_backwards() -> void:
+	var camera: Camera3D = _car.get_node("Camera3D")
+	# Letting go of everything keeps the car rolling backwards.
+	await _start_spin(LEFT, 10)
+	var road := _car.velocity.normalized()
+	_driver.commands = CarCommands.new()
+	await _ticks(120)
+	_check("stays backwards while rolling", _speed < -25.0 and is_zero_approx(_car.get_slip_angle()), _speed)
+	_check("the camera keeps looking down the road", (-camera.global_basis.z).slide(Vector3.UP).normalized().dot(road) > 0.99)
+	# Reversing is not a harder brake than letting go.
+	_driver.commands.brake = 1.0
+	await _ticks(60)
+	_check("S keeps rolling", _speed < -20.0, _speed)
+	# The throttle stops it and drives off the other way.
+	_driver.commands = CarCommands.new()
+	_driver.commands.throttle = 1.0
+	await _seconds_until(func() -> bool: return _speed > 15.0)
+	_check("W drives back the other way", _car.velocity.normalized().dot(road) < -0.99)
+	_check("the camera ends up behind the car", (-camera.global_basis.z).slide(Vector3.UP).normalized().dot(road) < -0.9)
+
+
+## Drifts, lets go for a moment and pulls again for [param held] ticks.
+## [code]total[/code] is where the car ended up facing, in degrees from its path.
+func _start_spin(side: float, held: int) -> Dictionary:
+	await _reach_top_speed()
+	_hold_drift(side)
+	await _ticks(45)
+	await _let_go_briefly()
+	_driver.commands.steer = 0.0
+	var slip := rad_to_deg(_car.get_slip_angle()) * side
+	var moving := _car.velocity.normalized()
+	var result := await _spin(held)
+	result.total = rad_to_deg(result.turned) * side + slip
+	result.moving = moving
+	return result
 
 
 func _test_holding_second_pull_keeps_spinning() -> void:
@@ -168,6 +214,8 @@ func _test_holding_second_pull_keeps_spinning() -> void:
 	var result := await _spin(120)
 	var turns: float = result.turned / TAU
 	_check("holding it for 2 s spins more than 2 turns", turns > 2.0, turns)
+	if _speed < 0.0:
+		await _seconds_until(func() -> bool: return _speed >= 20.0)
 	_hold_drift(LEFT)
 	await _ticks(5)
 	_check("a drift can follow the spin", _car.is_drifting() and not _car.is_spinning())
@@ -238,7 +286,7 @@ func _spin(held_ticks: int) -> Dictionary:
 		last_yaw = _car.global_rotation.y
 		turned += step
 		biggest_step = maxf(biggest_step, absf(rad_to_deg(step)))
-	return {turned = turned, biggest_step = biggest_step, seconds = ticks * TICK, travel = _car.get_travel_yaw()}
+	return {turned = turned, biggest_step = biggest_step, seconds = ticks * TICK}
 
 
 func _test_skid_marks() -> void:

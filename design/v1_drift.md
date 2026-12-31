@@ -21,15 +21,18 @@ than driving straight. No score, rivals or crash penalties yet.
 - The drift pushes the car sideways. On a straight, the player runs out of road and has to switch sides.
 - Drifting on straights and zigzagging are encouraged.
 
-## 360 spin
+## Spins: 180 and 360
 
 Physics only. Points, levels and bad landings come in v5.
 
 - Let go and pull the handbrake again **while the car is still sliding** (about 0.3 seconds), at 100 km/h or more.
 - Steering to the other side switches the drift instead. Slower than 100 km/h, the drift just continues.
 - The car spins towards the drift side and keeps sliding straight, with no steering and no speed lost.
-- A quick second pull spins once, in a little over 1 second. Holding it keeps spinning, and letting go finishes the turn.
-- It lands facing forward. Pulling the handbrake again starts a new drift.
+- How long the second pull lasts decides where it lands:
+  - **Short** (up to about 0.5 seconds): half a turn. The car ends up backwards and keeps rolling the same way.
+  - **Longer:** a full turn, facing forward. Holding it keeps spinning, and letting go settles on the next half or full turn.
+- Rolling backwards, the throttle brakes and then drives off the other way. With no throttle, the car slowly loses speed.
+- While rolling backwards the camera keeps looking down the road. It turns around once the car slows down to reverse speed.
 
 ## Drift levels and boost
 
