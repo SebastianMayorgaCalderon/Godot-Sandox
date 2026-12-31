@@ -36,7 +36,7 @@ color_ramp = SubResource("Fade")
 script = ExtResource("1_script")
 
 [node name="RearLeft" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.25, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.25, 1.4)
 cast_shadow = 0
 emitting = false
 amount = 48
@@ -47,7 +47,7 @@ process_material = SubResource("SmokeProcess")
 draw_pass_1 = ExtResource("2_smoke")
 
 [node name="RearRight" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 0.25, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 0.25, 1.4)
 cast_shadow = 0
 emitting = false
 amount = 48

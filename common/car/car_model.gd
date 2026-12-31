@@ -3,9 +3,17 @@ extends Node3D
 ## How the car looks. The body leans, dips and settles on its suspension while
 ## the wheels stay on the ground. It never changes how the car drives.
 ##
-## To use another model, keep [code]%Body[/code] and the two front wheels.
+## [member vehicle] is any model with its wheels as separate meshes. The names
+## tell what they are: "wheel" and "front" steer, "wheel" only rolls, and the
+## rest is the body. See the README in the vehicles folder.
 
 @export var car: PlayerCarController
+
+@export_group("Vehicle")
+@export var vehicle: PackedScene
+@export var vehicle_scale: float = 0.85
+## Degrees to turn the model so it faces forward (-Z). The pack faces backwards.
+@export var vehicle_turn: float = 180.0
 
 @export_group("Suspension")
 ## Degrees the body leans for every m/s2 it is pushed.
@@ -15,7 +23,7 @@ extends Node3D
 @export var stiffness: float = 130.0        ## Higher = the body reacts faster.
 @export var damping: float = 9.0            ## Lower = it keeps rocking for longer.
 
-@export_group("Front wheels")
+@export_group("Wheels")
 @export_range(0.0, 60.0, 1.0, "radians_as_degrees") var max_wheel_angle: float = deg_to_rad(35.0)
 @export var wheel_response: float = 12.0    ## Higher = the wheels turn faster.
 
@@ -23,12 +31,16 @@ var _lean: Vector2 = Vector2.ZERO           ## X = pitch, Y = roll, in degrees.
 var _lean_velocity: Vector2 = Vector2.ZERO
 var _last_velocity: Vector3 = Vector3.ZERO
 var _steer: float = 0.0
+var _front_wheels: Array[Node3D] = []
+var _rear_wheels: Array[Node3D] = []
+var _wheel_radius: Dictionary[Node3D, float] = {}
 
 @onready var _body: Node3D = %Body
-@onready var _front_wheels: Array[Node3D] = [%FrontLeftWheel, %FrontRightWheel]
+@onready var _wheels: Node3D = %Wheels
 
 
 func _ready() -> void:
+	show_vehicle(vehicle)
 	if car == null:
 		set_physics_process(false)
 		return
@@ -40,6 +52,45 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_lean_body(delta)
 	_turn_front_wheels(delta)
+	_roll_wheels(delta)
+
+
+## Swaps the model. It can be called while driving.
+func show_vehicle(new_vehicle: PackedScene) -> void:
+	vehicle = new_vehicle
+	for part in _body.get_children() + _wheels.get_children():
+		part.free()
+	_front_wheels.clear()
+	_rear_wheels.clear()
+	_wheel_radius.clear()
+	_settle()
+	if vehicle == null:
+		return
+
+	var model: Node3D = vehicle.instantiate()
+	add_child(model)
+	model.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(vehicle_turn)) * vehicle_scale, Vector3.ZERO)
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mesh.owner = null
+		if mesh.name.containsn("wheel"):
+			_add_wheel(mesh)
+		else:
+			mesh.reparent(_body)
+	model.free()
+
+
+## Each wheel hangs from a pivot in its center, so it can steer and roll.
+func _add_wheel(mesh: MeshInstance3D) -> void:
+	var bounds := global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+	var pivot := Node3D.new()
+	_wheels.add_child(pivot)
+	pivot.position = bounds.get_center()
+	_wheel_radius[pivot] = bounds.size.y / 2.0
+	if mesh.name.containsn("front"):
+		_front_wheels.append(pivot)
+	else:
+		_rear_wheels.append(pivot)
+	mesh.reparent(pivot)
 
 
 ## The body is a weight on springs: it goes past its place and swings back.
@@ -64,7 +115,17 @@ func _turn_front_wheels(delta: float) -> void:
 		wheel.rotation.y = lerpf(wheel.rotation.y, angle, 1.0 - exp(-wheel_response * delta))
 
 
+## The handbrake locks the rear wheels, so they only roll when gripping.
+func _roll_wheels(delta: float) -> void:
+	var distance := -car.velocity.dot(car.global_basis.z) * delta
+	for wheel: Node3D in _wheel_radius:
+		if car.is_drifting() and wheel in _rear_wheels:
+			continue
+		wheel.rotation.x = wrapf(wheel.rotation.x - distance / _wheel_radius[wheel], -PI, PI)
+
+
 func _settle() -> void:
 	_lean = Vector2.ZERO
 	_lean_velocity = Vector2.ZERO
 	_last_velocity = Vector3.ZERO
+	_body.rotation = Vector3.ZERO

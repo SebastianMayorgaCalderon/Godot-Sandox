@@ -1,68 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://common/car/car_model.gd" id="1_script"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_body"]
-size = Vector3(1.9, 0.5, 4)
-
-[sub_resource type="StandardMaterial3D" id="Material_front"]
-albedo_color = Color(0.9, 0.05, 0.05, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_front"]
-material = SubResource("Material_front")
-size = Vector3(1.94, 0.5, 0.8)
-
-[sub_resource type="StandardMaterial3D" id="Material_tire"]
-albedo_color = Color(0.05, 0.05, 0.06, 1)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_tire"]
-material = SubResource("Material_tire")
-top_radius = 0.36
-bottom_radius = 0.36
-height = 0.3
-radial_segments = 24
+[ext_resource type="PackedScene" path="res://common/car/vehicles/sports.fbx" id="2_sports"]
 
 [node name="CarModel" type="Node3D"]
 script = ExtResource("1_script")
+vehicle = ExtResource("2_sports")
 
 [node name="Body" type="Node3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 
-[node name="BodyMesh" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-mesh = SubResource("BoxMesh_body")
-
-[node name="FrontStripe" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, -1.62)
-mesh = SubResource("BoxMesh_front")
-
-[node name="FrontLeftWheel" type="Node3D" parent="."]
+[node name="Wheels" type="Node3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.36, -1.3)
-
-[node name="Tire" type="MeshInstance3D" parent="FrontLeftWheel"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("CylinderMesh_tire")
-
-[node name="FrontRightWheel" type="Node3D" parent="."]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 0.36, -1.3)
-
-[node name="Tire" type="MeshInstance3D" parent="FrontRightWheel"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("CylinderMesh_tire")
-
-[node name="RearLeftWheel" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.36, 1.5)
-
-[node name="Tire" type="MeshInstance3D" parent="RearLeftWheel"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("CylinderMesh_tire")
-
-[node name="RearRightWheel" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 0.36, 1.5)
-
-[node name="Tire" type="MeshInstance3D" parent="RearRightWheel"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("CylinderMesh_tire")

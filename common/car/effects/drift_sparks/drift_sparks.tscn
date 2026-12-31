@@ -40,7 +40,7 @@ plain_mesh = ExtResource("2_spark")
 textured_mesh = SubResource("TexturedSparkMesh")
 
 [node name="RearLeft" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.1, 1.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.1, 1.4)
 cast_shadow = 0
 transform_align = 3
 emitting = false
@@ -52,7 +52,7 @@ process_material = SubResource("SparksProcess")
 draw_pass_1 = ExtResource("2_spark")
 
 [node name="RearRight" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 0.1, 1.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 0.1, 1.4)
 cast_shadow = 0
 transform_align = 3
 emitting = false

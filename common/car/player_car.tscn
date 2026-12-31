@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://common/car/effects/wall_impact/wall_impact.tscn" id="9_impact"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
-size = Vector3(2, 0.5, 4)
+size = Vector3(2, 0.5, 4.8)
 
 [sub_resource type="StandardMaterial3D" id="SkidMaterial"]
 shading_mode = 0

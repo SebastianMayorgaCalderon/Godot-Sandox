@@ -2,7 +2,7 @@
 class_name TestTrack
 extends Node3D
 ## Base for every place to test the car. Handles going back to the start and
-## switching between tracks while playing.
+## switching between tracks and vehicles while playing.
 ##
 ## The scene needs a [code]%Start[/code] marker and a [code]%PlayerCar[/code].
 
@@ -12,6 +12,16 @@ const TRACKS: Dictionary[StringName, String] = {
 	&"test_track_2": "res://experiments/test_tracks/curved_test_track/curved_test_track.tscn",
 }
 
+## The ones that fit the size of the car. C goes to the next one.
+const VEHICLES_FOLDER := "res://common/car/vehicles/"
+const VEHICLES: Array[String] = [
+	"sports", "roadster", "muscle", "muscle_2", "hatchback", "sedan", "taxi", "pickup", "suv", "van",
+	"ambulance", "police_sports", "police_muscle", "police_sedan", "police_suv",
+]
+
+## Stays chosen when going to another track. -1 = the one from the car's scene.
+static var _chosen_vehicle: int = -1
+
 @onready var _start: Marker3D = %Start
 @onready var _car: PlayerCarController = %PlayerCar
 
@@ -19,6 +29,8 @@ const TRACKS: Dictionary[StringName, String] = {
 func _ready() -> void:
 	if not Engine.is_editor_hint():
 		_car.reset_to(_start.global_transform)
+		if _chosen_vehicle >= 0:
+			_show_chosen_vehicle()
 
 
 func _physics_process(_delta: float) -> void:
@@ -28,8 +40,16 @@ func _physics_process(_delta: float) -> void:
 		if Input.is_action_just_pressed(action):
 			get_tree().change_scene_to_file(TRACKS[action])
 			return
+	if Input.is_action_just_pressed("next_vehicle"):
+		_chosen_vehicle = (maxi(_chosen_vehicle, 0) + 1) % VEHICLES.size()
+		_show_chosen_vehicle()
 	if Input.is_action_just_pressed("reset_to_start") or _is_out_of_bounds(_car.global_position):
 		_car.reset_to(_start.global_transform)
+
+
+func _show_chosen_vehicle() -> void:
+	var model: CarModel = _car.get_node("CarModel")
+	model.show_vehicle(load(VEHICLES_FOLDER + VEHICLES[_chosen_vehicle] + ".fbx"))
 
 
 ## Override to send the car back to the start when it leaves the track.
