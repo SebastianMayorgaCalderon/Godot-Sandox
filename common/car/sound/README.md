@@ -13,6 +13,7 @@ Todo archivo de sonido del proyecto debe estar en esta tabla. Una prueba lo revi
 | `level_up.wav` | Subir de nivel | `make_sounds.gd` | Propio |
 | `release.wav` | Soltar el derrape | `make_sounds.gd` | Propio |
 | `wall_hit.wav` | Choque contra un muro | `make_sounds.gd` | Propio |
+| `checkpoint.wav` | Cruzar un checkpoint | `make_sounds.gd` | Propio |
 
 ## Cambiar el volumen
 
@@ -26,4 +27,4 @@ Abre `car_sound.tscn`, selecciona un sonido y cambia **Volume dB**. Ese es su vo
 
 Los dos sonidos del motor deben tener la misma nota, porque uno se mezcla con el otro.
 
-`make_sounds.gd` crea los sonidos propios. Al ejecutarlo se reemplazan esos siete archivos.
+`make_sounds.gd` crea los sonidos propios. Al ejecutarlo se reemplazan esos ocho archivos.

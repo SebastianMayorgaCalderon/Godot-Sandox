@@ -50,6 +50,7 @@ var _full_volumes: Dictionary[AudioStreamPlayer, float] = {} ## The volume each 
 @onready var _level_up: AudioStreamPlayer = $LevelUp
 @onready var _release: AudioStreamPlayer = $Release
 @onready var _wall_hit: AudioStreamPlayer = $WallHit
+@onready var _checkpoint: AudioStreamPlayer = $Checkpoint
 
 
 func _ready() -> void:
@@ -63,6 +64,8 @@ func _ready() -> void:
 	car.drift_level_changed.connect(_on_drift_level_changed)
 	car.wall_hit.connect(_on_wall_hit)
 	car.teleported.connect(_on_teleported)
+	if car.checkpoints:
+		car.checkpoints.checkpoint_crossed.connect(func(_index: int) -> void: _checkpoint.play())
 
 
 # Runs after the car's own _physics_process, because parents go first.
@@ -134,7 +137,7 @@ func _on_wall_hit(_point: Vector3, _normal: Vector3, impact_speed: float) -> voi
 
 func _on_teleported() -> void:
 	_was_drifting = false
-	for player: AudioStreamPlayer in [_level_up, _release, _wall_hit]:
+	for player: AudioStreamPlayer in [_level_up, _release, _wall_hit, _checkpoint]:
 		player.stop()
 
 

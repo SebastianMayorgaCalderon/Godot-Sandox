@@ -23,6 +23,8 @@ const WALL_COLORS: Array[Color] = [Color(0.85, 0.15, 0.15), Color(0.9, 0.9, 0.92
 		_rebuild()
 
 @onready var _centerline: Path3D = %Centerline
+@onready var _checkpoints: CheckpointRoute = %Checkpoints
+@onready var _start_arch: TrackArch = %StartArch
 @onready var _road_mesh: MeshInstance3D = %RoadMesh
 @onready var _walls: StaticBody3D = %Walls
 @onready var _walls_mesh: MeshInstance3D = %WallsMesh
@@ -46,6 +48,8 @@ func _rebuild() -> void:
 	var rights := _get_right_directions(centers)
 	_build_road(centers, rights)
 	_build_walls(centers, rights)
+	_start_arch.place(_centerline, road_width)
+	_checkpoints.place(_centerline, road_width)
 
 
 ## Evenly spaced points. The last one connects with the first one.

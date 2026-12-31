@@ -33,6 +33,7 @@ func bind_to_car(car: PlayerCarController) -> void:
 		car.score.points_banked.connect(_on_points_banked)
 		car.score.points_lost.connect(_on_points_lost)
 		car.score.spin_points_earned.connect(_on_spin_points_earned)
+		car.score.checkpoint_points_earned.connect(_on_checkpoint_points_earned)
 	if car.progress:
 		car.progress.progress_updated.connect(_on_progress_updated)
 		car.progress.wrong_way_changed.connect(_on_wrong_way_changed)
@@ -107,6 +108,12 @@ func _on_points_lost(_at_risk: float) -> void:
 ## Override to show what the current spin has earned. Called on every half turn.
 ## [param points] is still without multiplying.
 func _on_spin_points_earned(_points: float) -> void:
+	pass
+
+
+## Override to celebrate a checkpoint. With [param is_at_risk] the points joined
+## the drift and will be multiplied. If not, they are already in the total.
+func _on_checkpoint_points_earned(_points: float, _is_at_risk: bool) -> void:
 	pass
 
 

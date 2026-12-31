@@ -35,6 +35,7 @@ Every HUD hides and shows with **H** (`toggle_hud`). `CarHud` takes care of it.
 | `_on_points_banked(at_risk: float, multiplier: int, earned: int) -> void` | Score's `points_banked` signal | Optional (default does nothing) | Celebrate a released drift. `earned` already includes the multiplier. |
 | `_on_points_lost(at_risk: float) -> void` | Score's `points_lost` signal | Optional (default does nothing) | Show that a crash took the points at risk. |
 | `_on_spin_points_earned(points: float) -> void` | Score's `spin_points_earned` signal, on every half turn | Optional (default does nothing) | Display what the whole spin has earned, without multiplying. |
+| `_on_checkpoint_points_earned(points: float, is_at_risk: bool) -> void` | Score's `checkpoint_points_earned` signal | Optional (default does nothing) | Celebrate a checkpoint. At risk, the points joined the drift; if not, they are already in the total. |
 | `_on_progress_updated(lap: int, lap_distance: float, side_distance: float) -> void` | Progress' `progress_updated` signal, every physics frame | Optional (default does nothing) | Display the lap and place on the track, in meters. Never called on tracks without a center line. |
 | `_on_wrong_way_changed(is_wrong_way: bool) -> void` | Progress' `wrong_way_changed` signal | Optional (default does nothing) | Warn that the car is going the wrong way. |
 
@@ -59,6 +60,7 @@ points to with `score`. A car without one works the same, and these hooks are ne
 | `points_banked(at_risk: float, multiplier: int, earned: int)` | `_on_points_banked` |
 | `points_lost(at_risk: float)` | `_on_points_lost` |
 | `spin_points_earned(points: float)` | `_on_spin_points_earned` |
+| `checkpoint_points_earned(points: float, is_at_risk: bool)` | `_on_checkpoint_points_earned` |
 
 The place on the track is another optional node, `TrackProgress` (`common/race/track_progress.gd`),
 that the car points to with `progress`:
@@ -72,7 +74,7 @@ that the car points to with `progress`:
 
 | Scene | Shows |
 |---|---|
-| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the speed gained drifting, the spin counter, the score, the lap and place on the track, the minimap, the controls, and the name and problems of the settings. Default for `player_car.tscn`. |
+| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the speed gained drifting, the spin counter, the score, the lap and place on the track, the points of each checkpoint, the minimap, the controls, and the name and problems of the settings. Default for `player_car.tscn`. |
 
 ## Shared pieces
 
@@ -80,7 +82,7 @@ that the car points to with `progress`:
 |---|---|
 | [`drift_ring/drift_ring.tscn`](drift_ring/drift_ring.tscn) | Circular bar with the progress to the next drift level, its percentage, and the re-drift timer. Any HUD can use it: set `level`, `progress` and `redrift_left`. |
 | [`score_display/score_display.tscn`](score_display/score_display.tscn) | The points at risk and multiplier next to the car, and the total in the corner. Set `settings` and `level`, call `show_score` every frame, and `bank` or `lose` when it happens. Banked points fly to the total; lost ones fall in red. Fills the screen. |
-| [`minimap/minimap.tscn`](minimap/minimap.tscn) | Round map with the car in the center. Up is where the camera looks; the arrow shows where the car faces. Set `car` in `bind_to_car`. It draws every `Path3D` in the group `minimap_road`, and hides on tracks without one. |
+| [`minimap/minimap.tscn`](minimap/minimap.tscn) | Round map with the car in the center. Up is where the camera looks; the arrow shows where the car faces. Set `car` in `bind_to_car`. It draws every `Path3D` in the group `minimap_road` and every `TrackArch`, keeps the next checkpoint on its edge when it is far, and hides on tracks without one. |
 
 ## Adding a new HUD
 

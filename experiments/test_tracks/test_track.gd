@@ -6,7 +6,8 @@ extends Node3D
 ## settings again.
 ##
 ## The scene needs a [code]%Start[/code] marker and a [code]%PlayerCar[/code].
-## With a [Path3D] called [code]%Centerline[/code], cars know their lap and place on it.
+## With a [Path3D] called [code]%Centerline[/code], cars know their lap and place on it,
+## and with a [CheckpointRoute] called [code]%Checkpoints[/code], they earn points there.
 
 ## Key action -> track to open.
 const TRACKS: Dictionary[StringName, String] = {
@@ -31,6 +32,7 @@ static var _chosen_vehicle: int = -1
 func _ready() -> void:
 	if not Engine.is_editor_hint():
 		_car.progress.line = get_node_or_null("%Centerline")
+		_set_checkpoints(get_node_or_null("%Checkpoints"))
 		_car.reset_to(_start.global_transform)
 		if _chosen_vehicle >= 0:
 			_show_chosen_vehicle()
@@ -51,6 +53,13 @@ func _physics_process(_delta: float) -> void:
 		_car.settings.reload()
 	if Input.is_action_just_pressed("reset_to_start") or _is_out_of_bounds(_car.global_position):
 		_car.reset_to(_start.global_transform)
+
+
+func _set_checkpoints(route: CheckpointRoute) -> void:
+	if route == null:
+		return
+	_car.checkpoints.next_changed.connect(route.show_next)
+	_car.checkpoints.distances = route.get_distances()
 
 
 func _show_chosen_vehicle() -> void:

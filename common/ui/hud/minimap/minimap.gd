@@ -3,7 +3,8 @@ extends Control
 ## Round map with the car always in the center. It turns so that up is always
 ## where the camera looks, and the arrow shows where the car faces.
 ##
-## Draws every [Path3D] in the group [constant ROAD_GROUP]. Hidden without roads.
+## Draws every [Path3D] in the group [constant ROAD_GROUP] and every [TrackArch].
+## The highlighted arch stays on the edge when it is too far. Hidden without roads.
 
 const ROAD_GROUP := &"minimap_road"
 
@@ -14,14 +15,18 @@ const ROAD_GROUP := &"minimap_road"
 @export var background_color: Color = Color(0.04, 0.05, 0.08, 0.65)
 @export var border_color: Color = Color(0.92, 0.94, 0.97, 0.8)
 @export var border_width: float = 3.0
+@export var arch_size: float = 4.0 ## Radius in pixels.
+@export var highlighted_arch_size: float = 9.0
 
 @onready var _mask: Control = %Mask       ## Hides everything outside the circle.
 @onready var _roads: Node2D = %Roads      ## In world meters: X = world X, Y = world Z.
+@onready var _arches: Control = %Arches
 @onready var _arrow: Polygon2D = %Arrow
 
 
 func _ready() -> void:
 	_mask.draw.connect(_draw_mask)
+	_arches.draw.connect(_draw_arches)
 	_add_roads()
 	visible = _roads.get_child_count() > 0
 
@@ -36,6 +41,7 @@ func _process(_delta: float) -> void:
 
 	_roads.transform = Transform2D(view_yaw, Vector2.ONE * pixels_per_meter, 0.0, center) \
 			.translated_local(-_to_map(car.global_position))
+	_arches.queue_redraw()
 	_arrow.position = center
 	_arrow.rotation = angle_difference(car.global_rotation.y, view_yaw)
 
@@ -47,6 +53,18 @@ func _draw() -> void:
 
 func _draw_mask() -> void:
 	_mask.draw_circle(size * 0.5, _get_radius(), Color.WHITE)
+
+
+func _draw_arches() -> void:
+	var center := size * 0.5
+	for arch: TrackArch in get_tree().get_nodes_in_group(TrackArch.GROUP):
+		var from_center := _roads.transform * _to_map(arch.global_position) - center
+		if arch.is_highlighted:
+			from_center = from_center.limit_length(_get_radius() - highlighted_arch_size)
+			_arches.draw_circle(center + from_center, highlighted_arch_size + 2.0, Color.BLACK)
+			_arches.draw_circle(center + from_center, highlighted_arch_size, arch.color)
+		elif from_center.length() < _get_radius() - arch_size:
+			_arches.draw_circle(center + from_center, arch_size, arch.color)
 
 
 func _add_roads() -> void:

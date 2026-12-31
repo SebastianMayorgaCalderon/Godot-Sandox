@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://common/race/checkpoints/track_arch.gd" id="1_script"]
+
+[sub_resource type="BoxMesh" id="Box"]
+
+[sub_resource type="QuadMesh" id="Quad"]
+
+[sub_resource type="StandardMaterial3D" id="ArchMaterial"]
+resource_local_to_scene = true
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="CurtainMaterial"]
+resource_local_to_scene = true
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+
+[node name="TrackArch" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="LeftPost" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+material_override = SubResource("ArchMaterial")
+mesh = SubResource("Box")
+
+[node name="RightPost" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+material_override = SubResource("ArchMaterial")
+mesh = SubResource("Box")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+material_override = SubResource("ArchMaterial")
+mesh = SubResource("Box")
+
+[node name="Curtain" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("CurtainMaterial")
+cast_shadow = 0
+mesh = SubResource("Quad")
+
+[node name="Label" type="Label3D" parent="."]
+unique_name_in_owner = true
+pixel_size = 0.05
+outline_size = 24
+font_size = 96

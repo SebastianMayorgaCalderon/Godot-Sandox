@@ -33,6 +33,7 @@ Si un valor es imposible, el auto se queda quieto y la pantalla dice cuál corre
 | La velocidad ganada se pierda al terminar el combo | `keep_extra_speed` | Apagar |
 | Los giros sean más rápidos | `spin_rate` | Subir |
 | Haya más puntos | `points_per_second`, `level_multipliers` | Subir |
+| Los checkpoints importen más | `points_per_checkpoint` | Subir |
 | Los puntos se queden más tiempo junto al auto | `points_wait_times` | Subir |
 | Los choques perdonen más | `crash_angle` | Subir |
 

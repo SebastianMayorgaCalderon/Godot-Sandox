@@ -13,6 +13,9 @@ signal progress_updated(lap: int, lap_distance: float, side_distance: float)
 
 signal wrong_way_changed(is_wrong_way: bool)
 
+## The car appeared somewhere else, and its lap and distance started over.
+signal restarted
+
 const DIRECTION_STEP := 1.0 ## Meters between the points that tell where the track goes.
 
 @export var car: PlayerCarController
@@ -53,11 +56,23 @@ func get_travelled() -> float:
 
 ## Going back over the start takes the lap away, so crossing it twice doesn't give one for free.
 func get_lap() -> int:
-	return maxi(floori(_travelled / _get_length()) + 1, 1) if _is_circuit() else 1
+	return maxi(floori(_travelled / _get_length()) + 1, 1) if is_circuit() else 1
 
 
 func get_lap_distance() -> float:
-	return _travelled - (get_lap() - 1) * _get_length() if _is_circuit() else _travelled
+	return _travelled - (get_lap() - 1) * _get_length() if is_circuit() else _travelled
+
+
+## Meters travelled when the car last had this distance of the track behind it.
+## On a circuit there is one on every lap.
+func get_last_pass(distance: float) -> float:
+	if not is_circuit():
+		return distance if distance <= _travelled else -INF
+	return distance + floorf((_travelled - distance) / _get_length()) * _get_length()
+
+
+func is_circuit() -> bool:
+	return line.curve.closed
 
 
 func is_wrong_way() -> bool:
@@ -68,7 +83,7 @@ func is_wrong_way() -> bool:
 func get_track_direction() -> Vector3:
 	var from := _offset - DIRECTION_STEP
 	var to := _offset + DIRECTION_STEP
-	if _is_circuit():
+	if is_circuit():
 		from = fposmod(from, _get_length())
 		to = fposmod(to, _get_length())
 	var step := line.curve.sample_baked(to) - line.curve.sample_baked(from)
@@ -84,6 +99,7 @@ func _restart() -> void:
 	_find_place()
 	# On a circuit, right behind the start is a little less than 0, not a whole lap.
 	_travelled = _get_step(0.0, _offset)
+	restarted.emit()
 
 
 func _find_place() -> void:
@@ -108,14 +124,10 @@ func _set_wrong_way(value: bool) -> void:
 
 ## Meters from one offset to another. On a circuit, the end is next to the start.
 func _get_step(from: float, to: float) -> float:
-	if not _is_circuit():
+	if not is_circuit():
 		return to - from
 	var half := _get_length() * 0.5
 	return wrapf(to - from, -half, half)
-
-
-func _is_circuit() -> bool:
-	return line.curve.closed
 
 
 func _get_length() -> float:

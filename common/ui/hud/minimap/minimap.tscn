@@ -23,6 +23,14 @@ mouse_filter = 2
 [node name="Roads" type="Node2D" parent="Mask"]
 unique_name_in_owner = true
 
+[node name="Arches" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="Arrow" type="Polygon2D" parent="."]
 unique_name_in_owner = true
 position = Vector2(110, 110)

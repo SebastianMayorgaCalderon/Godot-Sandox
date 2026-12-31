@@ -1,6 +1,6 @@
 class_name DriftScore
 extends Node
-## Points a car earns by drifting. It only listens to the car, so any car can
+## Points a car earns by drifting and crossing checkpoints. It only listens to the car, so any car can
 ## have one, with or without a HUD.
 ##
 ## Points at risk grow during a drift. Letting go multiplies them and adds them
@@ -22,6 +22,10 @@ signal points_lost(at_risk: float)
 ## whole spin has earned, still without multiplying.
 signal spin_points_earned(points: float)
 
+## Emitted when crossing a checkpoint. With [param is_at_risk] they joined the
+## drift and will be multiplied. If not, they are already in the total.
+signal checkpoint_points_earned(points: float, is_at_risk: bool)
+
 @export var car: PlayerCarController ## Its settings say how much everything is worth.
 
 var _at_risk: float = 0.0
@@ -38,6 +42,8 @@ func _ready() -> void:
 	car.drift_updated.connect(_on_drift_updated)
 	car.crashed.connect(_on_car_crashed)
 	car.teleported.connect(reset)
+	if car.checkpoints:
+		car.checkpoints.checkpoint_crossed.connect(_on_checkpoint_crossed)
 
 
 func reset() -> void:
@@ -90,6 +96,16 @@ func _pay_half_turns() -> void:
 	_spin_points += earned
 	_at_risk += earned
 	spin_points_earned.emit(_spin_points)
+
+
+## The faster the car goes, the more it earns.
+func _on_checkpoint_crossed(_index: int) -> void:
+	var earned := car.settings.points_per_checkpoint * _get_speed_ratio()
+	if _was_drifting:
+		_at_risk += earned
+	else:
+		_total += roundi(earned)
+	checkpoint_points_earned.emit(earned, _was_drifting)
 
 
 func _bank() -> void:

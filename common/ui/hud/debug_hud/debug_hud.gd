@@ -4,8 +4,10 @@ extends CarHud
 ## the controls.
 
 const MS_TO_KMH := 3.6
+const CHECKPOINT_TIME := 1.2 ## Seconds its points stay on screen.
 
 var _shown_half_turns: int = 0
+var _checkpoint_tween: Tween
 
 @onready var _speed_label: Label = %SpeedLabel
 @onready var _commands_label: Label = %CommandsLabel
@@ -20,6 +22,7 @@ var _shown_half_turns: int = 0
 @onready var _minimap: Minimap = %Minimap
 @onready var _progress_label: Label = %ProgressLabel
 @onready var _wrong_way_label: Label = %WrongWayLabel
+@onready var _checkpoint_label: Label = %CheckpointLabel
 @onready var _version_label: Label = %VersionLabel
 @onready var _problems_label: Label = %ProblemsLabel
 @onready var _controls_label: Label = %ControlsLabel
@@ -110,6 +113,19 @@ func _on_points_lost(at_risk: float) -> void:
 
 func _on_spin_points_earned(points: float) -> void:
 	_spin_points_label.text = "+%s" % ScoreDisplay.format_points(roundi(points))
+
+
+func _on_checkpoint_points_earned(points: float, is_at_risk: bool) -> void:
+	var text := "CHECKPOINT  +%s" % ScoreDisplay.format_points(roundi(points))
+	_checkpoint_label.text = text + (" al derrape" if is_at_risk else "")
+	if _checkpoint_tween:
+		_checkpoint_tween.kill()
+	_checkpoint_tween = create_tween()
+	_checkpoint_tween.tween_property(_checkpoint_label, "scale", Vector2.ONE, 0.25).from(Vector2.ONE * 1.6) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_checkpoint_tween.parallel().tween_property(_checkpoint_label, "modulate:a", 1.0, 0.1).from(0.0)
+	_checkpoint_tween.tween_interval(CHECKPOINT_TIME)
+	_checkpoint_tween.tween_property(_checkpoint_label, "modulate:a", 0.0, 0.3)
 
 
 func _on_progress_updated(lap: int, lap_distance: float, side_distance: float) -> void:

@@ -87,6 +87,8 @@ signal teleported
 @export var score: DriftScore
 ## Optional. Where this car is on the track.
 @export var progress: TrackProgress
+## Optional. The checkpoints this car has to cross.
+@export var checkpoints: CheckpointProgress
 ## Optional HUD to show for this car. Its root must extend [CarHud].
 ## Leave empty for cars that shouldn't show anything (e.g. AI cars).
 @export var hud_scene: PackedScene

@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_save("level_up", _make_level_up())
 	_save("release", _make_release())
 	_save("wall_hit", _make_wall_hit())
+	_save("checkpoint", _make_checkpoint())
 	quit()
 
 
@@ -103,6 +104,19 @@ func _make_wall_hit() -> PackedFloat32Array:
 		sound[i] = sin(thump_turn) * exp(-time * 11.0) + crunch * 1.3 * exp(-time * 16.0) * minf(time / 0.003, 1.0)
 		for metal: Array in [[410.0, 9.0], [733.0, 11.0], [1190.0, 14.0], [1870.0, 18.0]]:
 			sound[i] += 0.14 * sin(TAU * metal[0] * time) * exp(-time * metal[1])
+	return _finish(sound)
+
+
+## A bell with three notes, lower and longer than going up a level.
+func _make_checkpoint() -> PackedFloat32Array:
+	var sound := _silence(0.9)
+	for note: Array in [[523.3, 0.0], [784.0, 0.09], [1046.5, 0.18]]:
+		for i in sound.size():
+			var time: float = float(i) / RATE - note[1]
+			if time < 0.0:
+				continue
+			for tone: Array in [[1.0, 1.0, 5.0], [2.0, 0.35, 8.0], [2.76, 0.25, 12.0]]:
+				sound[i] += minf(time / 0.003, 1.0) * tone[1] * exp(-time * tone[2]) * sin(TAU * note[0] * tone[0] * time)
 	return _finish(sound)
 
 

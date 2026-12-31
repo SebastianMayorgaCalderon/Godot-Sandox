@@ -4,6 +4,7 @@ shader_type spatial;
 uniform float road_width = 40.0;
 uniform vec3 road_color : source_color = vec3(0.15, 0.16, 0.19);
 uniform vec3 mark_color : source_color = vec3(0.85, 0.87, 0.92);
+uniform float start_line_length = 5.0; // Checkered, where the road begins.
 uniform vec3 edge_color : source_color = vec3(1.0, 0.75, 0.15);
 
 float inside(float distance_from_center, float half_size, float pixel_size) {
@@ -21,6 +22,8 @@ void fragment() {
 	float edge_lines = inside(abs(from_center - road_width * 0.5 + 1.0), 0.2, pixel_size.x);
 
 	vec3 color = mix(road_color, mark_color, max(center_line, quarter_lines));
-	ALBEDO = mix(color, edge_color, edge_lines);
+	color = mix(color, edge_color, edge_lines);
+	float checker = mod(floor(UV.x / 1.25) + floor(UV.y / 1.25), 2.0);
+	ALBEDO = UV.y < start_line_length ? mix(vec3(0.02), mark_color, checker) : color;
 	ROUGHNESS = 0.9;
 }
