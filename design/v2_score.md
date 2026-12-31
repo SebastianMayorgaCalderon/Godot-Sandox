@@ -55,9 +55,9 @@ during a drift earns extra (v5).
 |---|---|---|---|
 | Drift for 5 s at 200 km/h | 1,000 | X9 | 0 |
 | Release | 0 | X9, waiting | **9,000** |
-| Drift again within 0.4 s, for 1 s at 235 km/h | 235 | X9 | 9,000 |
-| Release | 0 | X9, waiting | **11,115** |
-| 0.4 s without drifting | 0 | None | 11,115 |
+| Drift again within 0.4 s, for 1 s at 208 km/h | 208 | X9 | 9,000 |
+| Release | 0 | X9, waiting | **10,872** |
+| 0.4 s without drifting | 0 | None | 10,872 |
 
 ## On screen
 

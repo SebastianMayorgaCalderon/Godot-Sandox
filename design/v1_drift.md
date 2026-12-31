@@ -42,13 +42,14 @@ current speed.
 
 | Level | Hold time | Speed added on release |
 |---|---|---|
-| 1 | 1 s | +10 km/h |
-| 2 | 2.5 s | +20 km/h |
-| 3 | 5 s | +35 km/h |
-| 4 | 8 s | +50 km/h |
+| 1 | 1 s | +3 km/h |
+| 2 | 2.5 s | +5 km/h |
+| 3 | 5 s | +8 km/h |
+| 4 | 8 s | +12 km/h |
 
 The boost arrives over 0.5 seconds, so it feels like a push.
 
+- Boosts are small because they add up on every release: a good zigzag reaches about 450 km/h in 3 km.
 - The push starts the instant the handbrake is released.
 - Braking stops the push.
 - **Full turn:** keeps the chain and its level, but gives no second boost. Time spent spinning doesn't raise the level.

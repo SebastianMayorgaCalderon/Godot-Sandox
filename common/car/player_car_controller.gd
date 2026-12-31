@@ -79,7 +79,7 @@ signal teleported
 ## Seconds of drift needed for each level, adding up the whole chain. Time spent spinning doesn't count.
 @export var drift_level_times: Array[float] = [1.0, 2.5, 5.0, 8.0]
 ## Speed added by each level, in km/h. Needs one value per level.
-@export var drift_level_boosts: Array[float] = [10.0, 20.0, 35.0, 50.0]
+@export var drift_level_boosts: Array[float] = [3.0, 5.0, 8.0, 12.0]
 @export var boost_time: float = 0.5          ## Seconds a boost takes to arrive.
 @export var boost_min_drift: float = 0.5     ## Drifts shorter than this give no boost, even in a chain.
 @export var redrift_time: float = 0.4        ## Re-drift timer: seconds to start another drift and keep the level.

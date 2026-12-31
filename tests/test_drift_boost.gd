@@ -15,6 +15,8 @@ func _run_tests() -> void:
 	_car.drift_chain_updated.connect(func(drifts: int, progress: float, redrift_left: float) -> void:
 		_chain = {drifts = drifts, progress = progress, redrift_left = redrift_left})
 	await _test_every_level()
+	# Bigger boosts than the real ones, so the rest is easy to measure.
+	_car.drift_level_boosts = [10.0, 20.0, 35.0, 50.0]
 	await _test_boost_is_instant()
 	await _test_extra_speed_fades()
 	await _test_drift_stops_the_fade()
@@ -28,12 +30,11 @@ func _run_tests() -> void:
 	await _test_half_turn_ends_chain()
 	await _test_braking_and_reset()
 	await _test_hud_ring()
-	await _measure_boosted_zigzag()
 
 
 func _test_every_level() -> void:
-	var cases := [[0.9, 0, 144.0], [1.1, 1, 154.0], [2.4, 1, 154.0], [2.6, 2, 164.0],
-			[4.9, 2, 164.0], [5.1, 3, 179.0], [7.9, 3, 179.0], [8.1, 4, 194.0], [12.0, 4, 194.0]]
+	var cases := [[0.9, 0, 144.0], [1.1, 1, 147.0], [2.4, 1, 147.0], [2.6, 2, 149.0],
+			[4.9, 2, 149.0], [5.1, 3, 152.0], [7.9, 3, 152.0], [8.1, 4, 156.0], [12.0, 4, 156.0]]
 	for case: Array in cases:
 		await _drift_for(case[0])
 		_check("%.1f s is level %d" % [case[0], case[1]], _car.get_drift_level() == case[1], _car.get_drift_level())
@@ -211,26 +212,6 @@ func _test_hud_ring() -> void:
 	_let_go()
 	await _ticks(120)
 	_check("the ring hides when the chain ends", not ring.visible)
-
-
-## Not a pass or fail: shows how far a player can chain on a straight 60 m lane.
-func _measure_boosted_zigzag() -> void:
-	await _reach_top_speed()
-	var side := LEFT
-	var seconds := 0.5
-	for i in 12:
-		_pull(side)
-		for tick in roundi(seconds * 60.0) + 2:
-			await _ticks(1)
-			_driver.commands.steer = -side
-			if absf(_car.position.x) > 30.0:
-				print("info  zigzag of 1 s drifts leaves the lane on drift %d at %d km/h" % [i + 1, _speed * KMH])
-				return
-		_let_go()
-		await _ticks(6)
-		side = -side
-		seconds = 1.0
-	print("info  12 drifts of 1 s fit in the lane, ending at %d km/h" % (_speed * KMH))
 
 
 func _drift_for(seconds: float) -> void:
