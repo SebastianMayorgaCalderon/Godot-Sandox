@@ -98,7 +98,7 @@ func _test_crash() -> void:
 	_car._crash()
 	await _ticks(4)
 	var flying := _get_flying()
-	_check("the points fall in red", flying.size() == 1 and "Choque" in flying[0].text and flying[0].modulate.r > flying[0].modulate.g * 2.0)
+	_check("the points fall in red", flying.size() == 1 and "Crash" in flying[0].text and flying[0].modulate.r > flying[0].modulate.g * 2.0)
 	_let_go()
 	await _ticks(180)
 	_check("and disappear", _get_flying().is_empty())

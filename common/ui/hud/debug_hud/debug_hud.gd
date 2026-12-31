@@ -46,10 +46,10 @@ func _on_settings_changed(settings: GameSettings) -> void:
 		spin_min_speed = roundi(settings.spin_min_speed),
 	})
 	# The time tells that T worked, even if nothing else looks different.
-	_version_label.text = "Versión: %s  (leída a las %s)" % [settings.version_name, Time.get_time_string_from_system()]
+	_version_label.text = "Version: %s  (read at %s)" % [settings.version_name, Time.get_time_string_from_system()]
 	var problems := settings.get_problems()
 	_problems_label.visible = not problems.is_empty()
-	_problems_label.text = "Revisa game_settings.tres:\n%s\n\nCorrígelo, guarda y presiona T." % "\n".join(problems)
+	_problems_label.text = "Check game_settings.tres:\n%s\n\nFix it, save and press T." % "\n".join(problems)
 
 
 func _on_speed_changed(speed_mps: float) -> void:
@@ -58,18 +58,18 @@ func _on_speed_changed(speed_mps: float) -> void:
 
 func _on_commands_applied(commands: CarCommands) -> void:
 	_commands_label.text = "\n".join([
-		"Acelerador: %d%%" % roundi(commands.throttle * 100.0),
-		"Freno: %d%%" % roundi(commands.brake * 100.0),
-		"Giro: %s" % _format_steer(commands.steer),
-		"Freno de mano: %s" % _format_button(commands.handbrake),
+		"Throttle: %d%%" % roundi(commands.throttle * 100.0),
+		"Brake: %d%%" % roundi(commands.brake * 100.0),
+		"Steering: %s" % _format_steer(commands.steer),
+		"Handbrake: %s" % _format_button(commands.handbrake),
 	])
 
 
 func _on_drift_updated(is_drifting: bool, slip_angle: float, duration: float) -> void:
 	if is_drifting:
-		_drift_label.text = "DERRAPE %d°  %.1f s" % [roundi(absf(rad_to_deg(slip_angle))), duration]
+		_drift_label.text = "DRIFT %d°  %.1f s" % [roundi(absf(rad_to_deg(slip_angle))), duration]
 	else:
-		_drift_label.text = "Último derrape: %.1f s" % duration
+		_drift_label.text = "Last drift: %.1f s" % duration
 
 
 func _on_drift_level_changed(level: int) -> void:
@@ -78,14 +78,14 @@ func _on_drift_level_changed(level: int) -> void:
 
 
 func _on_drift_chain_updated(drifts: int, level_progress: float, redrift_left: float) -> void:
-	_chain_label.text = "Cadena: %d" % drifts
+	_chain_label.text = "Chain: %d" % drifts
 	_drift_ring.visible = drifts > 0
 	_drift_ring.progress = level_progress
 	_drift_ring.redrift_left = redrift_left
 
 
 func _on_drift_speed_updated(gained_speed: float) -> void:
-	_gained_speed_label.text = "Ganado derrapando: +%d km/h" % roundi(gained_speed * MS_TO_KMH)
+	_gained_speed_label.text = "Gained drifting: +%d km/h" % roundi(gained_speed * MS_TO_KMH)
 
 
 ## The counter stays on screen for a moment after the spin ends.
@@ -117,7 +117,7 @@ func _on_spin_points_earned(points: float) -> void:
 
 func _on_checkpoint_points_earned(points: float, is_at_risk: bool) -> void:
 	var text := "CHECKPOINT  +%s" % ScoreDisplay.format_points(roundi(points))
-	_checkpoint_label.text = text + (" al derrape" if is_at_risk else "")
+	_checkpoint_label.text = text + (" to the drift" if is_at_risk else "")
 	if _checkpoint_tween:
 		_checkpoint_tween.kill()
 	_checkpoint_tween = create_tween()
@@ -130,7 +130,7 @@ func _on_checkpoint_points_earned(points: float, is_at_risk: bool) -> void:
 
 func _on_progress_updated(lap: int, lap_distance: float, side_distance: float) -> void:
 	_progress_label.show()
-	_progress_label.text = "Vuelta %d    %d m    a %d m del centro" % [lap, floori(lap_distance), roundi(side_distance)]
+	_progress_label.text = "Lap %d    %d m    %d m from the center" % [lap, floori(lap_distance), roundi(side_distance)]
 
 
 func _on_wrong_way_changed(is_wrong_way: bool) -> void:
@@ -139,10 +139,10 @@ func _on_wrong_way_changed(is_wrong_way: bool) -> void:
 
 func _format_steer(steer: float) -> String:
 	if is_zero_approx(steer):
-		return "centro"
-	var side := "izquierda" if steer > 0.0 else "derecha"
+		return "center"
+	var side := "left" if steer > 0.0 else "right"
 	return "%s %d%%" % [side, roundi(absf(steer) * 100.0)]
 
 
 func _format_button(is_pressed: bool) -> String:
-	return "SÍ" if is_pressed else "no"
+	return "YES" if is_pressed else "no"

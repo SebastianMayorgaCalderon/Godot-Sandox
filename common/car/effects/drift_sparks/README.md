@@ -1,30 +1,29 @@
-# Chispas del derrape
+# Drift sparks
 
-Mientras no haya texturas, las chispas se dibujan con un shader (`shared/spark.gdshader`). Para usar arte propio
-no hace falta tocar código.
+Until there are textures, a shader draws the sparks (`shared/spark.gdshader`). Using your own art needs no code.
 
-## Poner texturas
+## Adding textures
 
-1. Copia las imágenes en esta carpeta.
-2. Abre `drift_sparks.tscn` y selecciona **DriftSparks**.
-3. En **Art**, arrastra las imágenes a **Level Textures**:
-   - **Una imagen:** se usa en todos los niveles.
-   - **Cinco imágenes:** una por nivel, del 0 al 4 y en ese orden.
-   - **Ninguna:** vuelven las del shader.
+1. Copy the images into this folder.
+2. Open `drift_sparks.tscn` and select **DriftSparks**.
+3. In **Art**, drag the images to **Level Textures**:
+   - **One image:** used on every level.
+   - **Five images:** one per level, from 0 to 4 and in that order.
+   - **None:** the shader sparks come back.
 
-## Cómo dibujarlas
+## How to draw them
 
-- PNG con fondo transparente. 128 x 256 px alcanza, porque se ven pequeñas y pasan rápido.
-- **Verticales:** la parte de arriba apunta hacia donde vuela la chispa.
-- **En blanco o gris claro:** el juego las pinta con el color del nivel. Si ya traen su propio color, desactiva **Tint Textures**.
+- PNG with a transparent background. 128 x 256 px is enough, because they look small and go by fast.
+- **Vertical:** the top points to where the spark flies.
+- **White or light gray:** the game paints them with the color of the level. If they already have their own color, turn off **Tint Textures**.
 
-## Ajustes
+## Settings
 
-| Qué | Dónde |
+| What | Where |
 |---|---|
-| Tamaño | **Textured Mesh > Size** |
-| Que brillen y se sumen entre sí | **Textured Mesh > Material > Transparency > Blend Mode: Add** |
-| Cantidad por nivel | **Level Amounts** |
-| Velocidad, apertura y gravedad | **Process Material** de `RearLeft` (las dos ruedas lo comparten) |
+| Size | **Textured Mesh > Size** |
+| Make them glow and add up | **Textured Mesh > Material > Transparency > Blend Mode: Add** |
+| Amount on each level | **Level Amounts** |
+| Speed, spread and gravity | **Process Material** of `RearLeft` (both wheels share it) |
 
-Los colores de los niveles están en `common/car/drift_palette.gd` y también los usa el anillo del HUD.
+The level colors are in `common/car/drift_palette.gd`. The ring of the HUD uses them too.

@@ -173,7 +173,7 @@ func _test_crashes() -> void:
 			_check("%.0f degrees loses the points at risk" % case[0], _lost.size() == 1 and _lost[0] >= before, _lost)
 			_check("and the multiplier", _score.get_multiplier() == 1 and _car.get_drift_level() == 0, _score.get_multiplier())
 			_check("the banked ones are safe", absf(_score.get_total() - 5000) < 5, _score.get_total())
-			_check("the HUD tells it", "Choque" in _get_text("LastPointsLabel"), _get_text("LastPointsLabel"))
+			_check("the HUD tells it", "Crash" in _get_text("LastPointsLabel"), _get_text("LastPointsLabel"))
 		else:
 			_check("%.0f degrees loses nothing" % case[0], _lost.is_empty() and _score.get_points_at_risk() > before, _score.get_points_at_risk())
 			_check("the drift and multiplier continue", _car.is_drifting() and _score.get_multiplier() == 9, _score.get_multiplier())

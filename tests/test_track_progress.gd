@@ -29,7 +29,7 @@ func _test_start() -> void:
 	print("\nStart")
 	await _restart()
 	_check("starts at 0 m of lap 1", _progress.get_lap() == 1 and absf(_progress.get_lap_distance()) < 0.5, _progress.get_lap_distance())
-	_check("the HUD shows it", _get_label("ProgressLabel").visible and "Vuelta 1" in _get_label("ProgressLabel").text, _get_label("ProgressLabel").text)
+	_check("the HUD shows it", _get_label("ProgressLabel").visible and "Lap 1" in _get_label("ProgressLabel").text, _get_label("ProgressLabel").text)
 
 
 ## Drifts to both sides and a full turn never look like the wrong way.

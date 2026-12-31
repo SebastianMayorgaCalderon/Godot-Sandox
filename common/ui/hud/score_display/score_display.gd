@@ -106,7 +106,7 @@ func bank(at_risk: float, multiplier: int, earned: int) -> void:
 
 
 func lose(at_risk: float) -> void:
-	var text := "¡Choque! -%s" % format_points(roundi(at_risk))
+	var text := "Crash! -%s" % format_points(roundi(at_risk))
 	_last_points_label.modulate = lost_color
 	_last_points_label.text = text
 

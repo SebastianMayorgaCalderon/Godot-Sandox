@@ -61,11 +61,11 @@ func _test_reaches_everything() -> void:
 	_file.points_wait_times = [3.0, 3.0, 3.0, 3.0, 3.0]
 	_file.drift_min_speed = 80.0
 	_file.max_speed = 180.0
-	_file.version_name = "Combo largo"
+	_file.version_name = "Long combo"
 	ResourceSaver.save(_file, TEMP_SETTINGS)
 	_check("nothing changes before pressing T", _car.settings.redrift_time == 0.4)
 	await _press_reload()
-	_check("the HUD shows the version", "Combo largo" in _get_text("VersionLabel"), _get_text("VersionLabel"))
+	_check("the HUD shows the version", "Long combo" in _get_text("VersionLabel"), _get_text("VersionLabel"))
 	_check("and the new speeds in the controls", "80 km/h" in _get_text("ControlsLabel"))
 
 	await _drift_for(2.4)

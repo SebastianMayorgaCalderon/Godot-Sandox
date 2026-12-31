@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_settings")
-version_name = "Principal"
+version_name = "Main"
 drift_level_times = Array[float]([1.2, 2.4, 4.4, 6.8])
 drift_level_gains = Array[float]([10.0, 12.0, 14.0, 16.0, 18.0])
 redrift_time = 0.4

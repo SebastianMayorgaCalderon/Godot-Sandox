@@ -123,7 +123,7 @@ func get_problems() -> Array[String]:
 	for setting in _get_setting_names():
 		var value: Variant = get(setting)
 		if value is float and not _is_valid_number(setting, value):
-			problems.append("%s = %s: %s" % [setting, value, "no puede ser negativo" if setting in CAN_BE_ZERO else "debe ser mayor que 0"])
+			problems.append("%s = %s: %s" % [setting, value, "can't be negative" if setting in CAN_BE_ZERO else "must be greater than 0"])
 
 	_check_list(problems, "drift_level_times", LEVELS)
 	_check_list(problems, "drift_level_gains", LEVELS + 1)
@@ -131,17 +131,17 @@ func get_problems() -> Array[String]:
 	_check_list(problems, "points_wait_times", LEVELS + 1)
 	for i in range(1, drift_level_times.size()):
 		if drift_level_times[i] <= drift_level_times[i - 1]:
-			problems.append("drift_level_times: cada nivel debe tardar más que el anterior")
+			problems.append("drift_level_times: each level must take longer than the one before")
 			break
 
 	if drift_min_angle > drift_max_angle:
-		problems.append("drift_min_angle no puede ser mayor que drift_max_angle")
+		problems.append("drift_min_angle can't be greater than drift_max_angle")
 	for setting: String in ["drift_max_angle", "crash_angle", "wall_glide_angle"]:
 		if get(setting) > 90.0:
-			problems.append("%s = %s: no puede pasar de 90 grados" % [setting, get(setting)])
+			problems.append("%s = %s: can't be more than 90 degrees" % [setting, get(setting)])
 	for setting: String in ["drift_min_turn", "drift_steer_share", "drift_widest_turn"]:
 		if get(setting) > 1.0:
-			problems.append("%s = %s: va de 0 a 1" % [setting, get(setting)])
+			problems.append("%s = %s: goes from 0 to 1" % [setting, get(setting)])
 	return problems
 
 
@@ -152,9 +152,9 @@ func _is_valid_number(setting: String, value: float) -> bool:
 func _check_list(problems: Array[String], setting: String, size: int) -> void:
 	var values: Array = get(setting)
 	if values.size() != size:
-		problems.append("%s: necesita %d valores y tiene %d" % [setting, size, values.size()])
+		problems.append("%s: needs %d values and has %d" % [setting, size, values.size()])
 	if values.any(func(value: float) -> bool: return value < 0.0):
-		problems.append("%s: no puede tener valores negativos" % setting)
+		problems.append("%s: can't have negative values" % setting)
 
 
 func _get_setting_names() -> Array[String]:

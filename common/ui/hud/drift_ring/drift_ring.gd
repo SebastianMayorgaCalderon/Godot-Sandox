@@ -52,5 +52,5 @@ func _refresh() -> void:
 	if not is_node_ready():
 		return
 	_percent_label.text = "%d%%" % floori(progress * 100.0)
-	_level_label.text = "NIVEL %d" % level
+	_level_label.text = "LEVEL %d" % level
 	queue_redraw()

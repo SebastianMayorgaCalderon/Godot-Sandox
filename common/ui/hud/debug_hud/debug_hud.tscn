@@ -173,7 +173,7 @@ theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 44
-text = "SENTIDO CONTRARIO"
+text = "WRONG WAY"
 horizontal_alignment = 1
 
 [node name="CheckpointLabel" type="Label" parent="."]
@@ -228,12 +228,12 @@ offset_bottom = -16.0
 grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-text = "W / gatillo derecho: acelerar
-S / gatillo izquierdo: frenar y reversa
-A, D / stick izquierdo: girar
-Espacio / botón superior izquierdo (L1, LB o L): freno de mano
-Girar + freno de mano: derrapar (a {drift_min_speed} km/h o más). Suelta para cambiar de lado
-Soltar y volver a jalar enseguida (a {spin_min_speed} km/h o más): corto = media vuelta, largo = vuelta completa
-R / Share, View o botón -: volver al inicio
-1: plano    2: pista con curvas    C: cambiar de carro    H: ocultar esto    F11: pantalla completa    V: quitar temblor    T: releer los ajustes"
+text = "W / right trigger: accelerate
+S / left trigger: brake and reverse
+A, D / left stick: steer
+Space / left bumper (L1, LB or L): handbrake
+Steer + handbrake: drift (at {drift_min_speed} km/h or more). Let go to change sides
+Let go and pull again right away (at {spin_min_speed} km/h or more): short = half turn, long = full turn
+R / Share, View or - button: back to the start
+1: plane    2: curved track    C: change car    H: hide this    F11: full screen    V: turn off camera shake    T: read the settings again"
 vertical_alignment = 2

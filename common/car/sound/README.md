@@ -1,30 +1,30 @@
-# Sonidos del carro
+# Car sounds
 
-## Origen y licencia
+## Origin and license
 
-Todo archivo de sonido del proyecto debe estar en esta tabla. Una prueba lo revisa.
+Every sound file of the project must be in this table. A test checks it.
 
-| Archivo | Qué es | Origen | Licencia |
+| File | What it is | Origin | License |
 |---|---|---|---|
-| `engine_low.wav` | Motor a baja velocidad | `make_sounds.gd` | Propio |
-| `engine_high.wav` | Motor a alta velocidad | `make_sounds.gd` | Propio |
-| `wind.wav` | Viento | `make_sounds.gd` | Propio |
-| `tires.wav` | Llantas al derrapar | `make_sounds.gd` | Propio |
-| `level_up.wav` | Subir de nivel | `make_sounds.gd` | Propio |
-| `release.wav` | Soltar el derrape | `make_sounds.gd` | Propio |
-| `wall_hit.wav` | Choque contra un muro | `make_sounds.gd` | Propio |
-| `checkpoint.wav` | Cruzar un checkpoint | `make_sounds.gd` | Propio |
+| `engine_low.wav` | Engine at low speed | `make_sounds.gd` | Our own |
+| `engine_high.wav` | Engine at high speed | `make_sounds.gd` | Our own |
+| `wind.wav` | Wind | `make_sounds.gd` | Our own |
+| `tires.wav` | Tires while drifting | `make_sounds.gd` | Our own |
+| `level_up.wav` | Going up a level | `make_sounds.gd` | Our own |
+| `release.wav` | Letting go of the drift | `make_sounds.gd` | Our own |
+| `wall_hit.wav` | Hitting a wall | `make_sounds.gd` | Our own |
+| `checkpoint.wav` | Crossing a checkpoint | `make_sounds.gd` | Our own |
 
-## Cambiar el volumen
+## Changing the volume
 
-Abre `car_sound.tscn`, selecciona un sonido y cambia **Volume dB**. Ese es su volumen máximo.
+Open `car_sound.tscn`, select a sound and change **Volume dB**. That is its highest volume.
 
-## Usar otro sonido
+## Using another sound
 
-1. Copia el archivo en esta carpeta y agrégalo a la tabla con su origen y su licencia. Debe permitir vender el juego.
-2. Arrástralo a **Stream** en su nodo de `car_sound.tscn`.
-3. El motor, el viento y las llantas se repiten sin parar: en la pestaña **Importar**, pon **Loop Mode** en **Forward** y reimporta.
+1. Copy the file into this folder and add it to the table with its origin and license. The license must allow selling the game.
+2. Drag it to **Stream** in its node of `car_sound.tscn`.
+3. The engine, the wind and the tires never stop repeating: in the **Import** tab, set **Loop Mode** to **Forward** and reimport.
 
-Los dos sonidos del motor deben tener la misma nota, porque uno se mezcla con el otro.
+Both engine sounds must have the same note, because one blends into the other.
 
-`make_sounds.gd` crea los sonidos propios. Al ejecutarlo se reemplazan esos ocho archivos.
+`make_sounds.gd` creates our own sounds. Running it replaces those eight files.
