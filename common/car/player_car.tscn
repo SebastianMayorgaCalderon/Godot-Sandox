@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://common/car/effects/tire_smoke/tire_smoke.tscn" id="8_smoke"]
 [ext_resource type="PackedScene" path="res://common/car/effects/wall_impact/wall_impact.tscn" id="9_impact"]
 [ext_resource type="PackedScene" path="res://common/car/sound/car_sound.tscn" id="10_sound"]
+[ext_resource type="Script" path="res://common/car/score/drift_score.gd" id="11_score"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4.8)
@@ -26,13 +27,18 @@ size = Vector2(1, 1)
 transform_format = 1
 mesh = SubResource("SkidMesh")
 
-[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source")]
+[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source", "score")]
 script = ExtResource("2_controller")
 input_source = NodePath("PlayerInput")
+score = NodePath("DriftScore")
 hud_scene = ExtResource("3_hud")
 
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("4_player_input")
+
+[node name="DriftScore" type="Node" parent="." node_paths=PackedStringArray("car")]
+script = ExtResource("11_score")
+car = NodePath("..")
 
 [node name="CarModel" parent="." unique_id=355453166 node_paths=PackedStringArray("car") instance=ExtResource("1_car_model")]
 car = NodePath("..")

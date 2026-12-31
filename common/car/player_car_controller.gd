@@ -48,6 +48,9 @@ signal spin_updated(is_spinning: bool, half_turns: int)
 ## going straight into it, in m/s: low when grazing it, high when head-on.
 signal wall_hit(point: Vector3, normal: Vector3, impact_speed: float)
 
+## Emitted after a hit steep enough to end the chain. See [member crash_angle].
+signal crashed
+
 ## Emitted when the car is placed somewhere else instead of driving there.
 signal teleported
 
@@ -110,11 +113,15 @@ signal teleported
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var wall_glide_angle: float = deg_to_rad(45.0)
 @export var wall_min_impact: float = 2.0     ## Touching a wall slower than this, in m/s, is not a hit.
 @export var wall_turn_speed: float = 6.0     ## How fast the car lines up with the wall, in rad/s.
+## Travelling into a wall at this angle or more is a crash. 0 = sliding along it, 90 = head-on.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var crash_angle: float = deg_to_rad(30.0)
 
 @export_group("Misc")
 @export var gravity: float = 20.0
 
 @export_group("UI")
+## Optional. Points this car earns by drifting.
+@export var score: DriftScore
 ## Optional HUD to show for this car. Its root must extend [CarHud].
 ## Leave empty for cars that shouldn't show anything (e.g. AI cars).
 @export var hud_scene: PackedScene
@@ -487,6 +494,19 @@ func _report_wall_hit(velocity_before: Vector3) -> void:
 		if get_slide_collision(i).get_normal().is_equal_approx(normal):
 			point = get_slide_collision(i).get_position()
 	wall_hit.emit(point, normal, impact_speed)
+
+	var speed_before := Vector2(velocity_before.x, velocity_before.z).length()
+	if impact_speed >= speed_before * sin(crash_angle):
+		_crash()
+
+
+## The chain is lost. A drift that survives the hit starts a new one.
+func _crash() -> void:
+	_end_chain()
+	if is_drifting():
+		_chain_drifts = 1
+		_gained_speed = 0.0
+	crashed.emit()
 
 
 ## Soft hits turn the path along the wall and lose little speed. Hard ones keep

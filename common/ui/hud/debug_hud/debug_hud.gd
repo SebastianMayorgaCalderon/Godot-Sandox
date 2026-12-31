@@ -1,8 +1,10 @@
 extends CarHud
 ## HUD for prototyping: speed, the commands the car receives, the
-## drift, the speed it gains, the minimap and the controls.
+## drift, the speed it gains, the score, the minimap and the controls.
 
 const MS_TO_KMH := 3.6
+const BANKED_COLOR := Color.WHITE
+const LOST_COLOR := Color("ff4d4d")
 
 var _shown_half_turns: int = 0
 
@@ -14,6 +16,9 @@ var _shown_half_turns: int = 0
 @onready var _gained_speed_label: Label = %GainedSpeedLabel
 @onready var _spin_label: Label = %SpinLabel
 @onready var _spin_hide_timer: Timer = %SpinHideTimer
+@onready var _total_label: Label = %TotalLabel
+@onready var _last_points_label: Label = %LastPointsLabel
+@onready var _at_risk_label: Label = %AtRiskLabel
 @onready var _minimap: Minimap = %Minimap
 
 
@@ -48,6 +53,7 @@ func _on_drift_updated(is_drifting: bool, slip_angle: float, duration: float) ->
 
 func _on_drift_level_changed(level: int) -> void:
 	_drift_ring.level = level
+	_at_risk_label.modulate = DriftPalette.get_level_color(level)
 
 
 func _on_drift_chain_updated(drifts: int, level_progress: float, redrift_left: float) -> void:
@@ -69,6 +75,30 @@ func _on_spin_updated(is_spinning: bool, half_turns: int) -> void:
 		_shown_half_turns = half_turns
 		_spin_label.text = "%d°" % (half_turns * 180)
 		_spin_label.visible = half_turns > 0
+
+
+func _on_score_updated(at_risk: float, multiplier: int, total: int) -> void:
+	_total_label.text = "Puntaje: %s" % _format_points(total)
+	_at_risk_label.visible = at_risk > 0.0
+	_at_risk_label.text = "%s\nX%d" % [_format_points(roundi(at_risk)), multiplier]
+
+
+func _on_points_banked(at_risk: float, multiplier: int, earned: int) -> void:
+	_last_points_label.modulate = BANKED_COLOR
+	_last_points_label.text = "%s x %d = +%s" % [_format_points(roundi(at_risk)), multiplier, _format_points(earned)]
+
+
+func _on_points_lost(at_risk: float) -> void:
+	_last_points_label.modulate = LOST_COLOR
+	_last_points_label.text = "¡Choque! Perdiste %s" % _format_points(roundi(at_risk))
+
+
+## 12345 -> "12,345"
+func _format_points(points: int) -> String:
+	var text := str(points)
+	for i in range(text.length() - 3, 0, -3):
+		text = text.insert(i, ",")
+	return text
 
 
 func _format_steer(steer: float) -> String:

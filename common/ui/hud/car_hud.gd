@@ -26,6 +26,10 @@ func bind_to_car(car: PlayerCarController) -> void:
 	car.drift_chain_updated.connect(_on_drift_chain_updated)
 	car.drift_speed_updated.connect(_on_drift_speed_updated)
 	car.spin_updated.connect(_on_spin_updated)
+	if car.score:
+		car.score.score_updated.connect(_on_score_updated)
+		car.score.points_banked.connect(_on_points_banked)
+		car.score.points_lost.connect(_on_points_lost)
 
 
 ## Override to display speed. [param speed_mps] is signed:
@@ -68,4 +72,21 @@ func _on_drift_speed_updated(_gained_speed: float) -> void:
 ## Override to display how much the car has spun. Called every physics frame.
 ## [param half_turns] keeps the last spin's value after it ends.
 func _on_spin_updated(_is_spinning: bool, _half_turns: int) -> void:
+	pass
+
+
+## Override to display the score. Called every physics frame.
+## [param at_risk] is what the current drift has earned, still without multiplying.
+func _on_score_updated(_at_risk: float, _multiplier: int, _total: int) -> void:
+	pass
+
+
+## Override to celebrate points that are now safe. [param earned] already
+## includes the multiplier.
+func _on_points_banked(_at_risk: float, _multiplier: int, _earned: int) -> void:
+	pass
+
+
+## Override to show that a crash took the points at risk.
+func _on_points_lost(_at_risk: float) -> void:
 	pass

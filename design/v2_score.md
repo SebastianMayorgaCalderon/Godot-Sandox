@@ -14,17 +14,17 @@ Each car holds its own values, so rivals can have a score too.
 
 ## Earning temp score
 
-While drifting, every 0.5 seconds:
+While drifting, little by little:
 
 ```
-points = 100 x (speed / 200 km/h)
+points per second = 200 x (speed / 200 km/h)
 ```
 
-| Speed | Points per 0.5 s |
+| Speed | Points per second |
 |---|---|
-| 100 km/h | 50 |
-| 200 km/h | 100 |
-| 300 km/h | 150 |
+| 100 km/h | 100 |
+| 200 km/h | 200 |
+| 300 km/h | 300 |
 
 Points count in **any direction**, including drifting in circles. Going slowly
 earns little, so circling in place is never the best plan. Spinning the car
@@ -47,6 +47,15 @@ during a drift earns extra (v5).
 3. The multiplier waits 0.4 seconds:
    - **New drift in time:** the chain continues and the multiplier is kept.
    - **No new drift:** the multiplier resets.
+
+## Losing points
+
+Travelling into a wall at **30° or more** during a drift loses the temp score and
+restarts the chain, so the multiplier goes back to none. The banked score is safe.
+Sliding along a wall costs nothing. This is the "hard hit" of v3, which will add
+the lost speed and the damage.
+
+Going back to the start (R) sets everything to 0.
 
 ## Example
 

@@ -30,6 +30,9 @@ Every HUD hides and shows with **H** (`toggle_hud`). `CarHud` takes care of it.
 | `_on_drift_speed_updated(gained_speed: float) -> void` | Car's `drift_speed_updated` signal, every physics frame | Optional (default does nothing) | Display the speed gained by the chain, in m/s. Keeps the last chain's value after it ends. |
 | `_on_drift_chain_updated(drifts: int, level_progress: float, redrift_left: float) -> void` | Car's `drift_chain_updated` signal, every physics frame | Optional (default does nothing) | Display the chain. `drifts` is 0 without a chain. Progress to the next level goes from 0 to 1. The re-drift timer goes from 1 to 0 between drifts. |
 | `_on_spin_updated(is_spinning: bool, half_turns: int) -> void` | Car's `spin_updated` signal, every physics frame | Optional (default does nothing) | Display the spin counter. Each half turn is 180°. Keeps the last spin's value after it ends. |
+| `_on_score_updated(at_risk: float, multiplier: int, total: int) -> void` | Score's `score_updated` signal, every physics frame | Optional (default does nothing) | Display the score. `at_risk` is what the current drift earned, without multiplying. `total` is safe. |
+| `_on_points_banked(at_risk: float, multiplier: int, earned: int) -> void` | Score's `points_banked` signal | Optional (default does nothing) | Celebrate a released drift. `earned` already includes the multiplier. |
+| `_on_points_lost(at_risk: float) -> void` | Score's `points_lost` signal | Optional (default does nothing) | Show that a crash took the points at risk. |
 
 ### Car signals the HUD listens to
 
@@ -43,11 +46,20 @@ Every HUD hides and shows with **H** (`toggle_hud`). `CarHud` takes care of it.
 | `drift_chain_updated(drifts: int, level_progress: float, redrift_left: float)` | `_on_drift_chain_updated` |
 | `spin_updated(is_spinning: bool, half_turns: int)` | `_on_spin_updated` |
 
+The score is a separate node, `DriftScore` (`common/car/score/drift_score.gd`), that the car
+points to with `score`. A car without one works the same, and these hooks are never called:
+
+| Signal (on `DriftScore`) | Hook in `CarHud` |
+|---|---|
+| `score_updated(at_risk: float, multiplier: int, total: int)` | `_on_score_updated` |
+| `points_banked(at_risk: float, multiplier: int, earned: int)` | `_on_points_banked` |
+| `points_lost(at_risk: float)` | `_on_points_lost` |
+
 ## Implementations
 
 | Scene | Shows |
 |---|---|
-| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the speed gained drifting, the spin counter, the minimap, and the controls. Default for `player_car.tscn`. |
+| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the speed gained drifting, the spin counter, the score, the minimap, and the controls. Default for `player_car.tscn`. |
 
 ## Shared pieces
 
