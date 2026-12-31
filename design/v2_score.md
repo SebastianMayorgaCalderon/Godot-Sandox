@@ -81,6 +81,8 @@ Going back to the start (R) sets everything to 0.
 
 - Near the car: temp score and multiplier, growing with each level.
 - In the corner: banked score. On release, the points fly into it.
+- On X20, the points are the biggest, stay longer and light up the screen for a moment.
+- In a crash, the points at risk turn red and fall.
 - The ring from v1 shows the level, its progress and the 0.4 seconds left to keep the chain.
 
 ## Done when

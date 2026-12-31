@@ -68,6 +68,7 @@ points to with `score`. A car without one works the same, and these hooks are ne
 | Scene | What it does |
 |---|---|
 | [`drift_ring/drift_ring.tscn`](drift_ring/drift_ring.tscn) | Circular bar with the progress to the next drift level, its percentage, and the re-drift timer. Any HUD can use it: set `level`, `progress` and `redrift_left`. |
+| [`score_display/score_display.tscn`](score_display/score_display.tscn) | The points at risk and multiplier next to the car, and the total in the corner. Set `level`, call `show_score` every frame, and `bank` or `lose` when it happens. Banked points fly to the total; lost ones fall in red. Fills the screen. |
 | [`minimap/minimap.tscn`](minimap/minimap.tscn) | Round map with the car in the center. Up is where the camera looks; the arrow shows where the car faces. Set `car` in `bind_to_car`. It draws every `Path3D` in the group `minimap_road`, and hides on tracks without one. |
 
 ## Adding a new HUD
