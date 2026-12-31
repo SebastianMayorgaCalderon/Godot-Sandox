@@ -8,7 +8,7 @@ extends Control
 const ROAD_GROUP := &"minimap_road"
 
 @export var car: Node3D
-@export_range(50.0, 1000.0, 10.0, "suffix:m") var view_radius: float = 200.0 ## Distance from the car to the edge.
+@export_range(50.0, 1000.0, 10.0, "suffix:m") var view_radius: float = 350.0 ## Distance from the car to the edge.
 @export_range(5.0, 100.0, 1.0, "suffix:m") var road_width: float = 40.0 ## Same as the track, so the car looks inside the road.
 @export var road_color: Color = Color(0.62, 0.66, 0.74)
 @export var background_color: Color = Color(0.04, 0.05, 0.08, 0.65)

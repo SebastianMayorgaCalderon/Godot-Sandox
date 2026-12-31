@@ -78,7 +78,7 @@ less time to react.
 
 ## Minimap
 
-- Round map with the car always in the center, turning around it. It shows 200 m around the car.
+- Round map with the car always in the center, turning around it. It shows 350 m around the car.
 - Up is where the camera looks. The arrow shows where the car faces, so it turns during drifts and spins while the map stays steady.
 
 ## Walls
