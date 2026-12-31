@@ -48,25 +48,26 @@ current speed.
 
 The boost arrives over 0.5 seconds, so it feels like a push.
 
-- After letting go, the boost waits about 0.3 seconds, until the tires grip. Until then the release can still become a spin.
-- Starting another drift before that gives the boost right away, so switching sides quickly never loses it.
-- **Full turn:** keeps the level and gives the boost on landing. Time spent spinning doesn't raise the level.
-- **Half turn:** ending up backwards loses the boost.
-- Braking before the boost arrives loses it.
+- The push starts the instant the handbrake is released.
+- Braking stops the push.
+- **Full turn:** keeps the chain and its level, but gives no second boost. Time spent spinning doesn't raise the level.
+- **Half turn:** ending up backwards ends the chain.
 
 There is no top speed while chaining. The road is the limit: more speed means
 less time to react.
 
 ## Chaining
 
-- Starting a new drift **within 2 seconds** of a release continues the chain.
-- The new drift starts at the level the last one reached, instead of 0.
+- Starting a new drift **within 1.8 seconds** of a release continues the chain.
+- The new drift continues from the level and progress the last one reached, instead of 0.
+- Every release gives the boost of the current level, and boosts add up.
+- A circular bar shows the percentage to the next level. Its thin outer ring empties during the 1.8 seconds.
 - A chained drift must be held at least 0.5 s to give its boost.
 
 ## Losing speed
 
 - Driving straight tops out at 144 km/h, the car's current `max_speed`.
-- With no new drift 2 seconds after a release, the chain ends: the level goes back to 0 and extra speed fades by 15 km/h every second, down to 144.
+- With no new drift 1.8 seconds after a release, the chain ends: the level goes back to 0 and extra speed fades by 15 km/h every second, down to 144.
 
 ## Feel
 

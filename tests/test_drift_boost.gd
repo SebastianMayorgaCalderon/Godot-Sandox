@@ -1,5 +1,5 @@
 extends "res://tests/car_test.gd"
-## Automatic checks for drift levels and the boost. Run from the project folder with:
+## Automatic checks for drift levels, the boost and chains. Run from the project folder with:
 ##   godot --headless --fixed-fps 60 --path . -s tests/test_drift_boost.gd
 
 const LEFT := 1.0
@@ -7,20 +7,25 @@ const RIGHT := -1.0
 const KMH := 3.6
 
 var _released: Array[int] = []
-var _lost: Array[int] = []
+var _chain := {drifts = 0, progress = 0.0, time_left = 0.0}
 
 
 func _run_tests() -> void:
 	_car.boost_released.connect(func(level: int, _added: float) -> void: _released.append(level))
-	_car.boost_lost.connect(func(level: int) -> void: _lost.append(level))
+	_car.drift_chain_updated.connect(func(drifts: int, progress: float, time_left: float) -> void:
+		_chain = {drifts = drifts, progress = progress, time_left = time_left})
 	await _test_every_level()
-	await _test_boost_waits_then_pushes()
+	await _test_boost_is_instant()
 	await _test_extra_speed_lasts()
 	await _test_boost_from_a_slower_speed()
-	await _test_quick_side_switch_keeps_boost()
-	await _test_full_turn_keeps_boost()
-	await _test_half_turn_loses_boost()
-	await _test_braking_and_reset_lose_boost()
+	await _test_chain_window()
+	await _test_chain_continues_level()
+	await _test_short_chained_drift_gives_no_boost()
+	await _test_level_progress()
+	await _test_full_turn_keeps_chain()
+	await _test_half_turn_ends_chain()
+	await _test_braking_and_reset()
+	await _test_hud_ring()
 	await _measure_boosted_zigzag()
 
 
@@ -33,17 +38,18 @@ func _test_every_level() -> void:
 		_let_go()
 		await _ticks(90)
 		_check("%.1f s ends at %d km/h" % [case[0], case[2]], absf(_speed * KMH - case[2]) < 0.1, _speed * KMH)
-		_check("%.1f s gives one boost or none" % case[0], _released == ([] if case[1] == 0 else [case[1]]) and _lost.is_empty(), _released)
+		_check("%.1f s gives one boost or none" % case[0], _released == ([] if case[1] == 0 else [case[1]]), _released)
+		await _ticks(30)
 		_check("%.1f s goes back to level 0" % case[0], _car.get_drift_level() == 0)
 
 
-func _test_boost_waits_then_pushes() -> void:
+func _test_boost_is_instant() -> void:
 	await _drift_for(2.6)
 	_let_go()
-	var waiting := await _seconds_until(func() -> bool: return _speed > 40.01)
-	_check("the boost waits about 0.3 s", absf(waiting - 0.3) < 0.06, waiting)
+	await _ticks(2)
+	_check("the push starts as soon as you let go", _released == [2] and _speed > 40.1, _speed)
 	var pushing := await _seconds_until(func() -> bool: return _speed * KMH > 163.9)
-	_check("then arrives in about 0.5 s", absf(pushing - 0.5) < 0.05, pushing)
+	_check("and arrives in about 0.5 s", absf(pushing - 0.5) < 0.05, pushing)
 
 
 func _test_extra_speed_lasts() -> void:
@@ -78,54 +84,94 @@ func _test_boost_from_a_slower_speed() -> void:
 	_check("adds 10 km/h at any speed", absf((_speed - before + 2.5) * KMH - 10.0) < 0.7, (_speed - before + 2.5) * KMH)
 
 
-func _test_quick_side_switch_keeps_boost() -> void:
+func _test_chain_window() -> void:
+	for case: Array in [[1.7, true], [1.9, false]]:
+		await _drift_for(2.6)
+		_let_go()
+		await _ticks(roundi(case[0] * 60.0))
+		_pull(RIGHT)
+		await _ticks(3)
+		var continues: bool = _car.get_drift_level() == 2 and _chain.drifts == 2
+		_check("%.1f s later the chain %s" % [case[0], "continues" if case[1] else "starts again"], continues == case[1], [_car.get_drift_level(), _chain.drifts])
+
+
+func _test_chain_continues_level() -> void:
+	# 1.5 s + 1.5 s = 3 s, so the second drift reaches level 2.
+	await _drift_for(1.5)
+	_let_go()
+	await _ticks(60)
+	_check("the level waits between drifts", _car.get_drift_level() == 1)
+	_check("the time left goes down", absf(_chain.time_left - 0.45) < 0.03, _chain.time_left)
+	_pull(RIGHT)
+	await _ticks(90)
+	_check("the second drift reaches level 2", _car.get_drift_level() == 2 and _car.get_slip_angle() < 0.0)
+	_let_go()
+	await _ticks(40)
+	_check("each release gives the level's boost", _released == [1, 2], _released)
+	_check("boosts add up: 144 + 10 + 20", absf(_speed * KMH - 174.0) < 0.1, _speed * KMH)
+
+
+func _test_short_chained_drift_gives_no_boost() -> void:
 	await _drift_for(1.1)
 	_let_go()
-	await _ticks(6)
+	await _ticks(30)
 	_pull(RIGHT)
-	await _ticks(2)
-	_check("switching sides gives the boost right away", _released == [1], _released)
-	_check("and the new drift starts from 0", _car.get_drift_level() == 0 and _car.is_drifting())
-	await _ticks(40)
-	_check("the boost arrives during the new drift", absf(_speed * KMH - 154.0) < 0.1, _speed * KMH)
+	await _ticks(24)
+	_let_go()
+	await _ticks(10)
+	_check("a 0.4 s chained drift gives no boost", _released == [1], _released)
+	_check("but keeps the chain", _car.get_drift_level() == 1 and _chain.drifts == 2, _chain.drifts)
 
 
-func _test_full_turn_keeps_boost() -> void:
+func _test_level_progress() -> void:
+	for case: Array in [[0.5, 0.5], [1.75, 0.5], [3.75, 0.5], [6.5, 0.5], [9.0, 1.0]]:
+		await _drift_for(case[0])
+		_check("%.2f s fills %d%% of the bar" % [case[0], case[1] * 100.0], absf(_chain.progress - case[1]) < 0.04, _chain.progress)
+
+
+func _test_full_turn_keeps_chain() -> void:
 	await _drift_for(2.4)
 	await _spin(45)
-	_check("a full turn doesn't raise or lose the level", _lost.is_empty() and _released in [[], [1]], [_released, _lost])
 	await _ticks(40)
-	_check("a full turn gives its boost once", _released == [1], _released)
-	_check("a full turn ends at 154 km/h", absf(_speed * KMH - 154.0) < 0.1, _speed * KMH)
+	_check("a full turn gives no second boost", _released == [1], _released)
+	_check("a full turn keeps the level without raising it", _car.get_drift_level() == 1 and _chain.drifts == 1, _chain)
+	_pull(RIGHT)
+	await _ticks(15)
+	_check("and the chain can continue after it", _car.get_drift_level() == 2 and _chain.drifts == 2, _chain)
 
-	await _drift_for(2.4)
-	await _spin(45, true)
-	_check("no boost before landing", _released.is_empty(), _released)
 
-
-func _test_half_turn_loses_boost() -> void:
+func _test_half_turn_ends_chain() -> void:
 	await _drift_for(2.6)
 	await _spin(5)
-	await _ticks(5)
-	_check("half a turn loses the boost", _released.is_empty() and _lost == [2], [_released, _lost])
-	_check("half a turn adds no speed", absf(_speed) <= 40.01, _speed)
+	await _ticks(2)
+	_check("half a turn ends the chain", _car.get_drift_level() == 0 and _chain.drifts == 0 and _speed < 0.0, _chain)
+	_check("half a turn gives no second boost", _released == [2], _released)
 
 
-func _test_braking_and_reset_lose_boost() -> void:
+func _test_braking_and_reset() -> void:
 	await _drift_for(1.1)
 	_let_go()
 	await _ticks(5)
 	_driver.commands.throttle = 0.0
 	_driver.commands.brake = 1.0
 	await _ticks(30)
-	_check("braking before it arrives loses it", _released.is_empty() and _lost == [1], [_released, _lost])
+	_check("braking stops the push", _speed < 28.0, _speed)
 
 	await _drift_for(1.1)
 	_let_go()
 	await _ticks(5)
 	await _restart()
-	await _ticks(60)
-	_check("reset cancels it", is_zero_approx(_speed) and _car.get_drift_level() == 0, _speed)
+	_check("reset ends the chain", is_zero_approx(_speed) and _car.get_drift_level() == 0 and _chain.drifts == 0, _speed)
+
+
+func _test_hud_ring() -> void:
+	var ring: DriftRing = _car.find_child("DriftRing", true, false)
+	await _drift_for(1.75)
+	_check("the ring shows the level and progress", ring.visible and ring.level == 1 and absf(ring.progress - 0.5) < 0.04, [ring.level, ring.progress])
+	_check("with its percentage", (ring.get_node("%PercentLabel") as Label).text.to_int() in [48, 49, 50], (ring.get_node("%PercentLabel") as Label).text)
+	_let_go()
+	await _ticks(120)
+	_check("the ring hides when the chain ends", not ring.visible)
 
 
 ## Not a pass or fail: shows how far a player can chain on a straight 60 m lane.
@@ -151,20 +197,18 @@ func _measure_boosted_zigzag() -> void:
 func _drift_for(seconds: float) -> void:
 	await _reach_top_speed()
 	_released.clear()
-	_lost.clear()
 	_pull(LEFT)
 	await _ticks(roundi(seconds * 60.0))
 
 
-## Lets go for 0.1 s and pulls again. [param stop_midair] returns while spinning.
-func _spin(held: int, stop_midair := false) -> void:
+## Lets go for 0.1 s and pulls again, until the spin ends.
+func _spin(held: int) -> void:
 	_let_go()
 	await _ticks(6)
 	_driver.commands.handbrake = true
 	await _ticks(held)
 	_driver.commands.handbrake = false
-	if not stop_midair:
-		await _seconds_until(func() -> bool: return not _car.is_spinning())
+	await _seconds_until(func() -> bool: return not _car.is_spinning())
 
 
 func _reach_top_speed() -> void:

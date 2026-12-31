@@ -42,7 +42,7 @@ of the world is tested in one zone before the other six are built.
 | **Drift level** | 0 to 4. Rises while the drift is held. |
 | **Multiplier** | Set by the drift level: X2, X3, X9, X20. |
 | **Release** | Letting go of the drift. Gives the boost and banks the temp score. |
-| **Chain** | Drifts linked with less than 2 seconds between them. |
+| **Chain** | Drifts linked with less than 1.8 seconds between them. |
 | **Hit points** | The car's health, from 100 to 0. Shown by how damaged the car looks. |
 | **Tow** | What happens after a head-on crash or at 0 hit points: back to the last checkpoint with 0 score. |
 | **Reset** | Hold a button for 2 seconds to recover from a spin, a flip or being stuck. Keeps the banked score. |

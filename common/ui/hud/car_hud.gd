@@ -18,8 +18,8 @@ func bind_to_car(car: PlayerCarController) -> void:
 	car.commands_applied.connect(_on_commands_applied)
 	car.drift_updated.connect(_on_drift_updated)
 	car.drift_level_changed.connect(_on_drift_level_changed)
+	car.drift_chain_updated.connect(_on_drift_chain_updated)
 	car.boost_released.connect(_on_boost_released)
-	car.boost_lost.connect(_on_boost_lost)
 
 
 ## Override to display speed. [param speed_mps] is signed:
@@ -46,11 +46,13 @@ func _on_drift_level_changed(_level: int) -> void:
 	pass
 
 
-## Override to celebrate a boost. [param added_speed] is in m/s.
-func _on_boost_released(_level: int, _added_speed: float) -> void:
+## Override to display the chain of drifts. Called every physics frame.
+## [param level_progress] goes from 0 to 1 on the way to the next level.
+## [param time_left] goes from 1 to 0 while the car isn't drifting.
+func _on_drift_chain_updated(_drifts: int, _level_progress: float, _time_left: float) -> void:
 	pass
 
 
-## Override to show that a drift ended without giving the boost it had earned.
-func _on_boost_lost(_level: int) -> void:
+## Override to celebrate a boost. [param added_speed] is in m/s.
+func _on_boost_released(_level: int, _added_speed: float) -> void:
 	pass

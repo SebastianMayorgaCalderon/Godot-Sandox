@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://common/ui/hud/debug_hud/debug_hud.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/drift_ring/drift_ring.tscn" id="2_ring"]
 
 [node name="DebugHud" type="CanvasLayer"]
 script = ExtResource("1_script")
@@ -35,15 +36,15 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 22
 
-[node name="LevelLabel" type="Label" parent="."]
+[node name="ChainLabel" type="Label" parent="."]
 unique_name_in_owner = true
 offset_left = 16.0
-offset_top = 248.0
+offset_top = 252.0
 offset_right = 516.0
-offset_bottom = 288.0
+offset_bottom = 282.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 20
 
 [node name="BoostLabel" type="Label" parent="."]
 unique_name_in_owner = true
@@ -54,6 +55,19 @@ offset_bottom = 320.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
+
+[node name="DriftRing" parent="." instance=ExtResource("2_ring")]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 170.0
+offset_top = -150.0
+offset_right = 310.0
+offset_bottom = -10.0
 
 [node name="ControlsLabel" type="Label" parent="."]
 anchors_preset = 2

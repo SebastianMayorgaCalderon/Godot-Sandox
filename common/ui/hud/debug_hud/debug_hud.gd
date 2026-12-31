@@ -7,7 +7,8 @@ const MS_TO_KMH := 3.6
 @onready var _speed_label: Label = %SpeedLabel
 @onready var _commands_label: Label = %CommandsLabel
 @onready var _drift_label: Label = %DriftLabel
-@onready var _level_label: Label = %LevelLabel
+@onready var _chain_label: Label = %ChainLabel
+@onready var _drift_ring: DriftRing = %DriftRing
 @onready var _boost_label: Label = %BoostLabel
 
 
@@ -32,15 +33,18 @@ func _on_drift_updated(is_drifting: bool, slip_angle: float, duration: float) ->
 
 
 func _on_drift_level_changed(level: int) -> void:
-	_level_label.text = "NIVEL %d" % level if level > 0 else ""
+	_drift_ring.level = level
+
+
+func _on_drift_chain_updated(drifts: int, level_progress: float, time_left: float) -> void:
+	_chain_label.text = "Cadena: %d" % drifts
+	_drift_ring.visible = drifts > 0
+	_drift_ring.progress = level_progress
+	_drift_ring.time_left = time_left
 
 
 func _on_boost_released(level: int, added_speed: float) -> void:
 	_boost_label.text = "Último boost: +%d km/h (nivel %d)" % [roundi(added_speed * MS_TO_KMH), level]
-
-
-func _on_boost_lost(level: int) -> void:
-	_boost_label.text = "Boost perdido (nivel %d)" % level
 
 
 func _format_steer(steer: float) -> String:
