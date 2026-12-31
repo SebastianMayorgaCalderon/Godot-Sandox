@@ -85,7 +85,7 @@ func _test_boost_from_a_slower_speed() -> void:
 
 
 func _test_chain_window() -> void:
-	for case: Array in [[1.7, true], [1.9, false]]:
+	for case: Array in [[0.7, true], [0.9, false]]:
 		await _drift_for(2.6)
 		_let_go()
 		await _ticks(roundi(case[0] * 60.0))
@@ -99,9 +99,9 @@ func _test_chain_continues_level() -> void:
 	# 1.5 s + 1.5 s = 3 s, so the second drift reaches level 2.
 	await _drift_for(1.5)
 	_let_go()
-	await _ticks(60)
+	await _ticks(30)
 	_check("the level waits between drifts", _car.get_drift_level() == 1)
-	_check("the time left goes down", absf(_chain.time_left - 0.45) < 0.03, _chain.time_left)
+	_check("the time left goes down", absf(_chain.time_left - 0.375) < 0.03, _chain.time_left)
 	_pull(RIGHT)
 	await _ticks(90)
 	_check("the second drift reaches level 2", _car.get_drift_level() == 2 and _car.get_slip_angle() < 0.0)
@@ -132,7 +132,7 @@ func _test_level_progress() -> void:
 func _test_full_turn_keeps_chain() -> void:
 	await _drift_for(2.4)
 	await _spin(45)
-	await _ticks(40)
+	await _ticks(20)
 	_check("a full turn gives no second boost", _released == [1], _released)
 	_check("a full turn keeps the level without raising it", _car.get_drift_level() == 1 and _chain.drifts == 1, _chain)
 	_pull(RIGHT)

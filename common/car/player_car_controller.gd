@@ -78,7 +78,7 @@ signal teleported
 @export var drift_level_boosts: Array[float] = [10.0, 20.0, 35.0, 50.0]
 @export var boost_time: float = 0.5          ## Seconds a boost takes to arrive.
 @export var boost_min_drift: float = 0.5     ## Drifts shorter than this give no boost, even in a chain.
-@export var chain_time: float = 1.8          ## Seconds to start another drift and keep the level.
+@export var chain_time: float = 0.8          ## Seconds to start another drift and keep the level.
 
 @export_group("Spin")
 @export var spin_min_speed: float = 27.8     ## Needed to spin. 27.8 m/s = 100 km/h
