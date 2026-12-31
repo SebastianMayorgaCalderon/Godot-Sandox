@@ -18,7 +18,7 @@ const SHAKE_FREQUENCY := 9.0
 @export var fov_response: float = 3.0        ## Higher = opens and closes faster.
 
 @export_group("Shake")
-## 0 turns it off. It makes some people dizzy.
+## 0 turns it off. It makes some people dizzy, so V turns it off while playing too.
 @export_range(0.0, 2.0, 0.1) var shake_strength: float = 1.0
 @export var shake_min_speed: float = 61.1    ## Slower than this there is no shake. 61.1 m/s = 220 km/h
 @export var shake_distance: float = 0.05     ## Meters it moves at the fastest speed.
@@ -27,6 +27,8 @@ var _offset: Vector3
 var _tilt: float = 0.0
 var _yaw: float = 0.0
 var _shake_time: float = 0.0
+## Stays off when going to another track.
+static var _is_shake_on: bool = true
 var _shake_noise := FastNoiseLite.new()
 
 
@@ -37,6 +39,11 @@ func _ready() -> void:
 	_shake_noise.frequency = 1.0
 	car.teleported.connect(_snap_behind_car)
 	_snap_behind_car()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_shake"):
+		_is_shake_on = not _is_shake_on
 
 
 # Runs after the car's own _physics_process, because parents go first.
@@ -72,6 +79,8 @@ func _place() -> void:
 
 ## Moves the camera a little up, down and sideways, but never turns it.
 func _get_shake() -> Vector3:
+	if not _is_shake_on:
+		return Vector3.ZERO
 	var speed := absf(car.get_speed())
 	var amount := clampf(inverse_lerp(shake_min_speed, fastest_speed, speed), 0.0, 1.0)
 	var push := Vector3(_shake_noise.get_noise_2d(_shake_time, 0.0), _shake_noise.get_noise_2d(_shake_time, 100.0), 0.0)

@@ -94,7 +94,7 @@ less time to react.
 
 - The camera looks where the car is **travelling**, not where it faces.
 - **The view opens little by little with speed**, from 65 degrees standing still to 110 at 504 km/h. It never jumps.
-- Above 220 km/h the camera shakes a little. `shake_strength` = 0 turns it off, because it makes some people dizzy.
+- Above 220 km/h the camera shakes a little. V or `shake_strength` = 0 turns it off, because it makes some people dizzy.
 - **Sparks** come out of the rear wheels while drifting. Each level has its color, the same as the ring, and throws more sparks: blue, green, yellow, orange, red.
 - **Smoke** comes out of the rear wheels while the car slides. It fades near the camera to keep the road visible.
 - **Hitting a wall** throws sparks and dust. Harder hits throw more.
@@ -118,6 +118,7 @@ less time to react.
 | Steer | Left stick | A / D |
 | Hide the HUD (to test) | - | H |
 | Fullscreen or window | - | F11 |
+| Camera shake on or off | - | V |
 | Handbrake: drift, spin, brake | Left bumper (L1 on PlayStation, LB on Xbox, L on Nintendo) | Space |
 
 The right thumb stays free, so the face buttons can be used for resets (v3) and

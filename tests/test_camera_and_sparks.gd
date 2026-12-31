@@ -19,6 +19,7 @@ func _run_tests() -> void:
 	await _test_tire_smoke()
 	await _test_wall_impact()
 	await _test_hiding_hud()
+	await _test_shake_key()
 
 
 func _test_view_opens_with_speed() -> void:
@@ -215,4 +216,25 @@ func _drive_at(speed: float) -> void:
 	await _restart()
 	_car._speed = speed
 	_driver.commands.throttle = 1.0 if speed > 0.0 else 0.0
+	await _ticks(2)
+
+
+func _test_shake_key() -> void:
+	print("\nShake key")
+	var camera: ChaseCamera = _car.get_node("Camera3D")
+	await _drive_at(130.0)
+	await _ticks(10)
+	_check("it shakes at 468 km/h", camera._get_shake() != Vector3.ZERO)
+	await _press_shake()
+	_check("V turns it off", camera._get_shake() == Vector3.ZERO)
+	await _press_shake()
+	await _ticks(5)
+	_check("V turns it on again", camera._get_shake() != Vector3.ZERO)
+
+
+func _press_shake() -> void:
+	var event := InputEventAction.new()
+	event.action = &"toggle_shake"
+	event.pressed = true
+	Input.parse_input_event(event)
 	await _ticks(2)
