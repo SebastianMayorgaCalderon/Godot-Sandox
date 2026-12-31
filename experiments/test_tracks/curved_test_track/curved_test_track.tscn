@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://experiments/test_tracks/curved_test_track/curved_test_track.gd" id="1_script"]
+[ext_resource type="Shader" path="res://experiments/test_tracks/curved_test_track/road.gdshader" id="2_shader"]
+[ext_resource type="PackedScene" path="res://common/car/player_car.tscn" id="3_car"]
+[ext_resource type="PackedScene" path="res://experiments/test_tracks/daylight.tscn" id="4_daylight"]
+
+[sub_resource type="Curve3D" id="CenterlineCurve"]
+closed = true
+bake_interval = 2.0
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0, 0, -47.739, 0, 0, -200.000, 33.757, 0, 33.757, -33.757, 0, -33.757, -52.721, 0, -327.279, 47.739, 0, 2.923e-15, 0, 0, 0, -180.000, 0, -380.000, 0, 0, 0, -15.913, 0, -9.744e-16, -380.000, 0, -380.000, 11.252, 0, -11.252, -11.252, 0, 11.252, -422.426, 0, -362.426, 1.949e-15, 0, -15.913, 0, 0, 0, -440.000, 0, -320.000, 0, 0, 0, -2.923e-15, 0, 23.869, -440.000, 0, -207.280, 16.878, 0, -16.878, -16.878, 0, 16.878, -466.360, 0, -143.640, 2.923e-15, 0, -23.869, -2.923e-15, 0, 23.869, -492.721, 0, -80.001, -16.878, 0, -16.878, 16.878, 0, 16.878, -466.360, 0, -16.361, 2.923e-15, 0, -23.869, 0, 0, 0, -440.000, 0, 47.278, 0, 0, 0, -1.949e-15, 0, 15.913, -440.000, 0, 160.000, -11.252, 0, -11.252, 11.252, 0, 11.252, -422.426, 0, 202.426, -15.913, 0, -2.923e-15, 0, 0, 0, -380.000, 0, 220.000, 0, 0, 0, 31.826, 0, 5.846e-15, -120.000, 0, 220.000, -22.504, 0, 22.504, 22.504, 0, -22.504, -35.147, 0, 184.853, -7.795e-15, 0, 31.826, 0, 0, 0, 2.842e-14, 0, 100.000),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 18
+
+[sub_resource type="ShaderMaterial" id="RoadMaterial"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+
+[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
+albedo_color = Color(0.2, 0.27, 0.2, 1)
+
+[sub_resource type="PlaneMesh" id="GroundPlane"]
+material = SubResource("GroundMaterial")
+size = Vector2(4000, 4000)
+
+[sub_resource type="BoxShape3D" id="GroundBox"]
+size = Vector3(4000, 1, 4000)
+
+[node name="CurvedTestTrack" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Daylight" parent="." instance=ExtResource("4_daylight")]
+
+[node name="Centerline" type="Path3D" parent="."]
+unique_name_in_owner = true
+curve = SubResource("CenterlineCurve")
+
+[node name="RoadMesh" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+material_override = SubResource("RoadMaterial")
+
+[node name="Walls" type="StaticBody3D" parent="."]
+unique_name_in_owner = true
+
+[node name="WallsMesh" type="MeshInstance3D" parent="Walls"]
+unique_name_in_owner = true
+material_override = SubResource("WallMaterial")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("GroundPlane")
+
+[node name="GroundShape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("GroundBox")
+
+[node name="Start" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="PlayerCar" parent="." instance=ExtResource("3_car")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

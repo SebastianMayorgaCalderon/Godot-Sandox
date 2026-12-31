@@ -99,6 +99,11 @@ signal teleported
 ## Going past a half turn by less than this still settles on it.
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var spin_overshoot: float = deg_to_rad(45.0)
 
+@export_group("Walls")
+## Hitting a wall at less than this angle turns the car along it. Steeper hits stop it.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var wall_glide_angle: float = deg_to_rad(45.0)
+@export var wall_turn_speed: float = 6.0     ## How fast the car lines up with the wall, in rad/s.
+
 @export_group("Misc")
 @export var gravity: float = 20.0
 
@@ -119,6 +124,7 @@ var _drift_level: int = 0          ## Last level reported.
 var _boost_left: float = 0.0       ## Speed the current boost still has to add, in m/s.
 var _kick_speed: float = 0.0       ## Temporary speed on top of _speed, in m/s.
 var _boost_rate: float = 0.0       ## m/s added per second.
+var _is_lining_up_with_wall: bool = false
 var _is_spinning: bool = false
 var _spin_velocity: float = 0.0    ## Current rotation, in rad/s towards the drift side.
 var _spin_angle: float = 0.0       ## Like the slip angle, but keeps counting past 180 degrees.
@@ -162,6 +168,7 @@ func reset_to(target: Transform3D) -> void:
 	_drift_side = 0.0
 	_drift_duration = 0.0
 	_is_spinning = false
+	_is_lining_up_with_wall = false
 	_spin_half_turns = 0
 	_cancel_boost()
 	_end_chain()
@@ -448,11 +455,22 @@ func _pick_by_steer(steer_into: float, open: float, neutral: float, tight: float
 ## and flips when reversing like a real car. Any slip angle left over from
 ## a drift closes, so the car ends up travelling where it faces.
 func _steer_gripping(steer_input: float, delta: float) -> void:
+	if _is_lining_up_with_wall:
+		_line_up_with_wall(delta)
 	var slip := move_toward(get_slip_angle(), 0.0, _recovery_rate * delta)
 	var speed_factor := clampf(absf(_speed) / full_steer_speed, 0.0, 1.0)
 	var direction := signf(_speed)
 	rotate_y(steer_input * turn_speed * speed_factor * direction * delta)
 	_travel_yaw = wrapf(global_rotation.y - slip, -PI, PI)
+
+
+## The path already follows the wall, so here the car turns to its path instead
+## of the path turning to the car.
+func _line_up_with_wall(delta: float) -> void:
+	var slip := move_toward(get_slip_angle(), 0.0, wall_turn_speed * delta)
+	global_rotation.y = _travel_yaw + slip
+	_recovery_rate = 0.0
+	_is_lining_up_with_wall = not is_zero_approx(slip)
 
 
 func _move(delta: float) -> void:
@@ -462,8 +480,23 @@ func _move(delta: float) -> void:
 	velocity = new_velocity
 	move_and_slide()
 
-	# Lose speed when hitting walls: keep only what survived the collision
-	# along the travel direction.
 	var speed_after_collision := absf(velocity.dot(travel_direction))
+	if is_on_wall():
+		speed_after_collision = _hit_wall(travel_direction * signf(get_speed()))
 	_speed = signf(_speed) * minf(absf(_speed), speed_after_collision)
 	_kick_speed = clampf(speed_after_collision - absf(_speed), 0.0, _kick_speed)
+
+
+## Soft hits turn the path along the wall and lose little speed. Hard ones keep
+## only the speed that survived along the old path. Returns the speed left.
+func _hit_wall(moving_direction: Vector3) -> float:
+	var sliding := Vector3(velocity.x, 0.0, velocity.z)
+	var turn := moving_direction.signed_angle_to(sliding, Vector3.UP)
+	if sliding.is_zero_approx() or absf(turn) > wall_glide_angle:
+		return maxf(velocity.dot(moving_direction), 0.0)
+
+	_travel_yaw = wrapf(_travel_yaw + turn, -PI, PI)
+	if _is_spinning:
+		_spin_angle -= turn * _drift_side # The wall changes the path, not the rotation.
+	_is_lining_up_with_wall = not is_drifting()
+	return sliding.length()

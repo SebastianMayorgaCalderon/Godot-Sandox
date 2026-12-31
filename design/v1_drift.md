@@ -6,7 +6,8 @@ than driving straight. No score, rivals or crash penalties yet.
 ## Test areas
 
 - **Flat plane:** 10 x 10 km with a dotted floor, to test speed and drifting in any direction. A 60 m wide lane is painted on it, to check that a drift would fit on a real road.
-- **Curves and walls:** a simple track to try the drift in corners.
+- **Curves and walls:** a closed 1.9 km track, 40 m wide, with a wide curve, tight curves and an S. Move the points of its `Centerline` to change it: road and walls follow.
+- Keys **1** and **2** switch between them while playing.
 
 ## Drifting
 
@@ -74,6 +75,11 @@ less time to react.
 - While accelerating, the kick and the boosts are **never lost**, even after the chain ends. The chain only decides the level.
 - Braking cancels the kick. Speed is also lost by letting go of the throttle, ending up backwards, or resetting.
 - The car has a switch, `keep_extra_speed`, to bring back the other version we tried: after a chain, extra speed fades by 15 km/h every second.
+
+## Walls
+
+- **Soft hit (under 45 degrees):** the car glides, lines up with the wall and loses little speed.
+- **Hard hit:** the car stops. Reversing gets it out.
 
 ## Feel
 

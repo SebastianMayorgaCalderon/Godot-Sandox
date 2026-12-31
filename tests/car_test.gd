@@ -1,11 +1,10 @@
 extends SceneTree
-## Shared setup and helpers for tests that drive a car on the flat plane.
+## Shared setup and helpers for tests that drive a car on a test track.
 
-const PLANE_SCENE := "res://experiments/test_tracks/flat_test_plane/flat_test_plane.tscn"
 const ScriptedCarInput := preload("res://tests/scripted_car_input.gd")
 const TICK := 1.0 / 60.0
 
-var _plane: FlatTestPlane
+var _track: TestTrack
 var _car: PlayerCarController
 var _driver: ScriptedCarInput
 var _player_input: CarInput
@@ -15,7 +14,7 @@ var _failures := 0
 
 
 func _initialize() -> void:
-	await _load_plane()
+	await _load_track()
 	await _run_tests()
 	print("\n%s" % ("ALL PASSED" if _failures == 0 else "%d FAILED" % _failures))
 	quit(_failures)
@@ -26,11 +25,16 @@ func _run_tests() -> void:
 	pass
 
 
-func _load_plane() -> void:
-	_plane = load(PLANE_SCENE).instantiate()
-	root.add_child(_plane)
+## Override to test on another track.
+func _get_track_path() -> String:
+	return TestTrack.TRACKS[&"test_track_1"]
+
+
+func _load_track() -> void:
+	_track = load(_get_track_path()).instantiate()
+	root.add_child(_track)
 	await _ticks(1)
-	_car = _plane.get_node("%PlayerCar")
+	_car = _track.get_node("%PlayerCar")
 	_car.speed_changed.connect(func(speed: float) -> void: _speed = speed)
 	_car.commands_applied.connect(func(commands: CarCommands) -> void: _last_commands = commands)
 	_player_input = _car.input_source

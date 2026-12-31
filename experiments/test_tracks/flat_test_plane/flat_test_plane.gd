@@ -1,6 +1,6 @@
 @tool
 class_name FlatTestPlane
-extends Node3D
+extends TestTrack
 ## Huge empty floor to test speed and drifting in any direction.
 ##
 ## It is a [code]@tool[/code] script, so it also runs inside the editor:
@@ -29,24 +29,14 @@ const FLOOR_THICKNESS := 1.0
 
 @onready var _floor_mesh: MeshInstance3D = %FloorMesh
 @onready var _floor_shape: CollisionShape3D = %FloorShape
-@onready var _start: Marker3D = %Start
-@onready var _car: PlayerCarController = %PlayerCar
 
 
 func _ready() -> void:
+	super()
 	_update_floor()
-	if not Engine.is_editor_hint():
-		_car.reset_to(_start.global_transform)
 
 
-func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint():
-		return
-	if Input.is_action_just_pressed("reset_to_start") or _is_past_edge(_car.global_position):
-		_car.reset_to(_start.global_transform)
-
-
-func _is_past_edge(point: Vector3) -> bool:
+func _is_out_of_bounds(point: Vector3) -> bool:
 	var limit := plane_size * 0.5 - EDGE_MARGIN
 	return absf(point.x) > limit or absf(point.z) > limit
 

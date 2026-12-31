@@ -3,19 +3,7 @@
 [ext_resource type="Script" path="res://experiments/test_tracks/flat_test_plane/flat_test_plane.gd" id="1_script"]
 [ext_resource type="Shader" path="res://experiments/test_tracks/flat_test_plane/dotted_floor.gdshader" id="2_shader"]
 [ext_resource type="PackedScene" path="res://common/car/player_car.tscn" id="3_car"]
-
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-ground_bottom_color = Color(0.1, 0.11, 0.14, 1)
-ground_horizon_color = Color(0.65, 0.67, 0.7, 1)
-
-[sub_resource type="Sky" id="Sky"]
-sky_material = SubResource("SkyMaterial")
-
-[sub_resource type="Environment" id="Environment"]
-background_mode = 2
-sky = SubResource("Sky")
-ambient_light_source = 3
-tonemap_mode = 2
+[ext_resource type="PackedScene" path="res://experiments/test_tracks/daylight.tscn" id="4_daylight"]
 
 [sub_resource type="PlaneMesh" id="FloorPlane"]
 size = Vector2(10000, 10000)
@@ -29,12 +17,7 @@ size = Vector3(10000, 1, 10000)
 [node name="FlatTestPlane" type="Node3D"]
 script = ExtResource("1_script")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment")
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 20, 0)
-shadow_enabled = true
+[node name="Daylight" parent="." instance=ExtResource("4_daylight")]
 
 [node name="Floor" type="StaticBody3D" parent="."]
 

@@ -97,7 +97,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -222.0
+offset_top = -248.0
 offset_right = 716.0
 offset_bottom = -16.0
 grow_vertical = 0
@@ -109,5 +109,6 @@ A, D / stick izquierdo: girar
 Espacio / botón superior izquierdo (L1, LB o L): freno de mano
 Freno de mano + girar: derrape mientras lo mantengas (a 50 km/h o más)
 Soltar y volver a jalar enseguida (a 100 km/h o más): corto = media vuelta, largo = vuelta completa
-R / Share, View o botón -: volver al inicio"
+R / Share, View o botón -: volver al inicio
+1: plano    2: pista con curvas"
 vertical_alignment = 2

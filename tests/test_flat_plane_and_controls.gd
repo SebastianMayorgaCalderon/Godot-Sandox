@@ -85,7 +85,7 @@ func _test_edges() -> void:
 	for degrees: float in [0.0, 90.0, 180.0, 270.0]:
 		await _restart()
 		var facing := Basis(Vector3.UP, deg_to_rad(degrees))
-		_car.reset_to(Transform3D(facing, facing * Vector3(0.0, 0.05, -(_plane.plane_size * 0.5 - 50.0))))
+		_car.reset_to(Transform3D(facing, facing * Vector3(0.0, 0.05, -((_track as FlatTestPlane).plane_size * 0.5 - 50.0))))
 		_driver.commands.throttle = 1.0
 		await _ticks(30)
 		_check("floor holds near the %d degree edge" % degrees, _car.is_on_floor(), _car.position.y)
