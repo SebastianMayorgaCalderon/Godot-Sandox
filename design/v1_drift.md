@@ -92,9 +92,11 @@ less time to react.
 ## Feel
 
 - The camera looks where the car is **travelling**, not where it faces.
-- While chaining: wider camera view, louder wind, building music.
-- When the chain ends, these effects drain away, even though the speed stays.
-- Sparks change color with each drift level.
+- **The view opens little by little with speed**, from 65 degrees standing still to 110 at 504 km/h. It never jumps.
+- Above 220 km/h the camera shakes a little. `shake_strength` = 0 turns it off, because it makes some people dizzy.
+- **Sparks** come out of the rear wheels while drifting. Each level has its color, the same as the ring, and throws more sparks: blue, green, yellow, orange, red.
+- Letting go stops the sparks. When the chain ends, the next drift starts in blue again.
+- Later: louder wind and building music while chaining.
 
 ## Controls
 
@@ -103,6 +105,7 @@ less time to react.
 | Accelerate | Right trigger | W |
 | Brake / reverse | Left trigger | S |
 | Steer | Left stick | A / D |
+| Hide the HUD (to test) | - | H |
 | Handbrake: drift, spin, brake | Left bumper (L1 on PlayStation, LB on Xbox, L on Nintendo) | Space |
 
 The right thumb stays free, so the face buttons can be used for resets (v3) and

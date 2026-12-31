@@ -3,18 +3,38 @@ extends Camera3D
 ## Follows a car from behind, looking where it travels instead of where it
 ## faces. During a drift you see the car sideways and still see the road.
 ##
-## Its position in the car scene is the distance it keeps from the car.
+## Its position and tilt in the car scene are the ones it keeps from the car.
+
+const SHAKE_FREQUENCY := 9.0
 
 @export var car: PlayerCarController
 @export var turn_response: float = 6.0       ## Higher = follows direction changes faster.
 
+@export_group("Sense of speed")
+## The view opens as the car goes faster, from the first angle to the last one.
+@export_range(30.0, 130.0, 1.0, "suffix:°") var still_fov: float = 65.0
+@export_range(30.0, 130.0, 1.0, "suffix:°") var fastest_fov: float = 110.0
+@export var fastest_speed: float = 140.0     ## Speed with the widest view. 140 m/s = 504 km/h
+@export var fov_response: float = 3.0        ## Higher = opens and closes faster.
+
+@export_group("Shake")
+## 0 turns it off. It makes some people dizzy.
+@export_range(0.0, 2.0, 0.1) var shake_strength: float = 1.0
+@export var shake_min_speed: float = 61.1    ## Slower than this there is no shake. 61.1 m/s = 220 km/h
+@export var shake_distance: float = 0.05     ## Meters it moves at the fastest speed.
+
 var _offset: Vector3
+var _tilt: float = 0.0
 var _yaw: float = 0.0
+var _shake_time: float = 0.0
+var _shake_noise := FastNoiseLite.new()
 
 
 func _ready() -> void:
 	_offset = position
+	_tilt = rotation.x
 	top_level = true # Stop inheriting the car's rotation.
+	_shake_noise.frequency = 1.0
 	car.teleported.connect(_snap_behind_car)
 	_snap_behind_car()
 
@@ -22,11 +42,14 @@ func _ready() -> void:
 # Runs after the car's own _physics_process, because parents go first.
 func _physics_process(delta: float) -> void:
 	_yaw = lerp_angle(_yaw, _get_target_yaw(), 1.0 - exp(-turn_response * delta))
+	fov = lerpf(fov, _get_target_fov(), 1.0 - exp(-fov_response * delta))
+	_shake_time += delta * SHAKE_FREQUENCY
 	_place()
 
 
 func _snap_behind_car() -> void:
 	_yaw = _get_target_yaw()
+	fov = _get_target_fov()
 	_place()
 
 
@@ -36,6 +59,20 @@ func _get_target_yaw() -> float:
 	return car.get_travel_yaw() + (PI if car.is_sliding_backwards() else 0.0)
 
 
+func _get_target_fov() -> float:
+	var amount := clampf(absf(car.get_speed()) / fastest_speed, 0.0, 1.0)
+	return lerpf(still_fov, fastest_fov, amount)
+
+
 func _place() -> void:
 	var facing := Basis(Vector3.UP, _yaw)
-	global_transform = Transform3D(facing, car.global_position + facing * _offset)
+	var place := car.global_position + facing * (_offset + _get_shake())
+	global_transform = Transform3D(facing * Basis(Vector3.RIGHT, _tilt), place)
+
+
+## Moves the camera a little up, down and sideways, but never turns it.
+func _get_shake() -> Vector3:
+	var speed := absf(car.get_speed())
+	var amount := clampf(inverse_lerp(shake_min_speed, fastest_speed, speed), 0.0, 1.0)
+	var push := Vector3(_shake_noise.get_noise_2d(_shake_time, 0.0), _shake_noise.get_noise_2d(_shake_time, 100.0), 0.0)
+	return push * amount * shake_distance * shake_strength

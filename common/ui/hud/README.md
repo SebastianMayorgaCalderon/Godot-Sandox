@@ -16,6 +16,8 @@ and this file documents it.
 | Root node is a `CanvasLayer` | Draws in screen space, on top of the 3D view. |
 | Root script `extends CarHud` | The car checks this when spawning; a root that doesn't extend `CarHud` logs an error and no HUD is shown. |
 
+Every HUD hides and shows with **H** (`toggle_hud`). `CarHud` takes care of it.
+
 ### Methods
 
 | Method | Who calls it | Override? | What it does |

@@ -12,6 +12,11 @@ extends CanvasLayer
 ## a specific HUD, so HUD versions can be swapped freely.
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_hud"):
+		visible = not visible
+
+
 ## Called once by the car right after the HUD is added to the tree.
 func bind_to_car(car: PlayerCarController) -> void:
 	car.speed_changed.connect(_on_speed_changed)
