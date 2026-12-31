@@ -36,11 +36,11 @@ func _on_drift_level_changed(level: int) -> void:
 	_drift_ring.level = level
 
 
-func _on_drift_chain_updated(drifts: int, level_progress: float, time_left: float) -> void:
+func _on_drift_chain_updated(drifts: int, level_progress: float, redrift_left: float) -> void:
 	_chain_label.text = "Cadena: %d" % drifts
 	_drift_ring.visible = drifts > 0
 	_drift_ring.progress = level_progress
-	_drift_ring.time_left = time_left
+	_drift_ring.redrift_left = redrift_left
 
 
 func _on_boost_released(level: int, added_speed: float) -> void:

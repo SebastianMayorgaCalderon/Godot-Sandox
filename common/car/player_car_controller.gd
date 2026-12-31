@@ -32,9 +32,9 @@ signal drift_level_changed(level: int)
 
 ## Emitted every physics frame. A chain is a series of drifts with little time
 ## between them. [param drifts] is how many it has, [param level_progress] goes
-## from 0 to 1 on the way to the next level, and [param time_left] goes from 1
+## from 0 to 1 on the way to the next level, and [param redrift_left] goes from 1
 ## to 0 while the car isn't drifting.
-signal drift_chain_updated(drifts: int, level_progress: float, time_left: float)
+signal drift_chain_updated(drifts: int, level_progress: float, redrift_left: float)
 
 ## Emitted when a boost starts pushing the car. [param added_speed] is in m/s.
 signal boost_released(level: int, added_speed: float)
@@ -78,7 +78,7 @@ signal teleported
 @export var drift_level_boosts: Array[float] = [10.0, 20.0, 35.0, 50.0]
 @export var boost_time: float = 0.5          ## Seconds a boost takes to arrive.
 @export var boost_min_drift: float = 0.5     ## Drifts shorter than this give no boost, even in a chain.
-@export var chain_time: float = 0.8          ## Seconds to start another drift and keep the level.
+@export var redrift_time: float = 0.4        ## Re-drift timer: seconds to start another drift and keep the level.
 
 @export_group("Spin")
 @export var spin_min_speed: float = 27.8     ## Needed to spin. 27.8 m/s = 100 km/h
@@ -104,7 +104,7 @@ var _drift_side: float = 0.0       ## 1 = left, -1 = right, 0 = not drifting.
 var _drift_duration: float = 0.0
 var _chain_drifts: int = 0         ## Drifts in the current chain. 0 = no chain.
 var _chain_duration: float = 0.0   ## Seconds drifted in the whole chain. Decides the level.
-var _chain_time_left: float = 0.0  ## Seconds left to start another drift.
+var _redrift_time_left: float = 0.0 ## Seconds left on the re-drift timer.
 var _recovery_rate: float = 0.0    ## rad/s at which the slip angle closes after a drift.
 var _drift_level: int = 0          ## Last level reported.
 var _boost_left: float = 0.0       ## Speed the current boost still has to add, in m/s.
@@ -268,23 +268,23 @@ func _release_boost() -> void:
 	boost_released.emit(level, added_speed)
 
 
-## The chain only runs out of time between drifts.
+## The re-drift timer only runs between drifts. When it ends, so does the chain.
 func _update_chain(delta: float) -> void:
 	if is_drifting() or _chain_drifts == 0:
 		return
-	_chain_time_left -= delta
-	if _chain_time_left <= 0.0:
+	_redrift_time_left -= delta
+	if _redrift_time_left <= 0.0:
 		_end_chain()
 
 
 func _end_chain() -> void:
 	_chain_drifts = 0
 	_chain_duration = 0.0
-	_chain_time_left = 0.0
+	_redrift_time_left = 0.0
 
 
 func _report_drift_chain() -> void:
-	drift_chain_updated.emit(_chain_drifts, get_level_progress(), _chain_time_left / chain_time)
+	drift_chain_updated.emit(_chain_drifts, get_level_progress(), _redrift_time_left / redrift_time)
 	var level := get_drift_level()
 	if level != _drift_level:
 		_drift_level = level
@@ -310,7 +310,7 @@ func _update_drift_state(commands: CarCommands, delta: float) -> void:
 			_drift_side = signf(commands.steer)
 			_drift_duration = 0.0
 			_chain_drifts += 1
-			_chain_time_left = chain_time
+			_redrift_time_left = redrift_time
 
 
 ## Letting go gives the boost and starts the countdown to continue the chain.
@@ -324,7 +324,7 @@ func _end_drift() -> void:
 	_drift_side = 0.0
 	_is_spinning = false
 	_recovery_rate = absf(get_slip_angle()) / drift_recovery_time
-	_chain_time_left = chain_time
+	_redrift_time_left = redrift_time
 
 	var is_too_slow_or_backwards := _speed < drift_end_speed
 	if is_too_slow_or_backwards:

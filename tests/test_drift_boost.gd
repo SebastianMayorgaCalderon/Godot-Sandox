@@ -7,13 +7,13 @@ const RIGHT := -1.0
 const KMH := 3.6
 
 var _released: Array[int] = []
-var _chain := {drifts = 0, progress = 0.0, time_left = 0.0}
+var _chain := {drifts = 0, progress = 0.0, redrift_left = 0.0}
 
 
 func _run_tests() -> void:
 	_car.boost_released.connect(func(level: int, _added: float) -> void: _released.append(level))
-	_car.drift_chain_updated.connect(func(drifts: int, progress: float, time_left: float) -> void:
-		_chain = {drifts = drifts, progress = progress, time_left = time_left})
+	_car.drift_chain_updated.connect(func(drifts: int, progress: float, redrift_left: float) -> void:
+		_chain = {drifts = drifts, progress = progress, redrift_left = redrift_left})
 	await _test_every_level()
 	await _test_boost_is_instant()
 	await _test_extra_speed_lasts()
@@ -85,7 +85,7 @@ func _test_boost_from_a_slower_speed() -> void:
 
 
 func _test_chain_window() -> void:
-	for case: Array in [[0.7, true], [0.9, false]]:
+	for case: Array in [[0.3, true], [0.5, false]]:
 		await _drift_for(2.6)
 		_let_go()
 		await _ticks(roundi(case[0] * 60.0))
@@ -99,9 +99,9 @@ func _test_chain_continues_level() -> void:
 	# 1.5 s + 1.5 s = 3 s, so the second drift reaches level 2.
 	await _drift_for(1.5)
 	_let_go()
-	await _ticks(30)
+	await _ticks(12)
 	_check("the level waits between drifts", _car.get_drift_level() == 1)
-	_check("the time left goes down", absf(_chain.time_left - 0.375) < 0.03, _chain.time_left)
+	_check("the re-drift timer goes down", absf(_chain.redrift_left - 0.5) < 0.03, _chain.redrift_left)
 	_pull(RIGHT)
 	await _ticks(90)
 	_check("the second drift reaches level 2", _car.get_drift_level() == 2 and _car.get_slip_angle() < 0.0)
@@ -114,7 +114,7 @@ func _test_chain_continues_level() -> void:
 func _test_short_chained_drift_gives_no_boost() -> void:
 	await _drift_for(1.1)
 	_let_go()
-	await _ticks(30)
+	await _ticks(12)
 	_pull(RIGHT)
 	await _ticks(24)
 	_let_go()
@@ -132,7 +132,7 @@ func _test_level_progress() -> void:
 func _test_full_turn_keeps_chain() -> void:
 	await _drift_for(2.4)
 	await _spin(45)
-	await _ticks(20)
+	await _ticks(10)
 	_check("a full turn gives no second boost", _released == [1], _released)
 	_check("a full turn keeps the level without raising it", _car.get_drift_level() == 1 and _chain.drifts == 1, _chain)
 	_pull(RIGHT)

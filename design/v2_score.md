@@ -45,7 +45,7 @@ during a drift earns extra (v5).
 1. `score += temp score x multiplier`, **immediately**, whether or not the player drifts again.
 2. Temp score goes back to 0.
 3. The car gets its speed boost (v1).
-4. The multiplier waits 0.8 seconds:
+4. The multiplier waits 0.4 seconds:
    - **New drift in time:** the chain continues and the multiplier is kept.
    - **No new drift:** the multiplier resets.
 
@@ -55,15 +55,15 @@ during a drift earns extra (v5).
 |---|---|---|---|
 | Drift for 5 s at 200 km/h | 1,000 | X9 | 0 |
 | Release | 0 | X9, waiting | **9,000** |
-| Drift again within 0.8 s, for 1 s at 235 km/h | 235 | X9 | 9,000 |
+| Drift again within 0.4 s, for 1 s at 235 km/h | 235 | X9 | 9,000 |
 | Release | 0 | X9, waiting | **11,115** |
-| 0.8 s without drifting | 0 | None | 11,115 |
+| 0.4 s without drifting | 0 | None | 11,115 |
 
 ## On screen
 
 - Near the car: temp score and multiplier, growing with each level.
 - In the corner: banked score. On release, the points fly into it.
-- The ring from v1 shows the level, its progress and the 0.8 seconds left to keep the chain.
+- The ring from v1 shows the level, its progress and the 0.4 seconds left to keep the chain.
 
 ## Done when
 

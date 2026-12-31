@@ -48,8 +48,8 @@ func _on_drift_level_changed(_level: int) -> void:
 
 ## Override to display the chain of drifts. Called every physics frame.
 ## [param level_progress] goes from 0 to 1 on the way to the next level.
-## [param time_left] goes from 1 to 0 while the car isn't drifting.
-func _on_drift_chain_updated(_drifts: int, _level_progress: float, _time_left: float) -> void:
+## [param redrift_left] goes from 1 to 0 while the car isn't drifting.
+func _on_drift_chain_updated(_drifts: int, _level_progress: float, _redrift_left: float) -> void:
 	pass
 
 

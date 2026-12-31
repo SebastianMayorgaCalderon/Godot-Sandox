@@ -26,7 +26,7 @@ and this file documents it.
 | `_on_drift_updated(is_drifting: bool, slip_angle: float, duration: float) -> void` | Car's `drift_updated` signal, every physics frame | Optional (default does nothing) | Display the drift. Angle in radians, `+` left. Duration in seconds; keeps the last drift's value after it ends. |
 | `_on_drift_level_changed(level: int) -> void` | Car's `drift_level_changed` signal | Optional (default does nothing) | Display the drift level. Back to 0 when the chain ends. |
 | `_on_boost_released(level: int, added_speed: float) -> void` | Car's `boost_released` signal | Optional (default does nothing) | Show the boost. Speed in m/s. |
-| `_on_drift_chain_updated(drifts: int, level_progress: float, time_left: float) -> void` | Car's `drift_chain_updated` signal, every physics frame | Optional (default does nothing) | Display the chain. `drifts` is 0 without a chain. Progress to the next level goes from 0 to 1. Time left to continue goes from 1 to 0 between drifts. |
+| `_on_drift_chain_updated(drifts: int, level_progress: float, redrift_left: float) -> void` | Car's `drift_chain_updated` signal, every physics frame | Optional (default does nothing) | Display the chain. `drifts` is 0 without a chain. Progress to the next level goes from 0 to 1. The re-drift timer goes from 1 to 0 between drifts. |
 
 ### Car signals the HUD listens to
 
@@ -37,7 +37,7 @@ and this file documents it.
 | `drift_updated(is_drifting: bool, slip_angle: float, duration: float)` | `_on_drift_updated` |
 | `drift_level_changed(level: int)` | `_on_drift_level_changed` |
 | `boost_released(level: int, added_speed: float)` | `_on_boost_released` |
-| `drift_chain_updated(drifts: int, level_progress: float, time_left: float)` | `_on_drift_chain_updated` |
+| `drift_chain_updated(drifts: int, level_progress: float, redrift_left: float)` | `_on_drift_chain_updated` |
 
 ## Implementations
 
@@ -49,7 +49,7 @@ and this file documents it.
 
 | Scene | What it does |
 |---|---|
-| [`drift_ring/drift_ring.tscn`](drift_ring/drift_ring.tscn) | Circular bar with the progress to the next drift level, its percentage, and the time left to continue the chain. Any HUD can use it: set `level`, `progress` and `time_left`. |
+| [`drift_ring/drift_ring.tscn`](drift_ring/drift_ring.tscn) | Circular bar with the progress to the next drift level, its percentage, and the re-drift timer. Any HUD can use it: set `level`, `progress` and `redrift_left`. |
 
 ## Adding a new HUD
 
