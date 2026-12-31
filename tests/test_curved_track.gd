@@ -24,6 +24,7 @@ func _run_tests() -> void:
 	await _test_getting_unstuck()
 	await _test_hit_while_spinning()
 	await _test_laps()
+	await _test_minimap()
 	await _test_switching_tracks()
 
 
@@ -162,6 +163,37 @@ func _get_error(ahead: float) -> float:
 	return angle_difference(_car.get_travel_yaw(), atan2(-to_target.x, -to_target.z))
 
 
+func _test_minimap() -> void:
+	print("\nMinimap")
+	var minimap: Minimap = _car.find_children("*", "Minimap", true, false)[0]
+	var roads: Node2D = minimap.get_node("%Roads")
+	var arrow: Node2D = minimap.get_node("%Arrow")
+	_check("shows on a track with a road", minimap.visible)
+	for degrees: float in [0.0, 90.0, 200.0]:
+		var basis := Basis(Vector3.UP, deg_to_rad(degrees))
+		_car.reset_to(Transform3D(basis, Vector3(-120.0, 0.05, 30.0)))
+		await _frames(3)
+		var center := minimap.size * 0.5
+		var car_on_map := _get_point_on_map(roads, _car.global_position)
+		var ahead := _get_point_on_map(roads, _car.global_position + basis * Vector3.FORWARD * 100.0) - center
+		var right := _get_point_on_map(roads, _car.global_position + basis * Vector3.RIGHT * 100.0) - center
+		_check("facing %.0f degrees: the car is in the center" % degrees, car_on_map.distance_to(center) < 0.5, car_on_map)
+		_check("ahead is up", absf(ahead.x) < 0.5 and ahead.y < -20.0, ahead)
+		_check("right is right", right.x > 20.0 and absf(right.y) < 0.5, right)
+	_car.rotate_y(deg_to_rad(40.0))
+	minimap._process(0.0)
+	_check("the arrow turns left with a car sliding to the left", arrow.rotation < -0.1, arrow.rotation)
+
+
+func _get_point_on_map(roads: Node2D, point: Vector3) -> Vector2:
+	return roads.transform * Vector2(point.x, point.z)
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame
+
+
 func _test_switching_tracks() -> void:
 	print("\nSwitching tracks")
 	await _restart()
@@ -177,6 +209,8 @@ func _test_switching_tracks() -> void:
 	_check("2 opens the curves", current_scene is CurvedTestTrack, current_scene)
 	await _press(&"test_track_1")
 	_check("1 opens the plane", current_scene is FlatTestPlane, current_scene)
+	var minimap: Minimap = current_scene.find_children("*", "Minimap", true, false)[0]
+	_check("the plane has no road, so no minimap", not minimap.visible)
 
 
 func _press(action: StringName) -> void:

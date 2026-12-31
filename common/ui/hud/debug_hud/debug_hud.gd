@@ -1,6 +1,6 @@
 extends CarHud
 ## HUD for prototyping: speed, the commands the car receives, the
-## drift, its boost and the controls.
+## drift, its boost, the minimap and the controls.
 
 const MS_TO_KMH := 3.6
 
@@ -14,10 +14,16 @@ var _shown_half_turns: int = 0
 @onready var _boost_label: Label = %BoostLabel
 @onready var _spin_label: Label = %SpinLabel
 @onready var _spin_hide_timer: Timer = %SpinHideTimer
+@onready var _minimap: Minimap = %Minimap
 
 
 func _ready() -> void:
 	_spin_hide_timer.timeout.connect(_spin_label.hide)
+
+
+func bind_to_car(car: PlayerCarController) -> void:
+	super(car)
+	_minimap.car = car
 
 
 func _on_speed_changed(speed_mps: float) -> void:

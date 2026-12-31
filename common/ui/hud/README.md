@@ -45,13 +45,14 @@ and this file documents it.
 
 | Scene | Shows |
 |---|---|
-| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the last boost, the spin counter, and the controls. Default for `player_car.tscn`. |
+| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the last boost, the spin counter, the minimap, and the controls. Default for `player_car.tscn`. |
 
 ## Shared pieces
 
 | Scene | What it does |
 |---|---|
 | [`drift_ring/drift_ring.tscn`](drift_ring/drift_ring.tscn) | Circular bar with the progress to the next drift level, its percentage, and the re-drift timer. Any HUD can use it: set `level`, `progress` and `redrift_left`. |
+| [`minimap/minimap.tscn`](minimap/minimap.tscn) | Round map with the car in the center. Up is where the camera looks; the arrow shows where the car faces. Set `car` in `bind_to_car`. It draws every `Path3D` in the group `minimap_road`, and hides on tracks without one. |
 
 ## Adding a new HUD
 

@@ -76,6 +76,11 @@ less time to react.
 - Braking cancels the kick. Speed is also lost by letting go of the throttle, ending up backwards, or resetting.
 - The car has a switch, `keep_extra_speed`, to bring back the other version we tried: after a chain, extra speed fades by 15 km/h every second.
 
+## Minimap
+
+- Round map with the car always in the center, turning around it. It shows 200 m around the car.
+- Up is where the camera looks. The arrow shows where the car faces, so it turns during drifts and spins while the map stays steady.
+
 ## Walls
 
 - **Soft hit (under 45 degrees):** the car glides, lines up with the wall and loses little speed.

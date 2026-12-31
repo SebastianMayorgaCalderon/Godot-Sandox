@@ -36,7 +36,7 @@ script = ExtResource("1_script")
 
 [node name="Daylight" parent="." instance=ExtResource("4_daylight")]
 
-[node name="Centerline" type="Path3D" parent="."]
+[node name="Centerline" type="Path3D" parent="." groups=["minimap_road"]]
 unique_name_in_owner = true
 curve = SubResource("CenterlineCurve")
 

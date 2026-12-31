@@ -1,0 +1,71 @@
+class_name Minimap
+extends Control
+## Round map with the car always in the center. It turns so that up is always
+## where the camera looks, and the arrow shows where the car faces.
+##
+## Draws every [Path3D] in the group [constant ROAD_GROUP]. Hidden without roads.
+
+const ROAD_GROUP := &"minimap_road"
+
+@export var car: Node3D
+@export_range(50.0, 1000.0, 10.0, "suffix:m") var view_radius: float = 200.0 ## Distance from the car to the edge.
+@export_range(5.0, 100.0, 1.0, "suffix:m") var road_width: float = 40.0 ## Same as the track, so the car looks inside the road.
+@export var road_color: Color = Color(0.62, 0.66, 0.74)
+@export var background_color: Color = Color(0.04, 0.05, 0.08, 0.65)
+@export var border_color: Color = Color(0.92, 0.94, 0.97, 0.8)
+@export var border_width: float = 3.0
+
+@onready var _mask: Control = %Mask       ## Hides everything outside the circle.
+@onready var _roads: Node2D = %Roads      ## In world meters: X = world X, Y = world Z.
+@onready var _arrow: Polygon2D = %Arrow
+
+
+func _ready() -> void:
+	_mask.draw.connect(_draw_mask)
+	_add_roads()
+	visible = _roads.get_child_count() > 0
+
+
+func _process(_delta: float) -> void:
+	if car == null or not visible:
+		return
+	var camera := get_viewport().get_camera_3d()
+	var view_yaw := camera.global_rotation.y if camera != null else car.global_rotation.y
+	var center := size * 0.5
+	var pixels_per_meter := _get_radius() / view_radius
+
+	_roads.transform = Transform2D(view_yaw, Vector2.ONE * pixels_per_meter, 0.0, center) \
+			.translated_local(-_to_map(car.global_position))
+	_arrow.position = center
+	_arrow.rotation = angle_difference(car.global_rotation.y, view_yaw)
+
+
+func _draw() -> void:
+	draw_circle(size * 0.5, _get_radius(), background_color)
+	draw_arc(size * 0.5, _get_radius(), 0.0, TAU, 64, border_color, border_width, true)
+
+
+func _draw_mask() -> void:
+	_mask.draw_circle(size * 0.5, _get_radius(), Color.WHITE)
+
+
+func _add_roads() -> void:
+	for road: Path3D in get_tree().get_nodes_in_group(ROAD_GROUP):
+		var line := Line2D.new()
+		for point in road.curve.tessellate():
+			line.add_point(_to_map(road.to_global(point)))
+		line.width = road_width
+		line.default_color = road_color
+		line.joint_mode = Line2D.LINE_JOINT_ROUND
+		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		line.end_cap_mode = Line2D.LINE_CAP_ROUND
+		_roads.add_child(line)
+
+
+func _get_radius() -> float:
+	return minf(size.x, size.y) * 0.5 - border_width
+
+
+## Seen from above: world X goes right and world Z goes down.
+func _to_map(world_position: Vector3) -> Vector2:
+	return Vector2(world_position.x, world_position.z)
