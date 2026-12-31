@@ -117,6 +117,7 @@ less time to react.
 | Brake / reverse | Left trigger | S |
 | Steer | Left stick | A / D |
 | Hide the HUD (to test) | - | H |
+| Fullscreen or window | - | F11 |
 | Handbrake: drift, spin, brake | Left bumper (L1 on PlayStation, LB on Xbox, L on Nintendo) | Space |
 
 The right thumb stays free, so the face buttons can be used for resets (v3) and
