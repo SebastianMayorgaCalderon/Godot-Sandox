@@ -110,17 +110,17 @@ func _test_real_controls() -> void:
 	_send_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	_send_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_send_axis(JOY_AXIS_LEFT_X, -1.0)
-	_send_button(JOY_BUTTON_RIGHT_SHOULDER, true)
+	_send_button(JOY_BUTTON_A, true)
 	await _ticks(2)
 	_check("left trigger brakes", _last_commands.brake == 1.0, _last_commands.brake)
 	_check("left stick steers left", _last_commands.steer == 1.0, _last_commands.steer)
-	_check("right bumper is the handbrake", _last_commands.handbrake)
+	_check("bottom face button is the handbrake", _last_commands.handbrake)
 	_send_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
 	_send_axis(JOY_AXIS_LEFT_X, 0.0)
-	_send_button(JOY_BUTTON_RIGHT_SHOULDER, false)
+	_send_button(JOY_BUTTON_A, false)
 
 	await _check_reset("R", func(pressed: bool) -> void: _send_key(KEY_R, pressed))
-	await _check_reset("bottom face button", func(pressed: bool) -> void: _send_button(JOY_BUTTON_A, pressed))
+	await _check_reset("View button", func(pressed: bool) -> void: _send_button(JOY_BUTTON_BACK, pressed))
 
 
 func _check_key(description: String, key: Key, condition: Callable) -> void:

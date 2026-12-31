@@ -49,8 +49,8 @@ theme_override_constants/outline_size = 6
 text = "W / gatillo derecho: acelerar
 S / gatillo izquierdo: frenar y reversa
 A, D / stick izquierdo: girar
-Espacio / botón superior derecho: freno de mano
+Espacio / X en PlayStation, A en Xbox, B en Nintendo: freno de mano
 Freno de mano + girar: derrape mientras lo mantengas (a 50 km/h o más)
 Soltar y volver a jalar enseguida (a 100 km/h o más): corto = media vuelta, largo = vuelta completa
-R / botón frontal inferior: volver al inicio"
+R / Share, View o botón -: volver al inicio"
 vertical_alignment = 2

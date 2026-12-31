@@ -81,7 +81,7 @@ The prompt appears when the car is:
 
 What happens:
 
-1. A small **"Reset"** prompt appears near the car: **hold for 2 seconds** (bottom face button, or R).
+1. A small **"Reset"** prompt appears near the car: **hold for 2 seconds** (View / Share / Minus button, or R).
 2. The car returns to where it lost control, on its wheels and facing forward, at **half its speed from before** (at least 60 km/h).
 3. Temp score, chain and extra boost are lost. **Banked score is kept.**
 4. Hit points stay as they were. A reset is not a repair.
