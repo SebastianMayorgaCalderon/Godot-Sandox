@@ -33,6 +33,7 @@ func _run_tests() -> void:
 	await _test_full_turn_keeps_chain()
 	await _test_half_turn_ends_chain()
 	await _test_braking_and_reset()
+	await _test_aim()
 	await _test_hud_ring()
 	_car.boost_kick = 40.0
 	_car.boost_kick_time = 0.5
@@ -270,6 +271,22 @@ func _test_keeping_extra_speed() -> void:
 	_check("without throttle it still coasts to a stop", is_zero_approx(_speed), _speed)
 
 
+## The boost goes where the stick points, wherever the car faces.
+func _test_aim() -> void:
+	for drift_side: float in [LEFT, RIGHT]:
+		for stick: float in [LEFT, 0.5, 0.0, RIGHT]:
+			await _drift_for(1.1, drift_side)
+			var before := _car.get_travel_yaw()
+			_let_go()
+			_driver.commands.steer = stick
+			await _ticks(roundi(_car.boost_aim_time * 60.0) + 1)
+			var turned := rad_to_deg(angle_difference(before, _car.get_travel_yaw()))
+			var expected := stick * rad_to_deg(_car.boost_aim_angle)
+			var label := "drift %+d, stick %+.1f" % [drift_side, stick]
+			_check("%s: the boost goes there" % label, absf(turned - expected) < 1.0, turned)
+			_check("%s: and the car faces there" % label, absf(_car.get_slip_angle()) < 0.01, _car.get_slip_angle())
+
+
 func _test_hud_ring() -> void:
 	var ring: DriftRing = _car.find_child("DriftRing", true, false)
 	await _drift_for(1.75)
@@ -280,10 +297,10 @@ func _test_hud_ring() -> void:
 	_check("the ring hides when the chain ends", not ring.visible)
 
 
-func _drift_for(seconds: float) -> void:
+func _drift_for(seconds: float, side: float = LEFT) -> void:
 	await _reach_top_speed()
 	_released.clear()
-	_pull(LEFT)
+	_pull(side)
 	await _ticks(roundi(seconds * 60.0))
 
 

@@ -86,6 +86,10 @@ signal teleported
 ## Speed added by each level, in km/h. Needs one value per level.
 @export var drift_level_boosts: Array[float] = [3.0, 5.0, 8.0, 12.0]
 @export var boost_time: float = 0.1          ## Seconds a boost takes to arrive.
+## The boost throws the car where the stick points: straight on without steering,
+## and this far to the side with full steering.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var boost_aim_angle: float = deg_to_rad(40.0)
+@export var boost_aim_time: float = 0.3      ## Seconds the car takes to point there.
 @export var boost_kick: float = 80.0         ## Extra km/h that every boost starts with. It never adds up.
 @export var boost_kick_time: float = 1.5     ## Seconds the kick takes to fade away.
 ## While accelerating, the kick and the extra speed never fade.
@@ -129,6 +133,8 @@ var _recovery_rate: float = 0.0    ## rad/s at which the slip angle closes after
 var _drift_level: int = 0          ## Last level reported.
 var _boost_left: float = 0.0       ## Speed the current boost still has to add, in m/s.
 var _kick_speed: float = 0.0       ## Temporary speed on top of _speed, in m/s.
+var _aim_time_left: float = 0.0    ## Seconds left to point where the boost goes. 0 = not aiming.
+var _aim_from_yaw: float = 0.0     ## Where the car was travelling when the boost was released.
 var _boost_rate: float = 0.0       ## m/s added per second.
 var _is_lining_up_with_wall: bool = false
 var _is_spinning: bool = false
@@ -154,6 +160,8 @@ func _physics_process(delta: float) -> void:
 		_rotate_spinning(commands, delta)
 	elif is_drifting():
 		_steer_drifting(commands.steer, delta)
+	elif _aim_time_left > 0.0:
+		_aim_boost(commands.steer, delta)
 	else:
 		_steer_gripping(commands.steer, delta)
 	_move(delta)
@@ -311,12 +319,15 @@ func _release_boost() -> void:
 	_boost_left += added_speed
 	_boost_rate = _boost_left / boost_time
 	_kick_speed = boost_kick * KMH_TO_MPS
+	_aim_time_left = boost_aim_time
+	_aim_from_yaw = _travel_yaw
 	boost_released.emit(level, added_speed)
 
 
 func _cancel_boost() -> void:
 	_boost_left = 0.0
 	_kick_speed = 0.0
+	_aim_time_left = 0.0
 
 
 ## The re-drift timer only runs between drifts. When it ends, so does the chain.
@@ -359,6 +370,7 @@ func _update_drift_state(commands: CarCommands, delta: float) -> void:
 			_start_spin()
 		elif commands.steer != 0.0 and _speed >= drift_min_speed:
 			_drift_side = signf(commands.steer)
+			_aim_time_left = 0.0
 			_drift_duration = 0.0
 			_chain_drifts += 1
 			_redrift_time_left = redrift_time
@@ -414,6 +426,7 @@ func _can_spin(steer_input: float) -> bool:
 func _start_spin() -> void:
 	_drift_side = signf(get_slip_angle())
 	_is_spinning = true
+	_aim_time_left = 0.0
 	_turn_rate = 0.0
 	_spin_velocity = 0.0
 	_spin_angle = absf(get_slip_angle())
@@ -480,6 +493,19 @@ func _steer_gripping(steer_input: float, delta: float) -> void:
 	_travel_yaw = wrapf(global_rotation.y - slip, -PI, PI)
 
 
+## Turns both the path and the car towards the stick, so they arrive together
+## and the car is gripping by then. The stick can still be moved on the way.
+func _aim_boost(steer_input: float, delta: float) -> void:
+	var step := minf(delta / _aim_time_left, 1.0)
+	_aim_time_left = maxf(_aim_time_left - delta, 0.0)
+	var target := _aim_from_yaw + steer_input * boost_aim_angle
+	var slip := get_slip_angle() * (1.0 - step)
+	_travel_yaw = wrapf(_travel_yaw + angle_difference(_travel_yaw, target) * step, -PI, PI)
+	global_rotation.y = _travel_yaw + slip
+	_turn_rate = 0.0
+	_recovery_rate = absf(slip) / drift_recovery_time
+
+
 ## The car is heavy, so its path can't start or stop turning at once.
 func _turn_towards(target_rate: float, delta: float) -> void:
 	var is_turning_harder := target_rate * _turn_rate >= 0.0 and absf(target_rate) > absf(_turn_rate)
@@ -519,6 +545,7 @@ func _hit_wall(moving_direction: Vector3) -> float:
 		return maxf(velocity.dot(moving_direction), 0.0)
 
 	_travel_yaw = wrapf(_travel_yaw + turn, -PI, PI)
+	_aim_time_left = 0.0
 	if _is_spinning:
 		_spin_angle -= turn * _drift_side # The wall changes the path, not the rotation.
 	_is_lining_up_with_wall = not is_drifting()

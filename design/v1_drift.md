@@ -62,6 +62,7 @@ release feel strong without making the chain faster and faster.
 
 - Boosts are small because they add up on every release: a good zigzag reaches about 450 km/h in 3 km.
 - The push starts the instant the handbrake is released.
+- **The boost goes where the stick points**, not where the car faces: straight on without steering, and up to 40 degrees to the side with full steering. The car takes 0.3 seconds to point there, and the stick can still be moved meanwhile. A release without a boost still goes where the car faces.
 - Braking stops the push.
 - **Full turn:** keeps the chain and its level, but gives no second boost. Time spent spinning doesn't raise the level.
 - **Half turn:** ending up backwards ends the chain.
