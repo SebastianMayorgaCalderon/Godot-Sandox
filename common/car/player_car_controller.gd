@@ -202,6 +202,11 @@ func is_spinning() -> bool:
 	return _is_spinning
 
 
+## Half turns completed in the current spin, or in the last one after it ends.
+func get_spin_half_turns() -> int:
+	return _spin_half_turns
+
+
 ## Level earned by the current chain of drifts. 0 when there is no chain.
 func get_drift_level() -> int:
 	var level := 0

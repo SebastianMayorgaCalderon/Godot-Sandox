@@ -30,6 +30,7 @@ func bind_to_car(car: PlayerCarController) -> void:
 		car.score.score_updated.connect(_on_score_updated)
 		car.score.points_banked.connect(_on_points_banked)
 		car.score.points_lost.connect(_on_points_lost)
+		car.score.spin_points_earned.connect(_on_spin_points_earned)
 
 
 ## Override to display speed. [param speed_mps] is signed:
@@ -89,4 +90,10 @@ func _on_points_banked(_at_risk: float, _multiplier: int, _earned: int) -> void:
 
 ## Override to show that a crash took the points at risk.
 func _on_points_lost(_at_risk: float) -> void:
+	pass
+
+
+## Override to show what the current spin has earned. Called on every half turn.
+## [param points] is still without multiplying.
+func _on_spin_points_earned(_points: float) -> void:
 	pass

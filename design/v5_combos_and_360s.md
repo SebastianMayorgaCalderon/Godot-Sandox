@@ -27,12 +27,12 @@ Going backwards is normally a mistake. Done on purpose, it is the best move in
 the game.
 
 The spin itself already works since v1. This version adds the level needed to
-start it, its rewards and the risk of a bad landing.
+start it, the levels it raises and the risk of a bad landing.
 
 **How:** at level 2 or higher, let go of the handbrake and pull it again while still sliding, long enough for a full turn.
 
 - The car keeps sliding in the same direction for about 1 second, with **no steering**.
-- Spinning earns **double temp score** for as long as the car is rotating.
+- Every half turn earns extra temp score. Already works since v2.
 - One spin per drift. No combo prompts during the spin.
 
 | Landing | Result |

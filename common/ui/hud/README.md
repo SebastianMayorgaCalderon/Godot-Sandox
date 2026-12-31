@@ -33,6 +33,7 @@ Every HUD hides and shows with **H** (`toggle_hud`). `CarHud` takes care of it.
 | `_on_score_updated(at_risk: float, multiplier: int, total: int) -> void` | Score's `score_updated` signal, every physics frame | Optional (default does nothing) | Display the score. `at_risk` is what the current drift earned, without multiplying. `total` is safe. |
 | `_on_points_banked(at_risk: float, multiplier: int, earned: int) -> void` | Score's `points_banked` signal | Optional (default does nothing) | Celebrate a released drift. `earned` already includes the multiplier. |
 | `_on_points_lost(at_risk: float) -> void` | Score's `points_lost` signal | Optional (default does nothing) | Show that a crash took the points at risk. |
+| `_on_spin_points_earned(points: float) -> void` | Score's `spin_points_earned` signal, on every half turn | Optional (default does nothing) | Display what the whole spin has earned, without multiplying. |
 
 ### Car signals the HUD listens to
 
@@ -54,6 +55,7 @@ points to with `score`. A car without one works the same, and these hooks are ne
 | `score_updated(at_risk: float, multiplier: int, total: int)` | `_on_score_updated` |
 | `points_banked(at_risk: float, multiplier: int, earned: int)` | `_on_points_banked` |
 | `points_lost(at_risk: float)` | `_on_points_lost` |
+| `spin_points_earned(points: float)` | `_on_spin_points_earned` |
 
 ## Implementations
 

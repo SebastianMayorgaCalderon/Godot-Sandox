@@ -21,6 +21,7 @@ func _run_tests() -> void:
 	await _test_chain_keeps_multiplier()
 	await _test_chain_ends()
 	await _test_spins()
+	await _test_spin_points()
 	await _test_reset()
 	await _test_every_car_has_its_own()
 	await _test_crashes()
@@ -91,6 +92,36 @@ func _test_spins() -> void:
 	var total := _score.get_total()
 	await _ticks(30)
 	_check("rolling backwards earns nothing", _score.get_total() == total and _score.get_points_at_risk() == 0.0)
+
+
+func _test_spin_points() -> void:
+	print("\nPoints for each half turn")
+	var paid: Array[float] = []
+	_score.spin_points_earned.connect(func(points: float) -> void: paid.append(points))
+	# Ticks holding the handbrake, km/h, half turns and extra points.
+	for case: Array in [[5, 200.0, 1, 100], [45, 200.0, 2, 200], [45, 400.0, 2, 400], [100, 200.0, 4, 400]]:
+		await _drift_for(1.5, case[1])
+		_let_go()
+		await _ticks(6)
+		paid.clear()
+		_banked.clear()
+		_driver.commands.handbrake = true
+		await _ticks(1)
+		var ticks := 1
+		while _car.is_spinning():
+			_driver.commands.handbrake = ticks < case[0]
+			await _ticks(1)
+			ticks += 1
+		await _ticks(2)
+		var label := "%d degrees at %.0f km/h" % [case[2] * 180, case[1]]
+		_check(label + " pays every half turn", paid.size() == case[2] and _car.get_spin_half_turns() == case[2], paid)
+		_check("%d extra" % case[3], absf(paid[-1] - case[3]) < 3.0, paid[-1])
+		_check("the HUD shows it", _get_text("SpinPointsLabel") == "+%d" % roundi(paid[-1]) and _is_shown("SpinPointsLabel"), _get_text("SpinPointsLabel"))
+		# Drift points for the time spinning, plus the extra, all at X2.
+		var drift_points: float = ticks * TICK * case[1]
+		_check("and it is multiplied", _banked.size() == 1 and absf(_banked[0] - (drift_points + case[3]) * 2.0) < 30.0, [_banked, (drift_points + case[3]) * 2.0])
+	await _ticks(100)
+	_check("the points hide with the counter", not _is_shown("SpinPointsLabel"))
 
 
 func _test_reset() -> void:
@@ -196,3 +227,7 @@ func _let_go() -> void:
 
 func _get_text(label: String) -> String:
 	return (_car.find_child(label, true, false) as Label).text
+
+
+func _is_shown(label: String) -> bool:
+	return (_car.find_child(label, true, false) as Label).visible

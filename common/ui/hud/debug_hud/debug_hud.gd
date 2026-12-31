@@ -15,6 +15,7 @@ var _shown_half_turns: int = 0
 @onready var _drift_ring: DriftRing = %DriftRing
 @onready var _gained_speed_label: Label = %GainedSpeedLabel
 @onready var _spin_label: Label = %SpinLabel
+@onready var _spin_points_label: Label = %SpinPointsLabel
 @onready var _spin_hide_timer: Timer = %SpinHideTimer
 @onready var _total_label: Label = %TotalLabel
 @onready var _last_points_label: Label = %LastPointsLabel
@@ -24,6 +25,7 @@ var _shown_half_turns: int = 0
 
 func _ready() -> void:
 	_spin_hide_timer.timeout.connect(_spin_label.hide)
+	_spin_hide_timer.timeout.connect(_spin_points_label.hide)
 
 
 func bind_to_car(car: PlayerCarController) -> void:
@@ -75,6 +77,7 @@ func _on_spin_updated(is_spinning: bool, half_turns: int) -> void:
 		_shown_half_turns = half_turns
 		_spin_label.text = "%d°" % (half_turns * 180)
 		_spin_label.visible = half_turns > 0
+		_spin_points_label.visible = half_turns > 0
 
 
 func _on_score_updated(at_risk: float, multiplier: int, total: int) -> void:
@@ -91,6 +94,10 @@ func _on_points_banked(at_risk: float, multiplier: int, earned: int) -> void:
 func _on_points_lost(at_risk: float) -> void:
 	_last_points_label.modulate = LOST_COLOR
 	_last_points_label.text = "¡Choque! Perdiste %s" % _format_points(roundi(at_risk))
+
+
+func _on_spin_points_earned(points: float) -> void:
+	_spin_points_label.text = "+%s" % _format_points(roundi(points))
 
 
 ## 12345 -> "12,345"

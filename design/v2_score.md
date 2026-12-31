@@ -27,8 +27,18 @@ points per second = 200 x (speed / 200 km/h)
 | 300 km/h | 300 |
 
 Points count in **any direction**, including drifting in circles. Going slowly
-earns little, so circling in place is never the best plan. Spinning the car
-during a drift earns extra (v5).
+earns little, so circling in place is never the best plan.
+
+### Spins
+
+Every **half turn** adds extra temp score, on top of the drift points:
+
+```
+extra = 100 x (speed / 200 km/h)
+```
+
+A 360 at 200 km/h adds 200, or 1,800 once multiplied by X9. Spinning doesn't raise
+the level or the speed, and there is no steering, so the points come with a risk.
 
 ## Multiplier
 
