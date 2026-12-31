@@ -14,12 +14,10 @@ func _run_tests() -> void:
 	_car.drift_speed_updated.connect(func(gained: float) -> void: _gained = gained)
 	_car.drift_chain_updated.connect(func(drifts: int, progress: float, redrift_left: float) -> void:
 		_chain = {drifts = drifts, progress = progress, redrift_left = redrift_left})
-	_car.max_speed = RULES_TOP_SPEED
-	await _test_real_level_times()
-	_car.drift_level_times = RULES_LEVEL_TIMES.duplicate()
+	_car.settings.max_speed = RULES_TOP_SPEED
 	await _test_every_level()
 	# The same gain on every level, so the rest is easy to measure.
-	_car.drift_level_gains = [10.0, 10.0, 10.0, 10.0, 10.0]
+	_car.settings.drift_level_gains = [10.0, 10.0, 10.0, 10.0, 10.0]
 	await _test_release_is_smooth()
 	await _test_needs_throttle()
 	await _test_chain_window()
@@ -30,15 +28,9 @@ func _run_tests() -> void:
 	await _test_reset()
 	await _test_hud()
 	await _test_keeps_speed()
-	_car.keep_extra_speed = false
+	_car.settings.keep_extra_speed = false
 	await _test_extra_speed_fades()
 	await _test_drift_stops_the_fade()
-
-
-func _test_real_level_times() -> void:
-	for case: Array in [[1.1, 0], [1.3, 1], [2.3, 1], [2.5, 2], [4.3, 2], [4.5, 3], [6.7, 3], [6.9, 4]]:
-		await _drift_for(case[0])
-		_check("in the game, %.1f s is level %d" % case, _car.get_drift_level() == case[1], _car.get_drift_level())
 
 
 func _test_every_level() -> void:
@@ -49,7 +41,7 @@ func _test_every_level() -> void:
 		await _drift_for(case[0])
 		_check("%.1f s is level %d" % [case[0], case[1]], _car.get_drift_level() == case[1], _car.get_drift_level())
 		_check("%.1f s gains %.0f km/h" % [case[0], case[2]], absf(_speed * KMH - 144.0 - case[2]) < 1.0, _speed * KMH - 144.0)
-		_check("and reports it", absf(_gained - _speed + _car.max_speed) < 0.01, _gained * KMH)
+		_check("and reports it", absf(_gained - _speed + _car.get_max_speed()) < 0.01, _gained * KMH)
 
 
 ## Nothing jumps from one frame to the next: speed, path or rotation.
@@ -216,7 +208,7 @@ func _spin(held: int) -> void:
 func _reach_top_speed() -> void:
 	await _restart()
 	_driver.commands.throttle = 1.0
-	await _seconds_until(func() -> bool: return _speed >= _car.max_speed - 0.01)
+	await _seconds_until(func() -> bool: return _speed >= _car.get_max_speed() - 0.01)
 
 
 func _pull(side: float) -> void:

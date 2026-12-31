@@ -59,7 +59,7 @@ func _test_engine_and_wind() -> void:
 	var last := idle
 	var biggest_step := 0.0
 	var always_up := true
-	while _speed < _car.max_speed - 0.1:
+	while _speed < _car.get_max_speed() - 0.1:
 		await _ticks(1)
 		var pitch := _sound._engine_low.pitch_scale
 		always_up = always_up and pitch >= last

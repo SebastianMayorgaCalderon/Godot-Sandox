@@ -3,6 +3,8 @@
 **Goal:** prove that zigzagging down an empty road is fun and clearly faster
 than driving straight. No score, rivals or crash penalties yet.
 
+> The current numbers are in [`game_settings.tres`](../game_settings.tres). If one here is different, the file is right.
+
 ## Test areas
 
 - **Flat plane:** 10 x 10 km with a dotted floor, to test speed and drifting in any direction. A 60 m wide lane is painted on it, to check that a drift would fit on a real road.

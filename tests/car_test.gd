@@ -3,10 +3,9 @@ extends SceneTree
 
 const ScriptedCarInput := preload("res://tests/scripted_car_input.gd")
 const TICK := 1.0 / 60.0
-## 144 km/h. Tests about rules use it, so tuning the car's max_speed doesn't break them.
-const RULES_TOP_SPEED := 40.0
-## The same for the seconds needed for each drift level.
-const RULES_LEVEL_TIMES: Array[float] = [1.0, 2.5, 5.0, 8.0]
+## Fixed values, so tuning the game in game_settings.tres doesn't break the tests about rules.
+const RULES_SETTINGS := "res://tests/rules_settings.tres"
+const RULES_TOP_SPEED := 144.0 ## km/h
 
 var _track: TestTrack
 var _car: PlayerCarController
@@ -37,11 +36,17 @@ func _get_track_path() -> String:
 	return TestTrack.TRACKS[&"test_track_1"]
 
 
+## Override to test other values. Each test gets its own copy to change.
+func _get_settings_path() -> String:
+	return RULES_SETTINGS
+
+
 func _load_track() -> void:
 	_track = load(_get_track_path()).instantiate()
+	_car = _track.get_node("%PlayerCar")
+	_car.settings = load(_get_settings_path()).duplicate()
 	root.add_child(_track)
 	await _ticks(1)
-	_car = _track.get_node("%PlayerCar")
 	_car.speed_changed.connect(func(speed: float) -> void: _speed = speed)
 	_car.commands_applied.connect(func(commands: CarCommands) -> void: _last_commands = commands)
 	_player_input = _car.input_source

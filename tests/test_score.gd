@@ -14,9 +14,8 @@ func _run_tests() -> void:
 	_score = _car.score
 	_score.points_banked.connect(func(_at_risk: float, _multiplier: int, earned: int) -> void: _banked.append(earned))
 	_score.points_lost.connect(func(at_risk: float) -> void: _lost.append(at_risk))
-	_car.drift_level_times = RULES_LEVEL_TIMES.duplicate()
 	# A steady speed, so the points are easy to calculate.
-	_car.drift_level_gains = [0.0, 0.0, 0.0, 0.0, 0.0]
+	_car.settings.drift_level_gains = [0.0, 0.0, 0.0, 0.0, 0.0]
 	await _test_points_follow_speed()
 	await _test_multiplier_and_banking()
 	await _test_chain_keeps_multiplier()
@@ -214,8 +213,8 @@ func _keep_drifting(seconds: float) -> void:
 
 func _drive_at(kmh: float) -> void:
 	await _restart()
-	_car.max_speed = kmh / 3.6
-	_car._speed = _car.max_speed
+	_car.settings.max_speed = kmh
+	_car._speed = _car.get_max_speed()
 	_driver.commands.throttle = 1.0
 	_banked.clear()
 	_lost.clear()

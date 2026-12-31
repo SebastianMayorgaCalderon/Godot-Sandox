@@ -8,7 +8,7 @@ var _display: ScoreDisplay
 func _run_tests() -> void:
 	_score = _car.score
 	_display = _car.find_children("*", "ScoreDisplay", true, false)[0]
-	_car.drift_level_gains = [0.0, 0.0, 0.0, 0.0, 0.0]
+	_car.settings.drift_level_gains = [0.0, 0.0, 0.0, 0.0, 0.0]
 	await _test_grows_with_level()
 	await _test_points_fly_to_the_total()
 	await _test_last_level_is_bigger()

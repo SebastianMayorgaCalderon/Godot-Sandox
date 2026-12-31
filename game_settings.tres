@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="GameSettings" format=3]
+
+[ext_resource type="Script" path="res://common/settings/game_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+version_name = "Principal"
+drift_level_times = Array[float]([1.2, 2.4, 4.4, 6.8])
+drift_level_gains = Array[float]([10.0, 12.0, 14.0, 16.0, 18.0])
+redrift_time = 0.4
+drift_min_speed = 50.0
+drift_min_turn = 0.35
+drift_min_angle = 20.0
+drift_max_angle = 50.0
+drift_kick = 1.5
+drift_open_speed = 6.0
+drift_turn = 1.6
+drift_steer_share = 0.4
+drift_widest_turn = 0.4
+drift_recovery_time = 0.4
+max_speed = 220.0
+max_reverse_speed = 36.0
+acceleration = 64.8
+top_speed_acceleration = 21.6
+brake_force = 108.0
+coast_drag = 18.0
+handbrake_drag = 90.0
+keep_extra_speed = true
+extra_speed_fade = 15.0
+turn_speed = 2.0
+grip = 45.0
+turn_buildup = 7.0
+turn_settle = 14.0
+spin_min_speed = 100.0
+spin_rate = 7.5
+spin_acceleration = 25.0
+points_per_second = 200.0
+points_reference_speed = 200.0
+points_per_half_turn = 100.0
+level_multipliers = Array[int]([1, 2, 3, 9, 20])
+points_wait_times = Array[float]([0.6, 0.65, 0.75, 0.9, 1.1])
+crash_angle = 30.0
+wall_glide_angle = 45.0

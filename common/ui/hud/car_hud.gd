@@ -26,11 +26,19 @@ func bind_to_car(car: PlayerCarController) -> void:
 	car.drift_chain_updated.connect(_on_drift_chain_updated)
 	car.drift_speed_updated.connect(_on_drift_speed_updated)
 	car.spin_updated.connect(_on_spin_updated)
+	car.settings.changed.connect(_on_settings_changed.bind(car.settings))
+	_on_settings_changed(car.settings)
 	if car.score:
 		car.score.score_updated.connect(_on_score_updated)
 		car.score.points_banked.connect(_on_points_banked)
 		car.score.points_lost.connect(_on_points_lost)
 		car.score.spin_points_earned.connect(_on_spin_points_earned)
+
+
+## Override to display what depends on the settings. Called at the start and
+## every time they are read again.
+func _on_settings_changed(_settings: GameSettings) -> void:
+	pass
 
 
 ## Override to display speed. [param speed_mps] is signed:

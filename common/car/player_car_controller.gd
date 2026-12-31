@@ -48,7 +48,7 @@ signal spin_updated(is_spinning: bool, half_turns: int)
 ## going straight into it, in m/s: low when grazing it, high when head-on.
 signal wall_hit(point: Vector3, normal: Vector3, impact_speed: float)
 
-## Emitted after a hit steep enough to end the chain. See [member crash_angle].
+## Emitted after a hit steep enough to end the chain. See [member GameSettings.crash_angle].
 signal crashed
 
 ## Emitted when the car is placed somewhere else instead of driving there.
@@ -57,69 +57,27 @@ signal teleported
 ## Who is driving. Without one, the car just coasts to a stop.
 @export var input_source: CarInput
 
-@export_group("Speed (m/s)")
-@export var max_speed: float = 61.1          ## Without drifting. 61.1 m/s = 220 km/h
-@export var max_reverse_speed: float = 10.0
-@export var acceleration: float = 18.0       ## From a standstill.
-@export var top_speed_acceleration: float = 6.0 ## What is left of it close to max_speed.
-@export var brake_force: float = 30.0        ## Applied when pressing the opposite direction.
-@export var coast_drag: float = 5.0          ## Applied when there is no input.
-@export var handbrake_drag: float = 25.0
+## How the car feels. Every car can share the same one.
+@export var settings: GameSettings
+
+# These rarely need a change. The ones that shape the game are in settings.
+@export_group("Drift")
+@export var drift_end_speed: float = 8.0     ## m/s. Going slower than this ends the drift.
 
 @export_group("Steering")
-@export var turn_speed: float = 2.0          ## rad/s at full steering.
-@export var full_steer_speed: float = 8.0    ## Below this speed steering is reduced.
-## Hardest the tires can pull sideways without a drift, in m/s2. The faster the car goes, the wider it turns.
-@export var grip: float = 45.0
-@export var turn_buildup: float = 7.0        ## How fast a turn gets stronger, in rad/s per second. Lower = heavier.
-@export var turn_settle: float = 14.0        ## How fast a turn stops or changes sides. Lower = keeps turning for longer.
-
-@export_group("Drift")
-@export var drift_min_speed: float = 13.9    ## Needed to start a drift. 13.9 m/s = 50 km/h
-@export var drift_end_speed: float = 8.0     ## Going slower than this ends the drift.
-## How hard the car must be turning to break loose, from 0 to 1. 1 = as hard as the tires allow.
-@export_range(0.0, 1.0, 0.05) var drift_min_turn: float = 0.35
-## Widest the car slides, holding the stick all the way into the drift.
-@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var drift_angle: float = deg_to_rad(50.0)
-@export var drift_kick: float = 1.5          ## How much of the turn throws the rear out at the start.
-## Narrowest it slides, even without steering. Steering into the drift opens it from here.
-@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var drift_min_angle: float = deg_to_rad(20.0)
-@export var drift_swing: float = 6.0         ## How fast the slide opens. Lower = heavier.
-@export var drift_turn: float = 1.6          ## How fast the path curves at the widest angle, in rad/s.
-## How much of that curve comes from the stick. The rest comes from the angle of the car.
-@export_range(0.0, 1.0, 0.05) var drift_steer_share: float = 0.4
-## How much of the curve is left when steering against the drift. Always some, so nobody drifts in a straight line.
-@export_range(0.05, 1.0, 0.05) var drift_widest_turn: float = 0.4
-@export var drift_recovery_time: float = 0.4 ## Seconds the car takes to point along its path after a release.
-
-@export_group("Drift speed")
-## Seconds of drift needed for each level, adding up the whole chain. Time spent spinning doesn't count.
-@export var drift_level_times: Array[float] = [1.2, 2.4, 4.4, 6.8]
-## Speed gained while drifting, in km/h per second. The first value is for level 0.
-@export var drift_level_gains: Array[float] = [10.0, 12.0, 14.0, 16.0, 18.0]
-## While accelerating, the speed gained is never lost.
-@export var keep_extra_speed: bool = true
-@export var redrift_time: float = 0.4        ## Re-drift timer: seconds to start another drift and keep the level.
-@export var extra_speed_fade: float = 15.0   ## km/h lost per second after a chain, down to max_speed.
+@export var full_steer_speed: float = 8.0    ## m/s. Below this speed steering is reduced.
 
 @export_group("Spin")
-@export var spin_min_speed: float = 27.8     ## Needed to spin. 27.8 m/s = 100 km/h
 ## The car must still be sliding at least this much when the handbrake is pulled again.
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var spin_min_slip: float = deg_to_rad(3.0)
-@export var spin_rate: float = 7.5           ## Fastest rotation, in rad/s. 6.28 = one turn per second.
-@export var spin_acceleration: float = 25.0  ## How fast the rotation builds up, in rad/s per second.
-@export var spin_braking: float = 60.0       ## How fast the rotation slows down after letting go.
+@export var spin_braking: float = 60.0       ## How fast the rotation slows down after letting go, in rad/s per second.
 @export var spin_settle: float = 8.0         ## How sharply it settles when landing. Lower = softer.
 ## Going past a half turn by less than this still settles on it.
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var spin_overshoot: float = deg_to_rad(45.0)
 
 @export_group("Walls")
-## Hitting a wall at less than this angle turns the car along it. Steeper hits stop it.
-@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var wall_glide_angle: float = deg_to_rad(45.0)
 @export var wall_min_impact: float = 2.0     ## Touching a wall slower than this, in m/s, is not a hit.
 @export var wall_turn_speed: float = 6.0     ## How fast the car lines up with the wall, in rad/s.
-## Travelling into a wall at this angle or more is a crash. 0 = sliding along it, 90 = head-on.
-@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var crash_angle: float = deg_to_rad(30.0)
 
 @export_group("Misc")
 @export var gravity: float = 20.0
@@ -153,6 +111,8 @@ var _spin_landing: float = INF     ## Spin angle where it will settle. INF while
 
 func _ready() -> void:
 	_travel_yaw = global_rotation.y
+	settings.changed.connect(_check_settings)
+	_check_settings()
 	_spawn_hud()
 
 
@@ -196,6 +156,11 @@ func reset_to(target: Transform3D) -> void:
 	teleported.emit()
 
 
+## Fastest it goes without drifting, in m/s.
+func get_max_speed() -> float:
+	return settings.max_speed * KMH_TO_MPS
+
+
 ## Signed m/s: + forward, - reverse.
 func get_speed() -> float:
 	return _speed
@@ -217,7 +182,7 @@ func get_spin_half_turns() -> int:
 ## Level earned by the current chain of drifts. 0 when there is no chain.
 func get_drift_level() -> int:
 	var level := 0
-	while level < drift_level_times.size() and _chain_duration >= drift_level_times[level]:
+	while level < settings.drift_level_times.size() and _chain_duration >= settings.drift_level_times[level]:
 		level += 1
 	return level
 
@@ -225,10 +190,10 @@ func get_drift_level() -> int:
 ## How close the chain is to its next level, from 0 to 1. Stays at 1 on the last one.
 func get_level_progress() -> float:
 	var level := get_drift_level()
-	if level >= drift_level_times.size():
+	if level >= settings.drift_level_times.size():
 		return 1.0
-	var level_start := drift_level_times[level - 1] if level > 0 else 0.0
-	return inverse_lerp(level_start, drift_level_times[level], _chain_duration)
+	var level_start := settings.drift_level_times[level - 1] if level > 0 else 0.0
+	return inverse_lerp(level_start, settings.drift_level_times[level], _chain_duration)
 
 
 ## Angle from where the car travels to where it faces, in radians. + = left.
@@ -245,7 +210,15 @@ func get_travel_yaw() -> float:
 ## True when rolling backwards faster than the reverse gear can go, like after
 ## half a spin.
 func is_sliding_backwards() -> bool:
-	return _speed < -max_reverse_speed
+	return _speed < -settings.max_reverse_speed * KMH_TO_MPS
+
+
+## With impossible values the car waits, and the HUD says what to fix.
+func _check_settings() -> void:
+	var problems := settings.get_problems()
+	for problem in problems:
+		push_error("%s: %s" % [settings.resource_path, problem])
+	set_physics_process(problems.is_empty())
 
 
 func _read_commands() -> CarCommands:
@@ -273,23 +246,23 @@ func _update_speed(commands: CarCommands, delta: float) -> void:
 	var drive := commands.throttle - commands.brake
 
 	if drive > 0.0:
-		if _speed <= max_speed:
-			_speed = _drive_towards(max_speed, drive, delta)
+		if _speed <= get_max_speed():
+			_speed = _drive_towards(get_max_speed(), drive, delta)
 		elif _is_extra_speed_fading():
-			_speed = move_toward(_speed, max_speed, extra_speed_fade * KMH_TO_MPS * delta)
+			_speed = move_toward(_speed, get_max_speed(), settings.extra_speed_fade * KMH_TO_MPS * delta)
 	elif drive < 0.0:
-		_speed = _drive_towards(-max_reverse_speed, -drive, delta)
+		_speed = _drive_towards(-settings.max_reverse_speed * KMH_TO_MPS, -drive, delta)
 	else:
-		_speed = move_toward(_speed, 0.0, coast_drag * delta)
+		_speed = move_toward(_speed, 0.0, settings.coast_drag * KMH_TO_MPS * delta)
 
 	# In a drift the handbrake keeps the car sliding instead of slowing it down.
 	if commands.handbrake and not is_drifting() and not _is_trying_to_drift(commands):
-		_speed = move_toward(_speed, 0.0, handbrake_drag * delta)
+		_speed = move_toward(_speed, 0.0, settings.handbrake_drag * KMH_TO_MPS * delta)
 
 
-## Speed above [member max_speed] always lasts as long as the chain.
+## Speed above [member GameSettings.max_speed] always lasts as long as the chain.
 func _is_extra_speed_fading() -> bool:
-	return not keep_extra_speed and _chain_drifts == 0
+	return not settings.keep_extra_speed and _chain_drifts == 0
 
 
 ## Moves speed towards [param target_speed]. If the car is currently going
@@ -299,12 +272,12 @@ func _is_extra_speed_fading() -> bool:
 func _drive_towards(target_speed: float, strength: float, delta: float) -> float:
 	var is_going_opposite_way := signf(_speed) == -signf(target_speed)
 	if is_going_opposite_way:
-		return move_toward(_speed, 0.0, brake_force * strength * delta)
+		return move_toward(_speed, 0.0, settings.brake_force * KMH_TO_MPS * strength * delta)
 	if absf(_speed) > absf(target_speed):
-		return move_toward(_speed, target_speed, coast_drag * delta)
-	# The engine pulls hard at first and less and less near max_speed.
-	var pull := lerpf(acceleration, top_speed_acceleration, clampf(absf(_speed) / max_speed, 0.0, 1.0))
-	return move_toward(_speed, target_speed, pull * strength * delta)
+		return move_toward(_speed, target_speed, settings.coast_drag * KMH_TO_MPS * delta)
+	# The engine pulls hard at first and less and less near the top speed.
+	var pull := lerpf(settings.acceleration, settings.top_speed_acceleration, clampf(absf(_speed) / get_max_speed(), 0.0, 1.0))
+	return move_toward(_speed, target_speed, pull * KMH_TO_MPS * strength * delta)
 
 
 ## Drifting makes the car faster little by little, with no top speed. Higher
@@ -313,7 +286,7 @@ func _gain_drift_speed(commands: CarCommands, delta: float) -> void:
 	var drive := commands.throttle - commands.brake
 	if not is_drifting() or _is_spinning or drive <= 0.0:
 		return
-	var gain := drift_level_gains[get_drift_level()] * KMH_TO_MPS * drive * delta
+	var gain := settings.drift_level_gains[get_drift_level()] * KMH_TO_MPS * drive * delta
 	_speed += gain
 	_gained_speed += gain
 
@@ -335,7 +308,7 @@ func _end_chain() -> void:
 
 
 func _report_drift_chain() -> void:
-	drift_chain_updated.emit(_chain_drifts, get_level_progress(), _redrift_time_left / redrift_time)
+	drift_chain_updated.emit(_chain_drifts, get_level_progress(), _redrift_time_left / settings.redrift_time)
 	var level := get_drift_level()
 	if level != _drift_level:
 		_drift_level = level
@@ -364,22 +337,22 @@ func _update_drift_state(commands: CarCommands, delta: float) -> void:
 
 
 func _is_trying_to_drift(commands: CarCommands) -> bool:
-	return commands.handbrake and absf(commands.steer) > drift_min_turn and _speed >= drift_min_speed
+	return commands.handbrake and absf(commands.steer) > settings.drift_min_turn and _speed >= settings.drift_min_speed * KMH_TO_MPS
 
 
 func _is_turning_enough(steer_input: float) -> bool:
-	return _turn_rate * signf(steer_input) >= _get_strongest_turn() * drift_min_turn
+	return _turn_rate * signf(steer_input) >= _get_strongest_turn() * settings.drift_min_turn
 
 
 ## The harder the car was turning, the more the rear steps out.
 func _start_drift() -> void:
 	_drift_side = signf(_turn_rate)
-	_slip_velocity = absf(_turn_rate) * drift_kick
+	_slip_velocity = absf(_turn_rate) * settings.drift_kick
 	_drift_duration = 0.0
 	if _chain_drifts == 0:
 		_gained_speed = 0.0
 	_chain_drifts += 1
-	_redrift_time_left = redrift_time
+	_redrift_time_left = settings.redrift_time
 
 
 ## Letting go starts the countdown to continue the chain. The car keeps its path
@@ -391,8 +364,8 @@ func _end_drift() -> void:
 		_speed = -_speed
 	_drift_side = 0.0
 	_is_spinning = false
-	_recovery_rate = absf(get_slip_angle()) / drift_recovery_time
-	_redrift_time_left = redrift_time
+	_recovery_rate = absf(get_slip_angle()) / settings.drift_recovery_time
+	_redrift_time_left = settings.redrift_time
 
 	var is_too_slow_or_backwards := _speed < drift_end_speed
 	if is_too_slow_or_backwards:
@@ -406,14 +379,16 @@ func _steer_drifting(steer_input: float, delta: float) -> void:
 	# From here on, + is towards the side of the drift.
 	var steer_into := steer_input * _drift_side
 	var slip := get_slip_angle() * _drift_side
-	var target := clampf(maxf(slip, steer_into * drift_angle), drift_min_angle, drift_angle)
+	var widest := deg_to_rad(settings.drift_max_angle)
+	var target := clampf(maxf(slip, steer_into * widest), deg_to_rad(settings.drift_min_angle), widest)
 	# A spring without bounce, so the car has to build up its swing.
-	var pull := (target - slip) * drift_swing * drift_swing
-	_slip_velocity += (pull - 2.0 * drift_swing * _slip_velocity) * delta
+	var stiffness := settings.drift_open_speed
+	var pull := (target - slip) * stiffness * stiffness
+	_slip_velocity += (pull - 2.0 * stiffness * _slip_velocity) * delta
 	slip += _slip_velocity * delta
 
-	var opening := maxf(slip / drift_angle, 0.0)
-	var turn := maxf(lerpf(opening, steer_into, drift_steer_share), opening * drift_widest_turn) * drift_turn
+	var opening := maxf(slip / widest, 0.0)
+	var turn := maxf(lerpf(opening, steer_into, settings.drift_steer_share), opening * settings.drift_widest_turn) * settings.drift_turn
 	_turn_towards(turn * _drift_side, delta)
 	_travel_yaw = wrapf(_travel_yaw + _turn_rate * delta, -PI, PI)
 	global_rotation.y = _travel_yaw + slip * _drift_side
@@ -425,7 +400,7 @@ func _can_spin(steer_input: float) -> bool:
 	var slip := get_slip_angle()
 	var is_still_sliding := absf(slip) >= spin_min_slip
 	var is_switching_sides := steer_input * slip < 0.0
-	return is_still_sliding and not is_switching_sides and _speed >= spin_min_speed
+	return is_still_sliding and not is_switching_sides and _speed >= settings.spin_min_speed * KMH_TO_MPS
 
 
 ## Continues the slide that was ending, so it keeps its level.
@@ -443,18 +418,18 @@ func _start_spin() -> void:
 ## Holding the handbrake keeps it spinning. Letting go settles it on a half
 ## turn (rolling backwards) or a full turn (facing forward).
 func _rotate_spinning(commands: CarCommands, delta: float) -> void:
-	var target_velocity := spin_rate
+	var target_velocity := settings.spin_rate
 	var remaining := INF
 	if not commands.handbrake:
 		if is_inf(_spin_landing):
 			_spin_landing = _pick_spin_landing()
 		remaining = _spin_landing - _spin_angle
 		# Slow down near the end, so the car settles instead of stopping dead.
-		target_velocity = signf(remaining) * clampf(absf(remaining) * spin_settle, 1.0, spin_rate)
+		target_velocity = signf(remaining) * clampf(absf(remaining) * spin_settle, 1.0, settings.spin_rate)
 	else:
 		_spin_landing = INF
 
-	var rate := spin_acceleration if target_velocity > _spin_velocity else spin_braking
+	var rate := settings.spin_acceleration if target_velocity > _spin_velocity else spin_braking
 	_spin_velocity = move_toward(_spin_velocity, target_velocity, rate * delta)
 	_spin_angle += _spin_velocity * delta
 
@@ -491,13 +466,13 @@ func _steer_gripping(steer_input: float, delta: float) -> void:
 ## Fastest the car can turn without sliding at its current speed, in rad/s.
 func _get_strongest_turn() -> float:
 	var speed_factor := clampf(absf(_speed) / full_steer_speed, 0.0, 1.0)
-	return minf(turn_speed * speed_factor, grip / maxf(absf(_speed), 1.0))
+	return minf(settings.turn_speed * speed_factor, settings.grip / maxf(absf(_speed), 1.0))
 
 
 ## The car is heavy, so its path can't start or stop turning at once.
 func _turn_towards(target_rate: float, delta: float) -> void:
 	var is_turning_harder := target_rate * _turn_rate >= 0.0 and absf(target_rate) > absf(_turn_rate)
-	var change := turn_buildup if is_turning_harder else turn_settle
+	var change := settings.turn_buildup if is_turning_harder else settings.turn_settle
 	_turn_rate = move_toward(_turn_rate, target_rate, change * delta)
 
 
@@ -527,7 +502,7 @@ func _report_wall_hit(velocity_before: Vector3) -> void:
 	wall_hit.emit(point, normal, impact_speed)
 
 	var speed_before := Vector2(velocity_before.x, velocity_before.z).length()
-	if impact_speed >= speed_before * sin(crash_angle):
+	if impact_speed >= speed_before * sin(deg_to_rad(settings.crash_angle)):
 		_crash()
 
 
@@ -545,7 +520,7 @@ func _crash() -> void:
 func _hit_wall(moving_direction: Vector3) -> float:
 	var sliding := Vector3(velocity.x, 0.0, velocity.z)
 	var turn := moving_direction.signed_angle_to(sliding, Vector3.UP)
-	if sliding.is_zero_approx() or absf(turn) > wall_glide_angle:
+	if sliding.is_zero_approx() or absf(turn) > deg_to_rad(settings.wall_glide_angle):
 		return maxf(velocity.dot(moving_direction), 0.0)
 
 	_travel_yaw = wrapf(_travel_yaw + turn, -PI, PI)

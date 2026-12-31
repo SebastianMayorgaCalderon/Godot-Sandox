@@ -27,18 +27,18 @@ func _test_starts_still_on_the_floor() -> void:
 func _test_acceleration() -> void:
 	await _restart()
 	_driver.commands.throttle = 1.0
-	var seconds := await _seconds_until(func() -> bool: return _speed >= _car.max_speed - 0.01)
+	var seconds := await _seconds_until(func() -> bool: return _speed >= _car.get_max_speed() - 0.01)
 	var distance := -_car.position.z
 	_check("reaches 220 km/h in about 5.6 s", absf(seconds - 5.6) < 0.1, seconds)
 	_check("needs about 203 m", absf(distance - 203.0) < 4.0, distance)
 	await _ticks(300)
-	_check("never passes max_speed", _speed <= _car.max_speed, _speed)
+	_check("never passes max_speed", _speed <= _car.get_max_speed(), _speed)
 
 
 func _test_coasting() -> void:
 	await _restart()
 	_driver.commands.throttle = 1.0
-	await _seconds_until(func() -> bool: return _speed >= _car.max_speed - 0.01)
+	await _seconds_until(func() -> bool: return _speed >= _car.get_max_speed() - 0.01)
 	_driver.commands.throttle = 0.0
 	var seconds := await _seconds_until(func() -> bool: return is_zero_approx(_speed))
 	_check("coasts to a stop in about 12.2 s", absf(seconds - 12.2) < 0.1, seconds)
@@ -84,8 +84,8 @@ func _test_handbrake() -> void:
 
 func _test_edges() -> void:
 	# Turned to face each edge, 50 m before it, at the tuning limit of 302 km/h.
-	var real_top_speed := _car.max_speed
-	_car.max_speed = 84.0
+	var real_top_speed := _car.settings.max_speed
+	_car.settings.max_speed = 302.4
 	for degrees: float in [0.0, 90.0, 180.0, 270.0]:
 		await _restart()
 		var facing := Basis(Vector3.UP, deg_to_rad(degrees))
@@ -95,7 +95,7 @@ func _test_edges() -> void:
 		_check("floor holds near the %d degree edge" % degrees, _car.is_on_floor(), _car.position.y)
 		await _seconds_until(func() -> bool: return _car.position.length() < 100.0)
 		_check("returns to the center from the %d degree edge" % degrees, _car.position.length() < 100.0, _car.position)
-	_car.max_speed = real_top_speed
+	_car.settings.max_speed = real_top_speed
 
 
 ## Sends real key and gamepad events through the project's input map.

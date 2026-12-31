@@ -22,14 +22,7 @@ signal points_lost(at_risk: float)
 ## whole spin has earned, still without multiplying.
 signal spin_points_earned(points: float)
 
-@export var car: PlayerCarController
-
-@export var points_per_second: float = 200.0 ## Earned while drifting at reference_speed.
-@export var reference_speed: float = 200.0   ## In km/h. Twice as fast earns twice as much.
-## Extra for each half turn of a spin at reference_speed. Faster earns more.
-@export var points_per_half_turn: float = 100.0
-## One for each drift level, starting with level 0.
-@export var level_multipliers: Array[int] = [1, 2, 3, 9, 20]
+@export var car: PlayerCarController ## Its settings say how much everything is worth.
 
 var _at_risk: float = 0.0
 var _multiplier: int = 1
@@ -75,14 +68,14 @@ func _on_drift_updated(is_drifting: bool, _slip_angle: float, _duration: float) 
 	if _was_drifting and not is_drifting:
 		_bank()
 	_was_drifting = is_drifting
-	_multiplier = level_multipliers[mini(car.get_drift_level(), level_multipliers.size() - 1)]
+	_multiplier = car.settings.level_multipliers[car.get_drift_level()]
 	if is_drifting:
-		_at_risk += points_per_second * _get_speed_ratio() * get_physics_process_delta_time()
+		_at_risk += car.settings.points_per_second * _get_speed_ratio() * get_physics_process_delta_time()
 	score_updated.emit(_at_risk, _multiplier, _total)
 
 
 func _get_speed_ratio() -> float:
-	return absf(car.get_speed()) / (reference_speed * KMH_TO_MPS)
+	return absf(car.get_speed()) / (car.settings.points_reference_speed * KMH_TO_MPS)
 
 
 func _pay_half_turns() -> void:
@@ -92,7 +85,7 @@ func _pay_half_turns() -> void:
 		_spin_points = 0.0
 	if half_turns == _paid_half_turns:
 		return
-	var earned := (half_turns - _paid_half_turns) * points_per_half_turn * _get_speed_ratio()
+	var earned := (half_turns - _paid_half_turns) * car.settings.points_per_half_turn * _get_speed_ratio()
 	_paid_half_turns = half_turns
 	_spin_points += earned
 	_at_risk += earned

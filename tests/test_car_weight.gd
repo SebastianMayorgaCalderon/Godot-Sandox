@@ -32,7 +32,7 @@ func _test_turning() -> void:
 	await _ticks(28)
 	var full := _car._turn_rate
 	_check("a turn builds up", first < full * 0.3, [first, full])
-	_check("and gets to all the grip allows", absf(full - minf(_car.turn_speed, _car.grip / _speed)) < 0.03, full)
+	_check("and gets to all the grip allows", absf(full - minf(_car.settings.turn_speed, _car.settings.grip / _speed)) < 0.03, full)
 	_driver.commands.steer = 0.0
 	await _ticks(3)
 	_check("it takes a moment to straighten", _car._turn_rate > 0.5, _car._turn_rate)
@@ -60,7 +60,7 @@ func _test_acceleration_fades() -> void:
 	print("\nAcceleration")
 	await _drive_at(2.0)
 	var slow := await _measure_gain()
-	await _drive_at(_car.max_speed * 0.9)
+	await _drive_at(_car.get_max_speed() * 0.9)
 	var fast := await _measure_gain()
 	_check("pulls harder at low speed", slow > fast * 2.0, [slow, fast])
 

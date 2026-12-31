@@ -2,7 +2,8 @@
 class_name TestTrack
 extends Node3D
 ## Base for every place to test the car. Handles going back to the start and
-## switching between tracks and vehicles while playing.
+## switching between tracks and vehicles while playing, and reading the game
+## settings again.
 ##
 ## The scene needs a [code]%Start[/code] marker and a [code]%PlayerCar[/code].
 
@@ -44,6 +45,8 @@ func _physics_process(_delta: float) -> void:
 		var current: String = _car.get_node("CarModel").vehicle.resource_path.get_file().get_basename()
 		_chosen_vehicle = (VEHICLES.find(current) + 1) % VEHICLES.size()
 		_show_chosen_vehicle()
+	if Input.is_action_just_pressed("reload_settings"):
+		_car.settings.reload()
 	if Input.is_action_just_pressed("reset_to_start") or _is_out_of_bounds(_car.global_position):
 		_car.reset_to(_start.global_transform)
 

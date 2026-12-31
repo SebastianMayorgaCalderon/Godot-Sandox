@@ -23,6 +23,7 @@ Every HUD hides and shows with **H** (`toggle_hud`). `CarHud` takes care of it.
 | Method | Who calls it | Override? | What it does |
 |---|---|---|---|
 | `bind_to_car(car: PlayerCarController) -> void` | The car, once, right after adding the HUD to the tree | Usually no. If you do, call `super(car)` first. | Connects the car's signals to the `_on_*` hooks below. |
+| `_on_settings_changed(settings: GameSettings) -> void` | `bind_to_car`, and `changed` of the car's `settings` | Optional (default does nothing) | Display what depends on the settings. Called again when they are read again with **T**. |
 | `_on_speed_changed(speed_mps: float) -> void` | Car's `speed_changed` signal | Optional (default does nothing) | Display speed. Signed m/s: `+` forward, `-` reverse. Convert units here, not in the car. |
 | `_on_commands_applied(commands: CarCommands) -> void` | Car's `commands_applied` signal, every physics frame | Optional (default does nothing) | Display what the driver is asking for: throttle, brake, steer, handbrake. |
 | `_on_drift_updated(is_drifting: bool, slip_angle: float, duration: float) -> void` | Car's `drift_updated` signal, every physics frame | Optional (default does nothing) | Display the drift. Angle in radians, `+` left. Duration in seconds; keeps the last drift's value after it ends. |
@@ -61,14 +62,14 @@ points to with `score`. A car without one works the same, and these hooks are ne
 
 | Scene | Shows |
 |---|---|
-| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the speed gained drifting, the spin counter, the score, the minimap, and the controls. Default for `player_car.tscn`. |
+| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the speed gained drifting, the spin counter, the score, the minimap, the controls, and the name and problems of the settings. Default for `player_car.tscn`. |
 
 ## Shared pieces
 
 | Scene | What it does |
 |---|---|
 | [`drift_ring/drift_ring.tscn`](drift_ring/drift_ring.tscn) | Circular bar with the progress to the next drift level, its percentage, and the re-drift timer. Any HUD can use it: set `level`, `progress` and `redrift_left`. |
-| [`score_display/score_display.tscn`](score_display/score_display.tscn) | The points at risk and multiplier next to the car, and the total in the corner. Set `level`, call `show_score` every frame, and `bank` or `lose` when it happens. Banked points fly to the total; lost ones fall in red. Fills the screen. |
+| [`score_display/score_display.tscn`](score_display/score_display.tscn) | The points at risk and multiplier next to the car, and the total in the corner. Set `settings` and `level`, call `show_score` every frame, and `bank` or `lose` when it happens. Banked points fly to the total; lost ones fall in red. Fills the screen. |
 | [`minimap/minimap.tscn`](minimap/minimap.tscn) | Round map with the car in the center. Up is where the camera looks; the arrow shows where the car faces. Set `car` in `bind_to_car`. It draws every `Path3D` in the group `minimap_road`, and hides on tracks without one. |
 
 ## Adding a new HUD

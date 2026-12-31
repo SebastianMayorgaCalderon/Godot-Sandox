@@ -15,8 +15,6 @@ extends Control
 
 @export_group("Banked points")
 @export var flight_sizes: Array[int] = [24, 32, 40, 54, 76]
-## Seconds the points stay by the car before flying.
-@export var hold_times: Array[float] = [0.6, 0.65, 0.75, 0.9, 1.1]
 @export var flight_time: float = 0.4
 @export var total_pops: Array[float] = [0.05, 0.15, 0.25, 0.4, 0.7]
 @export var count_response: float = 10.0     ## Higher = the total counts up faster.
@@ -30,6 +28,8 @@ extends Control
 @export var lost_color: Color = Color("ff4d4d")
 @export var fall_distance: float = 110.0
 @export var fall_time: float = 1.1
+
+var settings: GameSettings         ## How long the points wait by the car before flying.
 
 var level: int = 0:
 	set(value):
@@ -98,7 +98,7 @@ func bank(at_risk: float, multiplier: int, earned: int) -> void:
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# Out of the way, because the next drift may already be earning there.
 	tween.parallel().tween_property(label, "position:y", _at_risk.position.y - label.size.y * 0.95, 0.2)
-	tween.tween_interval(_pick(hold_times))
+	tween.tween_interval(_pick(settings.points_wait_times))
 	_send_waiting = _fly_to_total.bind(label, tween, earned, _pick(total_pops))
 	tween.tween_callback(_send_waiting)
 	if _is_last_level():

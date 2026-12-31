@@ -17,6 +17,10 @@ var _shown_half_turns: int = 0
 @onready var _spin_hide_timer: Timer = %SpinHideTimer
 @onready var _score_display: ScoreDisplay = %ScoreDisplay
 @onready var _minimap: Minimap = %Minimap
+@onready var _version_label: Label = %VersionLabel
+@onready var _problems_label: Label = %ProblemsLabel
+@onready var _controls_label: Label = %ControlsLabel
+@onready var _controls_text: String = _controls_label.text
 
 
 func _ready() -> void:
@@ -27,6 +31,19 @@ func _ready() -> void:
 func bind_to_car(car: PlayerCarController) -> void:
 	super(car)
 	_minimap.car = car
+
+
+func _on_settings_changed(settings: GameSettings) -> void:
+	_score_display.settings = settings
+	_controls_label.text = _controls_text.format({
+		drift_min_speed = roundi(settings.drift_min_speed),
+		spin_min_speed = roundi(settings.spin_min_speed),
+	})
+	# The time tells that T worked, even if nothing else looks different.
+	_version_label.text = "Versión: %s  (leída a las %s)" % [settings.version_name, Time.get_time_string_from_system()]
+	var problems := settings.get_problems()
+	_problems_label.visible = not problems.is_empty()
+	_problems_label.text = "Revisa game_settings.tres:\n%s\n\nCorrígelo, guarda y presiona T." % "\n".join(problems)
 
 
 func _on_speed_changed(speed_mps: float) -> void:

@@ -9,7 +9,6 @@ var _sparks: Array[Node]
 
 
 func _run_tests() -> void:
-	_car.drift_level_times = RULES_LEVEL_TIMES.duplicate()
 	_camera = _car.get_node("Camera3D")
 	_sparks = _car.get_node("DriftSparks").get_children()
 	await _test_view_opens_with_speed()
@@ -75,7 +74,7 @@ func _test_sparks_show_level() -> void:
 	var ring: DriftRing = _car.find_child("DriftRing", true, false)
 	var last_amount := 0.0
 	for case: Array in [[0.5, 0], [1.5, 1], [3.0, 2], [5.5, 3], [8.5, 4]]:
-		await _drive_at(_car.max_speed)
+		await _drive_at(_car.get_max_speed())
 		_hold_drift()
 		await _ticks(roundi(case[0] * 60.0))
 		var level: int = case[1]
@@ -95,7 +94,7 @@ func _test_when_there_are_sparks() -> void:
 	await _ticks(40)
 	var color := (_sparks[0].process_material as ParticleProcessMaterial).color
 	_check("and go back to the first color when the chain ends", color.is_equal_approx(DriftPalette.get_level_color(0)), color)
-	await _drive_at(_car.max_speed)
+	await _drive_at(_car.get_max_speed())
 	await _ticks(30)
 	_check("none when driving straight", not _sparks[0].emitting)
 	_hold_drift()
@@ -139,7 +138,7 @@ func _test_spark_textures() -> void:
 func _test_tire_smoke() -> void:
 	print("\nTire smoke")
 	var wheel: GPUParticles3D = _car.get_node("TireSmoke/RearLeft")
-	await _drive_at(_car.max_speed)
+	await _drive_at(_car.get_max_speed())
 	await _ticks(20)
 	_check("none when driving straight", not wheel.emitting)
 	_hold_drift()

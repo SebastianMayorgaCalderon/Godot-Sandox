@@ -7,9 +7,9 @@ const RIGHT := -1.0
 
 
 func _run_tests() -> void:
-	var real_top_speed := _car.max_speed
-	_car.max_speed = RULES_TOP_SPEED
-	_car.drift_level_gains = [0.0, 0.0, 0.0, 0.0, 0.0] # Checked in test_drift_speed.gd.
+	var real_top_speed := _car.settings.max_speed
+	_car.settings.max_speed = RULES_TOP_SPEED
+	_car.settings.drift_level_gains = [0.0, 0.0, 0.0, 0.0, 0.0] # Checked in test_drift_speed.gd.
 	await _test_skid_marks() # First, before the marks run out and start replacing old ones.
 	await _test_faces_and_travels_differently()
 	await _test_steering_tightens_and_opens()
@@ -28,7 +28,7 @@ func _run_tests() -> void:
 	await _test_when_it_does_not_spin()
 	await _test_handbrake_only_brakes_without_steering()
 	await _test_spin_counter()
-	_car.max_speed = real_top_speed
+	_car.settings.max_speed = real_top_speed
 	await _test_zigzag_fits_in_lane()
 	await _test_steering_against_makes_drifts_longer()
 
@@ -192,11 +192,11 @@ func _test_reset_ends_drift() -> void:
 
 ## Combos in v5 spin the car, so the drift must not depend on where it faces.
 func _test_full_spin_keeps_travel_direction() -> void:
-	var original := [_car.drift_turn, _car.drift_swing, _car.drift_kick]
+	var original := [_car.settings.drift_turn, _car.settings.drift_open_speed, _car.settings.drift_kick]
 	await _reach_top_speed()
-	_car.drift_turn = 0.0
-	_car.drift_swing = 0.0
-	_car.drift_kick = 0.0
+	_car.settings.drift_turn = 0.0
+	_car.settings.drift_open_speed = 0.0
+	_car.settings.drift_kick = 0.0
 	_hold_drift(LEFT)
 	await _ticks(20)
 	var travel := _car.get_travel_yaw()
@@ -208,9 +208,9 @@ func _test_full_spin_keeps_travel_direction() -> void:
 	_check("a 360 doesn't change the travel direction", absf(angle_difference(travel, _car.get_travel_yaw())) < 0.001)
 	_check("a 360 moves 40 m straight on", absf(start_z - _car.position.z - 40.0) < 1.0 and absf(_car.position.x - start_x) < 1.0, start_z - _car.position.z)
 	_check("a 360 keeps all the speed", is_equal_approx(_speed, 40.0), _speed)
-	_car.drift_turn = original[0]
-	_car.drift_swing = original[1]
-	_car.drift_kick = original[2]
+	_car.settings.drift_turn = original[0]
+	_car.settings.drift_open_speed = original[1]
+	_car.settings.drift_kick = original[2]
 
 
 func _test_short_pull_ends_backwards() -> void:
@@ -386,7 +386,7 @@ func _test_skid_marks() -> void:
 
 ## A chain of drifts, one on each side. Without gaining speed, to check only the path.
 func _test_zigzag_fits_in_lane() -> void:
-	_car.drift_level_times = []
+	_car.settings.drift_level_times = []
 	for seconds: float in [0.4, 0.7]:
 		await _reach_top_speed()
 		var side := LEFT
@@ -408,7 +408,7 @@ func _test_zigzag_fits_in_lane() -> void:
 			ticks = roundi(seconds * 60.0)
 		_check("zigzag of %.1f s swings fits the 60 m lane" % seconds, widest < 30.0, widest)
 		_check("zigzag of %.1f s swings goes down the road" % seconds, start_z - _car.position.z > 120.0, start_z - _car.position.z)
-		_check("zigzag of %.1f s swings never spins or loses speed" % seconds, not spun and absf(_speed - _car.max_speed) < 0.01, _speed)
+		_check("zigzag of %.1f s swings never spins or loses speed" % seconds, not spun and absf(_speed - _car.get_max_speed()) < 0.01, _speed)
 
 
 ## Following a straight road, each drift lasts until the path points too far to its side.
@@ -441,7 +441,7 @@ func _test_steering_against_makes_drifts_longer() -> void:
 func _reach_top_speed() -> void:
 	await _restart()
 	_driver.commands.throttle = 1.0
-	await _seconds_until(func() -> bool: return _speed >= _car.max_speed - 0.01)
+	await _seconds_until(func() -> bool: return _speed >= _car.get_max_speed() - 0.01)
 
 
 func _hold_drift(side: float) -> void:

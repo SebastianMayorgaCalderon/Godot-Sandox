@@ -9,12 +9,17 @@ const LEFT := 1.0
 const MAX_HEADING := 0.35  ## Radians away from the road before switching sides.
 
 
+## The real ones: this tells if a change makes drifting not worth it.
+func _get_settings_path() -> String:
+	return "res://game_settings.tres"
+
+
 func _run_tests() -> void:
 	var straight := await _race(func() -> void: pass)
-	_check("straight takes about 51 s", absf(straight.seconds - 51.4) < 1.5, straight.seconds)
+	print("info  driving straight: %.1f s" % straight.seconds)
 
 	for keeps_speed: bool in [false, true]:
-		_car.keep_extra_speed = keeps_speed
+		_car.settings.keep_extra_speed = keeps_speed
 		print("\nkeep_extra_speed = %s" % keeps_speed)
 		await _race_zigzags(straight.seconds)
 
