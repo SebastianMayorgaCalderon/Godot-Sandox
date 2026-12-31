@@ -48,7 +48,7 @@ current speed.
 | 4 | 8 s | +12 km/h |
 
 The boost arrives in 0.1 seconds. Every boost also starts with a **kick** of
-+80 km/h that fades away in 1.5 seconds. Kicks never add up, so they make the
++80 km/h that lasts while accelerating. Kicks never add up, so they make the
 release feel strong without making the chain faster and faster.
 
 - Boosts are small because they add up on every release: a good zigzag reaches about 450 km/h in 3 km.
@@ -57,7 +57,7 @@ release feel strong without making the chain faster and faster.
 - **Full turn:** keeps the chain and its level, but gives no second boost. Time spent spinning doesn't raise the level.
 - **Half turn:** ending up backwards ends the chain.
 
-There is no top speed while chaining. The road is the limit: more speed means
+There is no top speed. The road is the limit: more speed means
 less time to react.
 
 ## Chaining
@@ -68,22 +68,18 @@ less time to react.
 - A circular bar shows the percentage to the next level. Its thin outer ring is the re-drift timer.
 - A chained drift must be held at least 0.5 s to give its boost.
 
-## Losing speed
+## Keeping speed
 
-**Experiment, not decided yet:** `keep_extra_speed` is on, so while accelerating
-the kick and the extra speed never fade. Turn it off to play with the rules below.
-
-- Driving straight tops out at 144 km/h, the car's current `max_speed`.
-- With no new drift 0.4 seconds after a release, the chain ends: the level goes back to 0 and extra speed fades by 15 km/h every second, down to 144.
-- The last boost always arrives in full before the fade starts.
-- Starting a drift stops the fade, but the chain starts again from level 0.
-- Without throttle, or rolling backwards, the car just coasts.
+- Without a boost, driving straight tops out at 144 km/h, the car's current `max_speed`.
+- While accelerating, the kick and the boosts are **never lost**, even after the chain ends. The chain only decides the level.
+- Braking cancels the kick. Speed is also lost by letting go of the throttle, ending up backwards, or resetting.
+- The car has a switch, `keep_extra_speed`, to bring back the other version we tried: after a chain, extra speed fades by 15 km/h every second.
 
 ## Feel
 
 - The camera looks where the car is **travelling**, not where it faces.
 - While chaining: wider camera view, louder wind, building music.
-- When the chain ends, all of it drains away.
+- When the chain ends, these effects drain away, even though the speed stays.
 - Sparks change color with each drift level.
 
 ## Controls

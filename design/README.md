@@ -17,7 +17,7 @@ Each version is playable and builds on the one before.
 
 | Version | Adds | It works if |
 |---|---|---|
-| [v1: Drift](v1_drift.md) | Drift, boost, chaining, speed fade | Zigzagging down an empty road is fun |
+| [v1: Drift](v1_drift.md) | Drift, boost, chaining | Zigzagging down an empty road is fun |
 | [v2: Score](v2_score.md) | Temp score, multiplier, banking | Players hold drifts longer than is safe |
 | [v3: Checkpoints and crashes](v3_checkpoints_and_crashes.md) | Checkpoints, visible damage, tow, reset, timer | Mistakes hurt but feel fair |
 | [v4: Rivals](v4_rivals.md) | Opponents, overtake bonus, opening race | A new player learns to drift by losing once |

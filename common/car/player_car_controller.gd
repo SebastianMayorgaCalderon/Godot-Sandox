@@ -83,7 +83,7 @@ signal teleported
 @export var boost_time: float = 0.1          ## Seconds a boost takes to arrive.
 @export var boost_kick: float = 80.0         ## Extra km/h that every boost starts with. It never adds up.
 @export var boost_kick_time: float = 1.5     ## Seconds the kick takes to fade away.
-## Experiment: while accelerating, the kick and the extra speed never fade.
+## While accelerating, the kick and the extra speed never fade.
 @export var keep_extra_speed: bool = true
 @export var boost_min_drift: float = 0.5     ## Drifts shorter than this give no boost, even in a chain.
 @export var redrift_time: float = 0.4        ## Re-drift timer: seconds to start another drift and keep the level.
