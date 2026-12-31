@@ -55,7 +55,7 @@ func _test_boost_is_instant() -> void:
 	await _ticks(2)
 	_check("the push starts as soon as you let go", _released == [2] and _speed > 40.1, _speed)
 	var pushing := await _seconds_until(func() -> bool: return _speed * KMH > 163.9)
-	_check("and arrives in about 0.5 s", absf(pushing - 0.5) < 0.05, pushing)
+	_check("and arrives in about 0.1 s", pushing <= 0.1, pushing)
 
 
 func _test_extra_speed_fades() -> void:
@@ -67,7 +67,7 @@ func _test_extra_speed_fades() -> void:
 	while ticks < 600 and (ticks < 40 or _speed * KMH > 144.01):
 		await _ticks(1)
 		ticks += 1
-		if _speed > top:
+		if _speed >= top:
 			top = _speed
 			fading_from = ticks * TICK
 	_check("the whole boost arrives before fading", absf(top * KMH - 194.0) < 0.3, top * KMH)
@@ -117,11 +117,12 @@ func _test_boost_from_a_slower_speed() -> void:
 	await _ticks(70)
 	_let_go()
 	_driver.commands.throttle = 0.0
-	await _seconds_until(func() -> bool: return not _released.is_empty())
 	var before := _speed
+	await _seconds_until(func() -> bool: return not _released.is_empty())
 	await _ticks(30)
 	# Coasting takes 5 m/s every second.
-	_check("adds 10 km/h at any speed", absf((_speed - before + 2.5) * KMH - 10.0) < 0.7, (_speed - before + 2.5) * KMH)
+	var added := _speed - before + 31 * TICK * 5.0
+	_check("adds 10 km/h at any speed", absf(added * KMH - 10.0) < 0.7, added * KMH)
 
 
 func _test_chain_window() -> void:
@@ -146,7 +147,7 @@ func _test_chain_continues_level() -> void:
 	await _ticks(90)
 	_check("the second drift reaches level 2", _car.get_drift_level() == 2 and _car.get_slip_angle() < 0.0)
 	_let_go()
-	await _ticks(31)
+	await _ticks(15)
 	_check("each release gives the level's boost", _released == [1, 2], _released)
 	_check("boosts add up: 144 + 10 + 20", absf(_speed * KMH - 174.0) < 0.5, _speed * KMH)
 
