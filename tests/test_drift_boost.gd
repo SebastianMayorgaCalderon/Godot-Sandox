@@ -14,6 +14,7 @@ func _run_tests() -> void:
 	_car.boost_released.connect(func(level: int, _added: float) -> void: _released.append(level))
 	_car.drift_chain_updated.connect(func(drifts: int, progress: float, redrift_left: float) -> void:
 		_chain = {drifts = drifts, progress = progress, redrift_left = redrift_left})
+	_car.max_speed = RULES_TOP_SPEED
 	# The kick is checked on its own, so it doesn't hide the real boost.
 	_car.boost_kick = 0.0
 	_car.keep_extra_speed = false
@@ -299,7 +300,7 @@ func _spin(held: int) -> void:
 func _reach_top_speed() -> void:
 	await _restart()
 	_driver.commands.throttle = 1.0
-	await _seconds_until(func() -> bool: return _speed >= _car.max_speed)
+	await _seconds_until(func() -> bool: return _speed >= _car.max_speed - 0.01)
 
 
 func _pull(side: float) -> void:

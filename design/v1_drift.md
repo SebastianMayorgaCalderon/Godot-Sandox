@@ -13,7 +13,7 @@ than driving straight. No score, rivals or crash penalties yet.
 
 - Turns build up and settle instead of starting and stopping at once.
 - **Grip limits normal steering:** the faster the car goes, the wider it turns. About 36 m of radius at 144 km/h and 88 m at 227. Drifting isn't limited, so at high speed it is the way to take tight corners.
-- The engine pulls hard from a standstill and less near the top speed: 0 to 144 km/h takes 3.7 seconds.
+- The engine pulls hard from a standstill and less near the top speed: 0 to 220 km/h takes 5.6 seconds.
 - The body leans to the outside of curves, lifts its nose when accelerating or boosting, and dips when braking. This is only visual.
 - The front wheels turn with the steering, and countersteer in a drift.
 
@@ -79,7 +79,7 @@ less time to react.
 
 ## Keeping speed
 
-- Without a boost, driving straight tops out at 144 km/h, the car's current `max_speed`.
+- Without a boost, driving straight tops out at 220 km/h, the car's current `max_speed`.
 - While accelerating, the kick and the boosts are **never lost**, even after the chain ends. The chain only decides the level.
 - Braking cancels the kick. Speed is also lost by letting go of the throttle, ending up backwards, or resetting.
 - The car has a switch, `keep_extra_speed`, to bring back the other version we tried: after a chain, extra speed fades by 15 km/h every second.

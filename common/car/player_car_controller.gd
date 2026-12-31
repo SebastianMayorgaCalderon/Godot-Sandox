@@ -50,7 +50,7 @@ signal teleported
 @export var input_source: CarInput
 
 @export_group("Speed (m/s)")
-@export var max_speed: float = 40.0          ## 40 m/s = 144 km/h
+@export var max_speed: float = 61.1          ## Without boosts. 61.1 m/s = 220 km/h
 @export var max_reverse_speed: float = 10.0
 @export var acceleration: float = 18.0       ## From a standstill.
 @export var top_speed_acceleration: float = 6.0 ## What is left of it close to max_speed.

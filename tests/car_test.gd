@@ -3,6 +3,8 @@ extends SceneTree
 
 const ScriptedCarInput := preload("res://tests/scripted_car_input.gd")
 const TICK := 1.0 / 60.0
+## 144 km/h. Tests about rules use it, so tuning the car's max_speed doesn't break them.
+const RULES_TOP_SPEED := 40.0
 
 var _track: TestTrack
 var _car: PlayerCarController

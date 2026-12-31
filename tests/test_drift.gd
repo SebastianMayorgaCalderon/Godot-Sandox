@@ -7,6 +7,8 @@ const RIGHT := -1.0
 
 
 func _run_tests() -> void:
+	var real_top_speed := _car.max_speed
+	_car.max_speed = RULES_TOP_SPEED
 	await _test_faces_and_travels_differently()
 	await _test_steering_tightens_and_opens()
 	await _test_release_grips_again()
@@ -23,6 +25,7 @@ func _run_tests() -> void:
 	await _test_handbrake_only_brakes_without_steering()
 	await _test_skid_marks()
 	await _test_spin_counter()
+	_car.max_speed = real_top_speed
 	await _test_zigzag_fits_in_lane()
 
 
@@ -320,7 +323,7 @@ func _test_skid_marks() -> void:
 ## Without boosts, to check only the drift. Switches sides each time.
 func _test_zigzag_fits_in_lane() -> void:
 	_car.drift_level_times = []
-	for seconds: float in [1.0, 1.5]:
+	for seconds: float in [0.7, 1.0]:
 		await _reach_top_speed()
 		var side := LEFT
 		var widest := 0.0
@@ -340,13 +343,13 @@ func _test_zigzag_fits_in_lane() -> void:
 			ticks = roundi(seconds * 60.0)
 		_check("zigzag of %.1f s drifts fits the 60 m lane" % seconds, widest < 30.0, widest)
 		_check("zigzag of %.1f s drifts goes down the road" % seconds, start_z - _car.position.z > 200.0, start_z - _car.position.z)
-		_check("zigzag of %.1f s drifts keeps its speed" % seconds, is_equal_approx(_speed, 40.0), _speed)
+		_check("zigzag of %.1f s drifts keeps its speed" % seconds, absf(_speed - _car.max_speed) < 0.01, _speed)
 
 
 func _reach_top_speed() -> void:
 	await _restart()
 	_driver.commands.throttle = 1.0
-	await _seconds_until(func() -> bool: return _speed >= _car.max_speed)
+	await _seconds_until(func() -> bool: return _speed >= _car.max_speed - 0.01)
 
 
 func _hold_drift(side: float) -> void:

@@ -27,10 +27,10 @@ func _test_starts_still_on_the_floor() -> void:
 func _test_acceleration() -> void:
 	await _restart()
 	_driver.commands.throttle = 1.0
-	var seconds := await _seconds_until(func() -> bool: return _speed >= _car.max_speed)
+	var seconds := await _seconds_until(func() -> bool: return _speed >= _car.max_speed - 0.01)
 	var distance := -_car.position.z
-	_check("reaches 144 km/h in about 3.7 s", absf(seconds - 3.67) < 0.1, seconds)
-	_check("needs about 87 m", absf(distance - 87.0) < 2.0, distance)
+	_check("reaches 220 km/h in about 5.6 s", absf(seconds - 5.6) < 0.1, seconds)
+	_check("needs about 203 m", absf(distance - 203.0) < 4.0, distance)
 	await _ticks(300)
 	_check("never passes max_speed", _speed <= _car.max_speed, _speed)
 
@@ -38,10 +38,10 @@ func _test_acceleration() -> void:
 func _test_coasting() -> void:
 	await _restart()
 	_driver.commands.throttle = 1.0
-	await _seconds_until(func() -> bool: return _speed >= _car.max_speed)
+	await _seconds_until(func() -> bool: return _speed >= _car.max_speed - 0.01)
 	_driver.commands.throttle = 0.0
 	var seconds := await _seconds_until(func() -> bool: return is_zero_approx(_speed))
-	_check("coasts to a stop in about 8 s", absf(seconds - 8.0) < 0.1, seconds)
+	_check("coasts to a stop in about 12.2 s", absf(seconds - 12.2) < 0.1, seconds)
 
 
 func _test_reverse() -> void:
@@ -84,6 +84,7 @@ func _test_handbrake() -> void:
 
 func _test_edges() -> void:
 	# Turned to face each edge, 50 m before it, at the tuning limit of 302 km/h.
+	var real_top_speed := _car.max_speed
 	_car.max_speed = 84.0
 	for degrees: float in [0.0, 90.0, 180.0, 270.0]:
 		await _restart()
@@ -94,7 +95,7 @@ func _test_edges() -> void:
 		_check("floor holds near the %d degree edge" % degrees, _car.is_on_floor(), _car.position.y)
 		await _seconds_until(func() -> bool: return _car.position.length() < 100.0)
 		_check("returns to the center from the %d degree edge" % degrees, _car.position.length() < 100.0, _car.position)
-	_car.max_speed = 40.0
+	_car.max_speed = real_top_speed
 
 
 ## Sends real key and gamepad events through the project's input map.

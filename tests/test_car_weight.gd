@@ -56,7 +56,7 @@ func _test_acceleration_fades() -> void:
 	print("\nAcceleration")
 	await _drive_at(2.0)
 	var slow := await _measure_gain()
-	await _drive_at(36.0)
+	await _drive_at(_car.max_speed * 0.9)
 	var fast := await _measure_gain()
 	_check("pulls harder at low speed", slow > fast * 2.0, [slow, fast])
 

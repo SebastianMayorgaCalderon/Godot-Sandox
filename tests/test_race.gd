@@ -11,7 +11,7 @@ const MAX_HEADING := 0.25  ## Radians away from the road before switching sides.
 
 func _run_tests() -> void:
 	var straight := await _race(func() -> void: pass)
-	_check("straight takes about 76 s", absf(straight.seconds - 76.0) < 1.5, straight.seconds)
+	_check("straight takes about 51 s", absf(straight.seconds - 51.4) < 1.5, straight.seconds)
 
 	for keeps_speed: bool in [false, true]:
 		_car.keep_extra_speed = keeps_speed
