@@ -63,7 +63,8 @@ func _test_release_grips_again() -> void:
 	var facing := _car.global_rotation.y
 	var seconds := await _seconds_until(func() -> bool: return is_zero_approx(_car.get_slip_angle()))
 	_check("lines up in about 0.3 s", absf(seconds - 0.3) < 0.04, seconds)
-	_check("ends up travelling where it faced", absf(angle_difference(facing, _car.get_travel_yaw())) < 0.01)
+	var carried := rad_to_deg(angle_difference(facing, _car.get_travel_yaw()))
+	_check("ends up travelling where it faced, plus a little momentum", carried >= 0.0 and carried < 6.0, carried)
 	_check("release keeps all the speed", is_equal_approx(_speed, 40.0), _speed)
 
 

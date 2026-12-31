@@ -52,7 +52,8 @@ signal teleported
 @export_group("Speed (m/s)")
 @export var max_speed: float = 40.0          ## 40 m/s = 144 km/h
 @export var max_reverse_speed: float = 10.0
-@export var acceleration: float = 15.0
+@export var acceleration: float = 18.0       ## From a standstill.
+@export var top_speed_acceleration: float = 6.0 ## What is left of it close to max_speed.
 @export var brake_force: float = 30.0        ## Applied when pressing the opposite direction.
 @export var coast_drag: float = 5.0          ## Applied when there is no input.
 @export var handbrake_drag: float = 25.0
@@ -60,6 +61,10 @@ signal teleported
 @export_group("Steering")
 @export var turn_speed: float = 2.0          ## rad/s at full steering.
 @export var full_steer_speed: float = 8.0    ## Below this speed steering is reduced.
+## Hardest the tires can pull sideways without a drift, in m/s2. The faster the car goes, the wider it turns.
+@export var grip: float = 45.0
+@export var turn_buildup: float = 7.0        ## How fast a turn gets stronger, in rad/s per second. Lower = heavier.
+@export var turn_settle: float = 14.0        ## How fast a turn stops or changes sides. Lower = keeps turning for longer.
 
 @export_group("Drift")
 @export var drift_min_speed: float = 13.9    ## Needed to start a drift. 13.9 m/s = 50 km/h
@@ -114,6 +119,7 @@ signal teleported
 
 var _speed: float = 0.0
 var _travel_yaw: float = 0.0       ## Direction of movement, in radians around Y.
+var _turn_rate: float = 0.0        ## How fast the path is turning now, in rad/s. + = left.
 var _drift_side: float = 0.0       ## 1 = left, -1 = right, 0 = not drifting.
 var _drift_duration: float = 0.0
 var _chain_drifts: int = 0         ## Drifts in the current chain. 0 = no chain.
@@ -165,6 +171,7 @@ func reset_to(target: Transform3D) -> void:
 	velocity = Vector3.ZERO
 	_speed = 0.0
 	_travel_yaw = global_rotation.y
+	_turn_rate = 0.0
 	_drift_side = 0.0
 	_drift_duration = 0.0
 	_is_spinning = false
@@ -278,7 +285,9 @@ func _drive_towards(target_speed: float, strength: float, delta: float) -> float
 		return move_toward(_speed, 0.0, brake_force * strength * delta)
 	if absf(_speed) > absf(target_speed):
 		return move_toward(_speed, target_speed, coast_drag * delta)
-	return move_toward(_speed, target_speed, acceleration * strength * delta)
+	# The engine pulls hard at first and less and less near max_speed.
+	var pull := lerpf(acceleration, top_speed_acceleration, clampf(absf(_speed) / max_speed, 0.0, 1.0))
+	return move_toward(_speed, target_speed, pull * strength * delta)
 
 
 func _update_boost(commands: CarCommands, delta: float) -> void:
@@ -387,7 +396,8 @@ func _steer_drifting(steer_input: float, delta: float) -> void:
 	var weight := 1.0 - exp(-drift_response * delta)
 	var slip := lerpf(get_slip_angle(), angle * _drift_side, weight)
 
-	_travel_yaw = wrapf(_travel_yaw + turn * _drift_side * delta, -PI, PI)
+	_turn_towards(turn * _drift_side, delta)
+	_travel_yaw = wrapf(_travel_yaw + _turn_rate * delta, -PI, PI)
 	global_rotation.y = _travel_yaw + slip
 
 
@@ -404,6 +414,7 @@ func _can_spin(steer_input: float) -> bool:
 func _start_spin() -> void:
 	_drift_side = signf(get_slip_angle())
 	_is_spinning = true
+	_turn_rate = 0.0
 	_spin_velocity = 0.0
 	_spin_angle = absf(get_slip_angle())
 	_spin_landing = INF
@@ -454,14 +465,26 @@ func _pick_by_steer(steer_into: float, open: float, neutral: float, tight: float
 ## Steering scales with speed so the car can't spin in place,
 ## and flips when reversing like a real car. Any slip angle left over from
 ## a drift closes, so the car ends up travelling where it faces.
+## The turn builds up instead of starting at once, and grip limits it at speed.
 func _steer_gripping(steer_input: float, delta: float) -> void:
 	if _is_lining_up_with_wall:
 		_line_up_with_wall(delta)
 	var slip := move_toward(get_slip_angle(), 0.0, _recovery_rate * delta)
 	var speed_factor := clampf(absf(_speed) / full_steer_speed, 0.0, 1.0)
+	var strongest_turn := minf(turn_speed * speed_factor, grip / maxf(absf(get_speed()), 1.0))
 	var direction := signf(_speed)
-	rotate_y(steer_input * turn_speed * speed_factor * direction * delta)
+	_turn_towards(steer_input * strongest_turn * direction, delta)
+	if is_zero_approx(_speed):
+		_turn_rate = 0.0
+	rotate_y(_turn_rate * delta)
 	_travel_yaw = wrapf(global_rotation.y - slip, -PI, PI)
+
+
+## The car is heavy, so its path can't start or stop turning at once.
+func _turn_towards(target_rate: float, delta: float) -> void:
+	var is_turning_harder := target_rate * _turn_rate >= 0.0 and absf(target_rate) > absf(_turn_rate)
+	var change := turn_buildup if is_turning_harder else turn_settle
+	_turn_rate = move_toward(_turn_rate, target_rate, change * delta)
 
 
 ## The path already follows the wall, so here the car turns to its path instead

@@ -30,7 +30,8 @@ hud_scene = ExtResource("3_hud")
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("4_player_input")
 
-[node name="CarModel" parent="." unique_id=355453166 instance=ExtResource("1_car_model")]
+[node name="CarModel" parent="." unique_id=355453166 node_paths=PackedStringArray("car") instance=ExtResource("1_car_model")]
+car = NodePath("..")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)

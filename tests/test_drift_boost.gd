@@ -75,7 +75,7 @@ func _test_extra_speed_fades() -> void:
 	while ticks < 600 and (ticks < 40 or _speed * KMH > 144.01):
 		await _ticks(1)
 		ticks += 1
-		if _speed >= top:
+		if _speed > top - 0.001:
 			top = _speed
 			fading_from = ticks * TICK
 	_check("the whole boost arrives before fading", absf(top * KMH - 194.0) < 0.3, top * KMH)

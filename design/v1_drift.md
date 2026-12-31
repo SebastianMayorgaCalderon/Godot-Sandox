@@ -9,6 +9,14 @@ than driving straight. No score, rivals or crash penalties yet.
 - **Curves and walls:** a closed 1.9 km track, 40 m wide, with a wide curve, tight curves and an S. Move the points of its `Centerline` to change it: road and walls follow.
 - Keys **1** and **2** switch between them while playing.
 
+## Weight
+
+- Turns build up and settle instead of starting and stopping at once.
+- **Grip limits normal steering:** the faster the car goes, the wider it turns. About 36 m of radius at 144 km/h and 88 m at 227. Drifting isn't limited, so at high speed it is the way to take tight corners.
+- The engine pulls hard from a standstill and less near the top speed: 0 to 144 km/h takes 3.7 seconds.
+- The body leans to the outside of curves, lifts its nose when accelerating or boosting, and dips when braking. This is only visual.
+- The front wheels turn with the steering, and countersteer in a drift.
+
 ## Drifting
 
 - There is no drift button. As in a real car, the **handbrake** breaks the grip.

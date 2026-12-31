@@ -29,8 +29,8 @@ func _test_acceleration() -> void:
 	_driver.commands.throttle = 1.0
 	var seconds := await _seconds_until(func() -> bool: return _speed >= _car.max_speed)
 	var distance := -_car.position.z
-	_check("reaches 144 km/h in about 3 s", absf(seconds - 2.67) < 0.1, seconds)
-	_check("needs about 50 m", absf(distance - 53.3) < 2.0, distance)
+	_check("reaches 144 km/h in about 3.7 s", absf(seconds - 3.67) < 0.1, seconds)
+	_check("needs about 87 m", absf(distance - 87.0) < 2.0, distance)
 	await _ticks(300)
 	_check("never passes max_speed", _speed <= _car.max_speed, _speed)
 
@@ -53,10 +53,13 @@ func _test_reverse() -> void:
 
 
 func _test_half_throttle() -> void:
-	await _restart()
-	_driver.commands.throttle = 0.5
-	await _ticks(60)
-	_check("half throttle accelerates half as fast", absf(_speed - 7.5) < 0.2, _speed)
+	var reached: Array[float] = []
+	for throttle: float in [1.0, 0.5]:
+		await _restart()
+		_driver.commands.throttle = throttle
+		await _ticks(10)
+		reached.append(_speed)
+	_check("half throttle accelerates half as fast", absf(reached[1] / reached[0] - 0.5) < 0.03, reached)
 
 
 func _test_steering_sides() -> void:
