@@ -8,6 +8,5 @@ func get_commands() -> CarCommands:
 	commands.throttle = Input.get_action_strength("accelerate")
 	commands.brake = Input.get_action_strength("brake")
 	commands.steer = Input.get_axis("steer_right", "steer_left")
-	commands.drift = Input.is_action_pressed("drift")
 	commands.handbrake = Input.is_action_pressed("handbrake")
 	return commands

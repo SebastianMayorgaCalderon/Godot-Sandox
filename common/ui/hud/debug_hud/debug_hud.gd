@@ -18,7 +18,6 @@ func _on_commands_applied(commands: CarCommands) -> void:
 		"Acelerador: %d%%" % roundi(commands.throttle * 100.0),
 		"Freno: %d%%" % roundi(commands.brake * 100.0),
 		"Giro: %s" % _format_steer(commands.steer),
-		"Botón de drift: %s" % _format_button(commands.drift),
 		"Freno de mano: %s" % _format_button(commands.handbrake),
 	])
 

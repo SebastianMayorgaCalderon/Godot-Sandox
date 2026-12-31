@@ -10,11 +10,13 @@ than driving straight. No score, rivals or crash penalties yet.
 
 ## Drifting
 
-- Hold the drift button while steering, at 50 km/h or more, to start a drift.
+- There is no drift button. As in a real car, the **handbrake** breaks the grip.
+- Pull the handbrake while steering, at 50 km/h or more, to start a drift. Hold it to keep sliding.
+- Without steering, or slower than that, the handbrake just brakes.
 - Steering into the drift tightens it. Steering the other way opens it.
-- To switch sides, release and press again while steering the other way.
+- To switch sides, let go and pull again while steering the other way.
 - After a release, the car lines up with where it faces in about 0.3 seconds.
-- Drifting never costs speed by itself.
+- Drifting never costs speed by itself, even with the handbrake pulled.
 - The car **faces** one way and **travels** another. The two must be fully independent, so the car can spin.
 - The drift pushes the car sideways. On a straight, the player runs out of road and has to switch sides.
 - Drifting on straights and zigzagging are encouraged.
@@ -23,10 +25,11 @@ than driving straight. No score, rivals or crash penalties yet.
 
 Physics only. Points, levels and bad landings come in v5.
 
-- Pull the handbrake during a drift, at 100 km/h or more. Slower than that, it just brakes.
+- Let go and pull the handbrake again **while the car is still sliding** (about 0.3 seconds), at 100 km/h or more.
+- Steering to the other side switches the drift instead. Slower than 100 km/h, the drift just continues.
 - The car spins towards the drift side and keeps sliding straight, with no steering and no speed lost.
-- A tap spins once, in a little over 1 second. Holding it keeps spinning, and letting go finishes the turn.
-- It lands back in the drift, or facing forward if the drift button was released.
+- A quick second pull spins once, in a little over 1 second. Holding it keeps spinning, and letting go finishes the turn.
+- It lands facing forward. Pulling the handbrake again starts a new drift.
 
 ## Drift levels and boost
 
@@ -70,12 +73,11 @@ less time to react.
 | Accelerate | Right trigger | W |
 | Brake / reverse | Left trigger | S |
 | Steer | Left stick | A / D |
-| Drift | Right bumper | Space |
-| Handbrake | Left bumper | Shift |
+| Handbrake: drift, spin, brake | Right bumper | Space |
 
 The face buttons stay free for resets (v3) and combos (v5).
 
-Drift is not on Shift because players tap it constantly, and pressing Shift
+The handbrake is not on Shift because players tap it constantly, and pressing Shift
 five times in a row opens the Sticky Keys window on Windows.
 
 The car never reads the keyboard or gamepad directly. It receives commands

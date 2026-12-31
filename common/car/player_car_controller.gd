@@ -58,6 +58,8 @@ signal teleported
 
 @export_group("Spin")
 @export var spin_min_speed: float = 27.8     ## Needed to spin. 27.8 m/s = 100 km/h
+## The car must still be sliding at least this much when the handbrake is pulled again.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var spin_min_slip: float = deg_to_rad(3.0)
 @export var spin_rate: float = 7.5           ## Fastest rotation, in rad/s. 6.28 = one turn per second.
 @export var spin_acceleration: float = 25.0  ## How fast the rotation builds up, in rad/s per second.
 
@@ -88,7 +90,6 @@ func _physics_process(delta: float) -> void:
 	var previous_speed := _speed
 	var commands := _read_commands()
 	_update_drift_state(commands, delta)
-	_update_spin_state(commands)
 	_update_speed(commands, delta)
 	if _is_spinning:
 		_rotate_spinning(commands, delta)
@@ -165,8 +166,8 @@ func _update_speed(commands: CarCommands, delta: float) -> void:
 	else:
 		_speed = move_toward(_speed, 0.0, coast_drag * delta)
 
-	# During a spin the handbrake rotates the car instead of slowing it down.
-	if commands.handbrake and not _is_spinning:
+	# In a drift the handbrake keeps the car sliding instead of slowing it down.
+	if commands.handbrake and not is_drifting():
 		_speed = move_toward(_speed, 0.0, handbrake_drag * delta)
 
 
@@ -180,19 +181,28 @@ func _drive_towards(target_speed: float, strength: float, delta: float) -> float
 	return move_toward(_speed, target_speed, acceleration * strength * delta)
 
 
-## The side is chosen when the drift starts. Switching sides takes a release
-## and a new press.
+## Pulling the handbrake while steering breaks the grip, and holding it keeps
+## the car sliding. The side is chosen at the start, so switching sides takes
+## a release and a new pull.
 func _update_drift_state(commands: CarCommands, delta: float) -> void:
 	if is_drifting():
-		# A spin always finishes its turn, even if the drift button is released.
-		if (commands.drift or _is_spinning) and _speed >= drift_end_speed:
+		# A spin always finishes its turn, even after letting go.
+		if (commands.handbrake or _is_spinning) and _speed >= drift_end_speed:
 			_drift_duration += delta
 		else:
-			_drift_side = 0.0
-			_recovery_rate = absf(get_slip_angle()) / drift_recovery_time
-	elif commands.drift and commands.steer != 0.0 and _speed >= drift_min_speed:
-		_drift_side = signf(commands.steer)
-		_drift_duration = 0.0
+			_end_drift()
+	elif commands.handbrake:
+		if _can_spin(commands.steer):
+			_start_spin()
+		elif commands.steer != 0.0 and _speed >= drift_min_speed:
+			_drift_side = signf(commands.steer)
+			_drift_duration = 0.0
+
+
+func _end_drift() -> void:
+	_drift_side = 0.0
+	_is_spinning = false
+	_recovery_rate = absf(get_slip_angle()) / drift_recovery_time
 
 
 ## The path curves gently towards the drift side while the car swings out
@@ -210,36 +220,40 @@ func _steer_drifting(steer_input: float, delta: float) -> void:
 	global_rotation.y = _travel_yaw + slip
 
 
-## Pulling the handbrake in a fast drift breaks the last bit of grip.
-func _update_spin_state(commands: CarCommands) -> void:
-	if not is_drifting():
-		_is_spinning = false
-	elif not _is_spinning and commands.handbrake and _speed >= spin_min_speed:
-		_is_spinning = true
-		_spin_velocity = 0.0
-		_spin_angle = get_slip_angle() * _drift_side
+## Pulling the handbrake again before the tires grip spins the car. Steering to
+## the other side switches the drift instead.
+func _can_spin(steer_input: float) -> bool:
+	var slip := get_slip_angle()
+	var is_still_sliding := absf(slip) >= spin_min_slip
+	var is_switching_sides := steer_input * slip < 0.0
+	return is_still_sliding and not is_switching_sides and _speed >= spin_min_speed
+
+
+## Continues the slide that was ending, so its duration keeps counting.
+func _start_spin() -> void:
+	_drift_side = signf(get_slip_angle())
+	_is_spinning = true
+	_spin_velocity = 0.0
+	_spin_angle = absf(get_slip_angle())
 
 
 ## The car rotates freely while it keeps sliding in a straight line.
 ## Holding the handbrake keeps it spinning. Letting go finishes the turn and
-## lands back in the drift, or facing forward if the drift was released too.
+## lands facing forward.
 func _rotate_spinning(commands: CarCommands, delta: float) -> void:
-	var landing_angle := TAU + (drift_angle if commands.drift else 0.0)
-	var remaining := landing_angle - _spin_angle
-
 	var target_velocity := spin_rate
 	if not commands.handbrake:
 		# Slow down near the end, so the car settles instead of stopping dead.
-		target_velocity = clampf(remaining * drift_response, 1.0, spin_rate)
+		target_velocity = clampf((TAU - _spin_angle) * drift_response, 1.0, spin_rate)
 	_spin_velocity = move_toward(_spin_velocity, target_velocity, spin_acceleration * delta)
 	_spin_velocity = minf(_spin_velocity, target_velocity)
 	_spin_angle += _spin_velocity * delta
 
-	if _spin_angle >= landing_angle:
+	if _spin_angle >= TAU:
 		if commands.handbrake:
 			_spin_angle -= TAU
 		else:
-			_spin_angle = landing_angle
+			_spin_angle = TAU
 			_is_spinning = false
 
 	global_rotation.y = _travel_yaw + _spin_angle * _drift_side

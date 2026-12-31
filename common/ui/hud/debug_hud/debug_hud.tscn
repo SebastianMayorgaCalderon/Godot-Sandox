@@ -40,7 +40,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -196.0
+offset_top = -222.0
 offset_right = 716.0
 offset_bottom = -16.0
 grow_vertical = 0
@@ -49,7 +49,8 @@ theme_override_constants/outline_size = 6
 text = "W / gatillo derecho: acelerar
 S / gatillo izquierdo: frenar y reversa
 A, D / stick izquierdo: girar
-Espacio + girar / botón superior derecho + girar: drift (a 50 km/h o más)
-Shift / botón superior izquierdo: freno de mano; en un drift a 100 km/h o más: giro de 360°
+Espacio / botón superior derecho: freno de mano
+Freno de mano + girar: derrape mientras lo mantengas (a 50 km/h o más)
+Soltar y volver a jalar enseguida: giro de 360° (a 100 km/h o más)
 R / botón frontal inferior: volver al inicio"
 vertical_alignment = 2
