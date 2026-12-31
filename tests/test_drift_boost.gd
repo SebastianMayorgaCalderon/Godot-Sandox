@@ -16,7 +16,9 @@ func _run_tests() -> void:
 		_chain = {drifts = drifts, progress = progress, redrift_left = redrift_left})
 	await _test_every_level()
 	await _test_boost_is_instant()
-	await _test_extra_speed_lasts()
+	await _test_extra_speed_fades()
+	await _test_drift_stops_the_fade()
+	await _test_other_ways_of_slowing_down()
 	await _test_boost_from_a_slower_speed()
 	await _test_chain_window()
 	await _test_chain_continues_level()
@@ -36,8 +38,11 @@ func _test_every_level() -> void:
 		await _drift_for(case[0])
 		_check("%.1f s is level %d" % [case[0], case[1]], _car.get_drift_level() == case[1], _car.get_drift_level())
 		_let_go()
-		await _ticks(90)
-		_check("%.1f s ends at %d km/h" % [case[0], case[2]], absf(_speed * KMH - case[2]) < 0.1, _speed * KMH)
+		var top := 0.0
+		for i in 90:
+			await _ticks(1)
+			top = maxf(top, _speed)
+		_check("%.1f s reaches %d km/h" % [case[0], case[2]], absf(top * KMH - case[2]) < 0.3, top * KMH)
 		_check("%.1f s gives one boost or none" % case[0], _released == ([] if case[1] == 0 else [case[1]]), _released)
 		await _ticks(30)
 		_check("%.1f s goes back to level 0" % case[0], _car.get_drift_level() == 0)
@@ -52,18 +57,52 @@ func _test_boost_is_instant() -> void:
 	_check("and arrives in about 0.5 s", absf(pushing - 0.5) < 0.05, pushing)
 
 
-func _test_extra_speed_lasts() -> void:
-	await _drift_for(2.6)
+func _test_extra_speed_fades() -> void:
+	await _drift_for(8.1)
 	_let_go()
-	await _ticks(600)
-	_check("throttle keeps the extra speed", absf(_speed * KMH - 164.0) < 0.1, _speed * KMH)
-	_driver.commands.brake = 1.0
+	var top := 0.0
+	var fading_from := 0.0
+	var ticks := 0
+	while ticks < 600 and (ticks < 40 or _speed * KMH > 144.01):
+		await _ticks(1)
+		ticks += 1
+		if _speed > top:
+			top = _speed
+			fading_from = ticks * TICK
+	_check("the whole boost arrives before fading", absf(top * KMH - 194.0) < 0.3, top * KMH)
+	_check("then 50 km/h fade in about 3.3 s", absf(ticks * TICK - fading_from - 50.0 / 15.0) < 0.1, ticks * TICK - fading_from)
+	await _ticks(300)
+	_check("and it stays at 144", absf(_speed * KMH - 144.0) < 0.01, _speed * KMH)
+
+
+func _test_drift_stops_the_fade() -> void:
+	await _drift_for(8.1)
+	_let_go()
+	await _ticks(60)
+	await _seconds_until(func() -> bool: return _speed * KMH <= 170.0)
+	_pull(RIGHT)
+	await _ticks(2)
+	var before := _speed
+	await _ticks(50)
+	_check("drifting stops the fade", is_equal_approx(_speed, before) and _speed * KMH > 169.0, _speed * KMH)
+	_check("but the chain started again", _car.get_drift_level() == 0 and _chain.drifts == 1, _chain)
+
+
+func _test_other_ways_of_slowing_down() -> void:
+	await _drift_for(8.1)
+	_let_go()
+	await _ticks(40)
 	_driver.commands.throttle = 0.0
-	await _ticks(30)
-	_driver.commands.brake = 0.0
-	_driver.commands.throttle = 1.0
-	await _ticks(180)
-	_check("after braking it tops out at 144 again", absf(_speed * KMH - 144.0) < 0.1, _speed * KMH)
+	var before := _speed
+	await _ticks(60)
+	_check("without throttle it just coasts", absf(before - _speed - 5.0) < 0.2, before - _speed)
+
+	await _reach_top_speed()
+	var fastest := 0.0
+	for i in 600:
+		await _ticks(1)
+		fastest = maxf(fastest, _speed)
+	_check("driving straight never passes 144 km/h", fastest * KMH < 144.01, fastest * KMH)
 
 
 func _test_boost_from_a_slower_speed() -> void:
@@ -106,9 +145,9 @@ func _test_chain_continues_level() -> void:
 	await _ticks(90)
 	_check("the second drift reaches level 2", _car.get_drift_level() == 2 and _car.get_slip_angle() < 0.0)
 	_let_go()
-	await _ticks(40)
+	await _ticks(31)
 	_check("each release gives the level's boost", _released == [1, 2], _released)
-	_check("boosts add up: 144 + 10 + 20", absf(_speed * KMH - 174.0) < 0.1, _speed * KMH)
+	_check("boosts add up: 144 + 10 + 20", absf(_speed * KMH - 174.0) < 0.5, _speed * KMH)
 
 
 func _test_short_chained_drift_gives_no_boost() -> void:

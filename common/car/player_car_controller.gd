@@ -83,6 +83,7 @@ signal teleported
 @export var boost_time: float = 0.5          ## Seconds a boost takes to arrive.
 @export var boost_min_drift: float = 0.5     ## Drifts shorter than this give no boost, even in a chain.
 @export var redrift_time: float = 0.4        ## Re-drift timer: seconds to start another drift and keep the level.
+@export var extra_speed_fade: float = 15.0   ## km/h lost per second after a chain, down to max_speed.
 
 @export_group("Spin")
 @export var spin_min_speed: float = 27.8     ## Needed to spin. 27.8 m/s = 100 km/h
@@ -230,8 +231,10 @@ func _update_speed(commands: CarCommands, delta: float) -> void:
 	var drive := commands.throttle - commands.brake
 
 	if drive > 0.0:
-		# The throttle never takes away the extra speed from a boost.
-		_speed = _drive_towards(maxf(max_speed, _speed), drive, delta)
+		if _speed <= max_speed:
+			_speed = _drive_towards(max_speed, drive, delta)
+		elif _is_extra_speed_fading():
+			_speed = move_toward(_speed, max_speed, extra_speed_fade * KMH_TO_MPS * delta)
 	elif drive < 0.0:
 		_speed = _drive_towards(-max_reverse_speed, -drive, delta)
 	else:
@@ -240,6 +243,12 @@ func _update_speed(commands: CarCommands, delta: float) -> void:
 	# In a drift the handbrake keeps the car sliding instead of slowing it down.
 	if commands.handbrake and not is_drifting():
 		_speed = move_toward(_speed, 0.0, handbrake_drag * delta)
+
+
+## Speed above [member max_speed] lasts as long as the chain, and always until
+## the last boost has fully arrived.
+func _is_extra_speed_fading() -> bool:
+	return _chain_drifts == 0 and _boost_left <= 0.0
 
 
 ## Moves speed towards [param target_speed]. If the car is currently going

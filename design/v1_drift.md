@@ -69,6 +69,9 @@ less time to react.
 
 - Driving straight tops out at 144 km/h, the car's current `max_speed`.
 - With no new drift 0.4 seconds after a release, the chain ends: the level goes back to 0 and extra speed fades by 15 km/h every second, down to 144.
+- The last boost always arrives in full before the fade starts.
+- Starting a drift stops the fade, but the chain starts again from level 0.
+- Without throttle, or rolling backwards, the car just coasts.
 
 ## Feel
 
