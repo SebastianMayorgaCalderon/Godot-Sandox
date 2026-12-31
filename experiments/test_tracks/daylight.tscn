@@ -12,6 +12,10 @@ background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
 tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.0
+glow_hdr_threshold = 1.1
 
 [node name="Daylight" type="Node3D"]
 

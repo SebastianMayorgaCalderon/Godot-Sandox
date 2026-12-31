@@ -16,6 +16,8 @@ func _run_tests() -> void:
 	await _test_sparks_show_level()
 	await _test_when_there_are_sparks()
 	await _test_spark_textures()
+	await _test_tire_smoke()
+	await _test_wall_impact()
 	await _test_hiding_hud()
 
 
@@ -130,6 +132,54 @@ func _test_spark_textures() -> void:
 	var other_car: Node = load("res://common/car/player_car.tscn").instantiate()
 	_check("two cars don't share their color", other_car.get_node("DriftSparks/RearLeft").process_material != process)
 	other_car.free()
+
+
+func _test_tire_smoke() -> void:
+	print("\nTire smoke")
+	var wheel: GPUParticles3D = _car.get_node("TireSmoke/RearLeft")
+	await _drive_at(_car.max_speed)
+	await _ticks(20)
+	_check("none when driving straight", not wheel.emitting)
+	_hold_drift()
+	await _ticks(20)
+	_check("there is when drifting", wheel.emitting)
+	_driver.commands.handbrake = false
+	_driver.commands.steer = 0.0
+	await _ticks(30)
+	_check("it stops when the car grips", not wheel.emitting)
+
+
+## The plane has no walls, so this adds one across the road.
+func _test_wall_impact() -> void:
+	print("\nWall impact")
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(400.0, 4.0, 4.0)
+	wall.add_child(shape)
+	_track.add_child(wall)
+	wall.global_position = Vector3(0.0, 0.0, -30.0)
+
+	var hits: Array[float] = []
+	_car.wall_hit.connect(func(_point: Vector3, _normal: Vector3, impact: float) -> void: hits.append(impact))
+	var burst: GPUParticles3D = _car.get_node("WallImpact/Sparks")
+	var amounts: Array[float] = []
+	# Head-on, and gliding along the wall.
+	for degrees: float in [0.0, 80.0]:
+		hits.clear()
+		await _restart()
+		_car.reset_to(Transform3D(Basis(Vector3.UP, deg_to_rad(degrees)), Vector3(0.0, 0.05, -20.0)))
+		_car._speed = 30.0
+		_driver.commands.throttle = 1.0
+		await _seconds_until(func() -> bool: return not hits.is_empty())
+		amounts.append(burst.amount_ratio)
+		var expected := 30.0 * cos(deg_to_rad(degrees))
+		_check("%.0f degrees from head-on: reports the hit" % degrees, absf(hits[0] - expected) < 2.5, hits[0])
+		_check("the burst is on the wall", absf((_car.get_node("WallImpact") as Node3D).global_position.z + 28.0) < 0.5)
+		await _ticks(90)
+		_check("staying against the wall is not another hit", hits.size() <= 2, hits)
+	_check("harder hits throw more", amounts[0] > amounts[1] * 1.5, amounts)
+	wall.free()
 
 
 func _get_spark_texture() -> Texture2D:

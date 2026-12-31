@@ -1,6 +1,6 @@
 # Chispas del derrape
 
-Mientras no haya texturas, las chispas son cajitas de color. Para usar arte propio
+Mientras no haya texturas, las chispas se dibujan con un shader (`shared/spark.gdshader`). Para usar arte propio
 no hace falta tocar código.
 
 ## Poner texturas
@@ -10,7 +10,7 @@ no hace falta tocar código.
 3. En **Art**, arrastra las imágenes a **Level Textures**:
    - **Una imagen:** se usa en todos los niveles.
    - **Cinco imágenes:** una por nivel, del 0 al 4 y en ese orden.
-   - **Ninguna:** vuelven las cajitas.
+   - **Ninguna:** vuelven las del shader.
 
 ## Cómo dibujarlas
 

@@ -95,6 +95,8 @@ less time to react.
 - **The view opens little by little with speed**, from 65 degrees standing still to 110 at 504 km/h. It never jumps.
 - Above 220 km/h the camera shakes a little. `shake_strength` = 0 turns it off, because it makes some people dizzy.
 - **Sparks** come out of the rear wheels while drifting. Each level has its color, the same as the ring, and throws more sparks: blue, green, yellow, orange, red.
+- **Smoke** comes out of the rear wheels while the car slides. It fades near the camera to keep the road visible.
+- **Hitting a wall** throws sparks and dust. Harder hits throw more.
 - Letting go stops the sparks. When the chain ends, the next drift starts in blue again.
 - Later: louder wind and building music while chaining.
 

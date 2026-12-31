@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://common/car/chase_camera.gd" id="5_camera"]
 [ext_resource type="Script" path="res://common/car/effects/skid_marks.gd" id="6_skid_marks"]
 [ext_resource type="PackedScene" path="res://common/car/effects/drift_sparks/drift_sparks.tscn" id="7_sparks"]
+[ext_resource type="PackedScene" path="res://common/car/effects/tire_smoke/tire_smoke.tscn" id="8_smoke"]
+[ext_resource type="PackedScene" path="res://common/car/effects/wall_impact/wall_impact.tscn" id="9_impact"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4)
@@ -54,4 +56,10 @@ script = ExtResource("6_skid_marks")
 car = NodePath("..")
 
 [node name="DriftSparks" parent="." node_paths=PackedStringArray("car") instance=ExtResource("7_sparks")]
+car = NodePath("..")
+
+[node name="TireSmoke" parent="." node_paths=PackedStringArray("car") instance=ExtResource("8_smoke")]
+car = NodePath("..")
+
+[node name="WallImpact" parent="." node_paths=PackedStringArray("car") instance=ExtResource("9_impact")]
 car = NodePath("..")

@@ -44,6 +44,10 @@ signal drift_speed_updated(gained_speed: float)
 ## keeps the last spin's value after it ends.
 signal spin_updated(is_spinning: bool, half_turns: int)
 
+## Emitted when the car runs into a wall. [param impact_speed] is how fast it was
+## going straight into it, in m/s: low when grazing it, high when head-on.
+signal wall_hit(point: Vector3, normal: Vector3, impact_speed: float)
+
 ## Emitted when the car is placed somewhere else instead of driving there.
 signal teleported
 
@@ -104,6 +108,7 @@ signal teleported
 @export_group("Walls")
 ## Hitting a wall at less than this angle turns the car along it. Steeper hits stop it.
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var wall_glide_angle: float = deg_to_rad(45.0)
+@export var wall_min_impact: float = 2.0     ## Touching a wall slower than this, in m/s, is not a hit.
 @export var wall_turn_speed: float = 6.0     ## How fast the car lines up with the wall, in rad/s.
 
 @export_group("Misc")
@@ -467,8 +472,21 @@ func _move(delta: float) -> void:
 
 	var speed_after_collision := absf(velocity.dot(travel_direction))
 	if is_on_wall():
+		_report_wall_hit(new_velocity)
 		speed_after_collision = _hit_wall(travel_direction * signf(_speed))
 	_speed = signf(_speed) * minf(absf(_speed), speed_after_collision)
+
+
+func _report_wall_hit(velocity_before: Vector3) -> void:
+	var normal := get_wall_normal()
+	var impact_speed := -velocity_before.dot(normal)
+	if impact_speed < wall_min_impact:
+		return
+	var point := global_position
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_normal().is_equal_approx(normal):
+			point = get_slide_collision(i).get_position()
+	wall_hit.emit(point, normal, impact_speed)
 
 
 ## Soft hits turn the path along the wall and lose little speed. Hard ones keep

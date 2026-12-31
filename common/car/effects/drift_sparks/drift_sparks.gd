@@ -6,7 +6,7 @@ extends Node3D
 ## They travel with the car: left on the road, a fast car would only drop loose
 ## groups of them. Every [GPUParticles3D] child is one wheel. They share their materials.
 ##
-## Without textures the sparks are plain boxes. See the README to add art.
+## Without textures the sparks are drawn by a shader. See the README to add art.
 
 @export var car: PlayerCarController
 @export_range(0.0, 45.0, 1.0, "radians_as_degrees") var min_slip_angle: float = deg_to_rad(8.0)
@@ -14,7 +14,7 @@ extends Node3D
 @export var level_amounts: Array[float] = [0.3, 0.45, 0.6, 0.8, 1.0]
 
 @export_group("Art")
-## Empty = plain boxes. One texture = used by every level. Five = one per level, from 0 to 4.
+## Empty = drawn by a shader. One texture = used by every level. Five = one per level, from 0 to 4.
 @export var level_textures: Array[Texture2D] = []
 ## Paints the textures with the color of the level. Turn it off if they already have their colors.
 @export var tint_textures: bool = true
@@ -54,12 +54,7 @@ func _show_level(level: int) -> void:
 	for wheel in _wheels:
 		wheel.amount_ratio = level_amounts[level]
 		wheel.draw_pass_1 = textured_mesh if has_texture else plain_mesh
-		# Flat textures always face the camera. Both point where they fly.
-		wheel.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY if has_texture \
-				else GPUParticles3D.TRANSFORM_ALIGN_DISABLED
-		var process := wheel.process_material as ParticleProcessMaterial
-		process.particle_flag_align_y = not has_texture
-		process.color = color
+		(wheel.process_material as ParticleProcessMaterial).color = color
 
 
 ## Sparks already in the air don't follow the car to its new place.
