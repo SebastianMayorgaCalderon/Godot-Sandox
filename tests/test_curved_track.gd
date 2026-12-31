@@ -168,7 +168,9 @@ func _drive(drifts: bool) -> void:
 	commands.throttle = 1.0
 	commands.steer = clampf(error * 4.0, -1.0, 1.0)
 	var curve_ahead := absf(_get_error(ahead * 1.5))
-	commands.handbrake = drifts and _speed > 15.0 \
+	# To drift to the other side, it has to let go first.
+	var needs_other_side := _car.is_drifting() and commands.steer * _car.get_slip_angle() < 0.0 and absf(commands.steer) > 0.6
+	commands.handbrake = drifts and _speed > 15.0 and not needs_other_side \
 			and (curve_ahead > 0.2 or (_car.is_drifting() and curve_ahead > 0.08))
 
 

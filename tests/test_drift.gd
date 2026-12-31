@@ -10,13 +10,14 @@ func _run_tests() -> void:
 	var real_top_speed := _car.max_speed
 	_car.max_speed = RULES_TOP_SPEED
 	_car.drift_level_gains = [0.0, 0.0, 0.0, 0.0, 0.0] # Checked in test_drift_speed.gd.
+	await _test_skid_marks() # First, before the marks run out and start replacing old ones.
 	await _test_faces_and_travels_differently()
 	await _test_steering_tightens_and_opens()
 	await _test_release_grips_again()
 	await _test_needs_steering_and_speed()
 	await _test_breaks_loose_little_by_little()
-	await _test_straightens_by_itself()
-	await _test_swings_to_the_other_side()
+	await _test_never_straightens_while_drifting()
+	await _test_changing_sides_needs_a_release()
 	await _test_braking_ends_drift()
 	await _test_reset_ends_drift()
 	await _test_full_spin_keeps_travel_direction()
@@ -26,10 +27,10 @@ func _run_tests() -> void:
 	await _test_holding_second_pull_keeps_spinning()
 	await _test_when_it_does_not_spin()
 	await _test_handbrake_only_brakes_without_steering()
-	await _test_skid_marks()
 	await _test_spin_counter()
 	_car.max_speed = real_top_speed
 	await _test_zigzag_fits_in_lane()
+	await _test_steering_against_makes_drifts_longer()
 
 
 func _test_faces_and_travels_differently() -> void:
@@ -116,38 +117,53 @@ func _test_breaks_loose_little_by_little() -> void:
 	_check("a softer turn slides less", opened[0] < opened[1] * 0.6, opened)
 
 
-func _test_straightens_by_itself() -> void:
-	await _reach_top_speed()
-	_hold_drift(LEFT)
-	await _ticks(40)
-	_driver.commands.steer = 0.0
-	await _ticks(30)
-	_check("without steering it keeps sliding for a while", _car.is_drifting() and _car.get_slip_angle() > 0.5, rad_to_deg(_car.get_slip_angle()))
-	var seconds := await _seconds_until(func() -> bool: return not _car.is_drifting())
-	_check("until it grips again by itself", seconds > 0.7 and seconds < 2.5, seconds)
-	await _ticks(10)
-	_check("which is not a spin", not _car.is_spinning())
+func _test_never_straightens_while_drifting() -> void:
+	for side: float in [LEFT, RIGHT]:
+		for steer: float in [0.0, 0.5, -1.0]:
+			for opening_ticks: int in [15, 60]:
+				var label := "side %+d, stick to %+.1f after %d ticks:" % [side, steer * side, opening_ticks]
+				await _reach_top_speed()
+				_hold_drift(side)
+				await _ticks(opening_ticks)
+				_driver.commands.steer = steer * side
+				var narrowest := INF
+				var last := rad_to_deg(_car.get_slip_angle()) * side
+				var last_path := _car.get_travel_yaw()
+				var closed := 0.0
+				var turned_back := 0.0
+				var always_drifting := true
+				for i in 240:
+					await _ticks(1)
+					var slip := rad_to_deg(_car.get_slip_angle()) * side
+					closed = maxf(closed, last - slip)
+					narrowest = minf(narrowest, slip)
+					turned_back = maxf(turned_back, -angle_difference(last_path, _car.get_travel_yaw()) * side)
+					always_drifting = always_drifting and _car.is_drifting()
+					last = slip
+					last_path = _car.get_travel_yaw()
+				_check(label + " never closes in 4 s", always_drifting and closed < 0.01, [narrowest, last])
+				_check(label + " never curves to the other side", turned_back < 0.0001, turned_back)
+				_check(label + " slides 20 to 50 degrees", last > 19.0 and last < 51.0, last)
 
 
-func _test_swings_to_the_other_side() -> void:
+func _test_changing_sides_needs_a_release() -> void:
 	var drifts := {count = 0}
 	var on_chain := func(count: int, _progress: float, _left: float) -> void: drifts.count = count
 	_car.drift_chain_updated.connect(on_chain)
-	await _reach_top_speed()
-	_hold_drift(LEFT)
-	await _ticks(40)
-	_driver.commands.steer = RIGHT
-	var always_drifting := true
-	for i in 50:
-		await _ticks(1)
-		always_drifting = always_drifting and _car.is_drifting()
-	_check("steering against it swings to the other side", rad_to_deg(_car.get_slip_angle()) < -35.0, rad_to_deg(_car.get_slip_angle()))
-	_check("in the same drift", always_drifting and drifts.count == 1, drifts.count)
-	_driver.commands.handbrake = false
-	await _ticks(2)
-	_hold_drift(LEFT)
-	await _ticks(40)
-	_check("letting go and pulling again works too", _car.get_slip_angle() > 0.3 and drifts.count == 2, [rad_to_deg(_car.get_slip_angle()), drifts.count])
+	for pause: int in [2, 6, 18]:
+		await _reach_top_speed()
+		_hold_drift(LEFT)
+		await _ticks(60)
+		_driver.commands.steer = RIGHT
+		await _ticks(60)
+		_check("steering to the other side doesn't change sides", _car.get_slip_angle() > 0.3 and drifts.count == 1, rad_to_deg(_car.get_slip_angle()))
+		_driver.commands.handbrake = false
+		await _ticks(pause)
+		_check("letting go ends the drift", not _car.is_drifting())
+		_hold_drift(RIGHT)
+		var seconds := await _seconds_until(func() -> bool: return rad_to_deg(_car.get_slip_angle()) < -35.0)
+		_check("pulling %d ticks later drifts to the other side" % pause, seconds < 1.0, seconds)
+		_check("in the same chain", drifts.count == 2 and not _car.is_spinning(), drifts.count)
 	_car.drift_chain_updated.disconnect(on_chain)
 
 
@@ -286,7 +302,7 @@ func _test_when_it_does_not_spin() -> void:
 	await _let_go_briefly()
 	_hold_drift(RIGHT)
 	await _ticks(20)
-	_check("pulling to the other side switches the drift", not _car.is_spinning() and _car.get_slip_angle() < 0.0, rad_to_deg(_car.get_slip_angle()))
+	_check("pulling to the other side drifts there", not _car.is_spinning() and _car.get_slip_angle() < 0.0, rad_to_deg(_car.get_slip_angle()))
 
 	await _reach_top_speed()
 	_hold_drift(LEFT)
@@ -368,28 +384,58 @@ func _test_skid_marks() -> void:
 	_check("drifting leaves marks", marks.visible_instance_count > before + 80, marks.visible_instance_count - before)
 
 
-## One long drift, steering from side to side. Without gaining speed, to check only the path.
+## A chain of drifts, one on each side. Without gaining speed, to check only the path.
 func _test_zigzag_fits_in_lane() -> void:
 	_car.drift_level_times = []
-	for seconds: float in [0.4, 0.7, 1.0]:
+	for seconds: float in [0.4, 0.7]:
 		await _reach_top_speed()
 		var side := LEFT
 		var widest := 0.0
 		var start_z := _car.position.z
 		# The first swing is half as long, so the zigzag stays centered.
 		var ticks := roundi(seconds * 30.0)
-		var always_drifting := true
+		var spun := false
 		for i in 8:
+			_driver.commands.handbrake = false
+			_driver.commands.steer = side
+			await _ticks(3)
 			_hold_drift(side)
 			for tick in ticks:
 				await _ticks(1)
 				widest = maxf(widest, absf(_car.position.x))
-				always_drifting = always_drifting and (_car.is_drifting() or i == 0)
+				spun = spun or _car.is_spinning()
 			side = -side
 			ticks = roundi(seconds * 60.0)
 		_check("zigzag of %.1f s swings fits the 60 m lane" % seconds, widest < 30.0, widest)
 		_check("zigzag of %.1f s swings goes down the road" % seconds, start_z - _car.position.z > 120.0, start_z - _car.position.z)
-		_check("zigzag of %.1f s swings is one drift at full speed" % seconds, always_drifting and absf(_speed - _car.max_speed) < 0.01, _speed)
+		_check("zigzag of %.1f s swings never spins or loses speed" % seconds, not spun and absf(_speed - _car.max_speed) < 0.01, _speed)
+
+
+## Following a straight road, each drift lasts until the path points too far to its side.
+func _test_steering_against_makes_drifts_longer() -> void:
+	var longest: Array[float] = []
+	for steers_against: bool in [false, true]:
+		await _reach_top_speed()
+		var side := LEFT
+		var widest := 0.0
+		var duration := 0
+		var best := 0
+		for i in 900:
+			if _driver.commands.handbrake and _car.get_travel_yaw() * side > 0.3 + _car.position.x * side * 0.02:
+				side = -side
+				_driver.commands.handbrake = false
+				_driver.commands.steer = side
+				await _ticks(3)
+			var is_open := absf(_car.get_slip_angle()) > 0.35 and _car.get_slip_angle() * side > 0.0
+			_hold_drift(-side if steers_against and is_open else side)
+			await _ticks(1)
+			duration = duration + 1 if _car.is_drifting() and _car.get_slip_angle() * side > 0.0 else 0
+			best = maxi(best, duration)
+			widest = maxf(widest, absf(_car.position.x))
+		longest.append(best * TICK)
+		_check("15 s of zigzag fit the 60 m lane, steering against: %s" % steers_against, widest < 30.0, widest)
+	_check("steering against it makes each drift longer", longest[1] > longest[0] * 1.3, longest)
+	_check("but not endless", longest[1] < 4.0, longest[1])
 
 
 func _reach_top_speed() -> void:

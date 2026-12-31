@@ -82,18 +82,19 @@ signal teleported
 ## Widest the car slides, holding the stick all the way into the drift.
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var drift_angle: float = deg_to_rad(50.0)
 @export var drift_kick: float = 1.5          ## How much of the turn throws the rear out at the start.
-@export var drift_swing: float = 6.0         ## How fast steering opens, closes or switches the slide. Lower = heavier.
-@export var drift_straighten: float = 1.8    ## How fast the car straightens by itself without steering.
+## Narrowest it slides, even without steering. Steering into the drift opens it from here.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var drift_min_angle: float = deg_to_rad(20.0)
+@export var drift_swing: float = 6.0         ## How fast the slide opens. Lower = heavier.
 @export var drift_turn: float = 1.6          ## How fast the path curves at the widest angle, in rad/s.
 ## How much of that curve comes from the stick. The rest comes from the angle of the car.
-@export_range(0.0, 1.0, 0.05) var drift_steer_share: float = 0.3
-## Without much steering, the tires grip again when the car slides less than this.
-@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var drift_end_angle: float = deg_to_rad(8.0)
+@export_range(0.0, 1.0, 0.05) var drift_steer_share: float = 0.4
+## How much of the curve is left when steering against the drift. Always some, so nobody drifts in a straight line.
+@export_range(0.05, 1.0, 0.05) var drift_widest_turn: float = 0.4
 @export var drift_recovery_time: float = 0.4 ## Seconds the car takes to point along its path after a release.
 
 @export_group("Drift speed")
 ## Seconds of drift needed for each level, adding up the whole chain. Time spent spinning doesn't count.
-@export var drift_level_times: Array[float] = [1.0, 2.5, 5.0, 8.0]
+@export var drift_level_times: Array[float] = [1.5, 3.0, 5.5, 8.5]
 ## Speed gained while drifting, in km/h per second. The first value is for level 0.
 @export var drift_level_gains: Array[float] = [10.0, 12.0, 14.0, 16.0, 18.0]
 ## While accelerating, the speed gained is never lost.
@@ -134,7 +135,7 @@ var _speed: float = 0.0
 var _travel_yaw: float = 0.0       ## Direction of movement, in radians around Y.
 var _turn_rate: float = 0.0        ## How fast the path is turning now, in rad/s. + = left.
 var _drift_side: float = 0.0       ## Side the car faces: 1 = left, -1 = right, 0 = not drifting.
-var _slip_velocity: float = 0.0    ## How fast the slide is opening, in rad/s. + = left.
+var _slip_velocity: float = 0.0    ## How fast the slide is opening, in rad/s. + = opening.
 var _was_handbrake_pulled: bool = false
 var _drift_duration: float = 0.0
 var _chain_drifts: int = 0         ## Drifts in the current chain. 0 = no chain.
@@ -349,7 +350,7 @@ func _update_drift_state(commands: CarCommands, delta: float) -> void:
 
 	if is_drifting():
 		# A spin always finishes its turn, even after letting go.
-		var is_sliding := _is_spinning or (commands.handbrake and not _has_straightened(commands.steer))
+		var is_sliding := _is_spinning or commands.handbrake
 		if is_sliding and _speed >= drift_end_speed:
 			if not _is_spinning:
 				_drift_duration += delta
@@ -370,14 +371,10 @@ func _is_turning_enough(steer_input: float) -> bool:
 	return _turn_rate * signf(steer_input) >= _get_strongest_turn() * drift_min_turn
 
 
-func _has_straightened(steer_input: float) -> bool:
-	return absf(steer_input) <= drift_min_turn and absf(get_slip_angle()) < drift_end_angle
-
-
 ## The harder the car was turning, the more the rear steps out.
 func _start_drift() -> void:
 	_drift_side = signf(_turn_rate)
-	_slip_velocity = _turn_rate * drift_kick
+	_slip_velocity = absf(_turn_rate) * drift_kick
 	_drift_duration = 0.0
 	if _chain_drifts == 0:
 		_gained_speed = 0.0
@@ -402,27 +399,28 @@ func _end_drift() -> void:
 		_end_chain()
 
 
-## The stick swings the car, and the angle of the car curves the path. Steering
-## into the drift opens it, steering against it closes it and then swings the car
-## to the other side, and without steering it slowly straightens.
+## A drift belongs to one side until the handbrake is released. Steering into it
+## opens the slide and tightens the path. Steering against it only widens the
+## path: the car never straightens or changes sides while drifting.
 func _steer_drifting(steer_input: float, delta: float) -> void:
-	# A spring without bounce, so the car has to build up and lose its swing.
-	var slip := get_slip_angle()
-	var swing := lerpf(drift_straighten, drift_swing, absf(steer_input))
-	var pull := (steer_input * drift_angle - slip) * swing * swing
-	_slip_velocity += (pull - 2.0 * swing * _slip_velocity) * delta
+	# From here on, + is towards the side of the drift.
+	var steer_into := steer_input * _drift_side
+	var slip := get_slip_angle() * _drift_side
+	var target := clampf(maxf(slip, steer_into * drift_angle), drift_min_angle, drift_angle)
+	# A spring without bounce, so the car has to build up its swing.
+	var pull := (target - slip) * drift_swing * drift_swing
+	_slip_velocity += (pull - 2.0 * drift_swing * _slip_velocity) * delta
 	slip += _slip_velocity * delta
-	if not is_zero_approx(slip):
-		_drift_side = signf(slip)
 
-	var turn := lerpf(slip / drift_angle, steer_input, drift_steer_share) * drift_turn
-	_turn_towards(turn, delta)
+	var opening := maxf(slip / drift_angle, 0.0)
+	var turn := maxf(lerpf(opening, steer_into, drift_steer_share), opening * drift_widest_turn) * drift_turn
+	_turn_towards(turn * _drift_side, delta)
 	_travel_yaw = wrapf(_travel_yaw + _turn_rate * delta, -PI, PI)
-	global_rotation.y = _travel_yaw + slip
+	global_rotation.y = _travel_yaw + slip * _drift_side
 
 
 ## Pulling the handbrake again before the tires grip spins the car. Steering to
-## the other side switches the drift instead.
+## the other side starts a drift to that side instead.
 func _can_spin(steer_input: float) -> bool:
 	var slip := get_slip_angle()
 	var is_still_sliding := absf(slip) >= spin_min_slip

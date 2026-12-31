@@ -16,7 +16,7 @@ extends Control
 @export_group("Banked points")
 @export var flight_sizes: Array[int] = [24, 32, 40, 54, 76]
 ## Seconds the points stay by the car before flying.
-@export var hold_times: Array[float] = [0.1, 0.15, 0.25, 0.4, 0.6]
+@export var hold_times: Array[float] = [0.6, 0.65, 0.75, 0.9, 1.1]
 @export var flight_time: float = 0.4
 @export var total_pops: Array[float] = [0.05, 0.15, 0.25, 0.4, 0.7]
 @export var count_response: float = 10.0     ## Higher = the total counts up faster.
@@ -45,6 +45,7 @@ var _at_risk_pop: float = 0.0      ## Extra size, going back to 0.
 var _total_pop: float = 0.0
 var _time: float = 0.0
 var _flash_tween: Tween
+var _send_waiting: Callable        ## Sends the points still waiting by the car.
 
 @onready var _at_risk: Control = %AtRisk
 @onready var _points_label: Label = %PointsLabel
@@ -87,17 +88,19 @@ func bank(at_risk: float, multiplier: int, earned: int) -> void:
 	_last_points_label.text = "%s x %d = +%s" % [format_points(roundi(at_risk)), multiplier, format_points(earned)]
 	_in_flight += earned
 
+	# Two drifts in a row would be on top of each other.
+	if _send_waiting.is_valid():
+		_send_waiting.call()
+
 	var label := _add_flying_label("+%s" % format_points(earned), _pick(flight_sizes), DriftPalette.get_level_color(level))
-	var target := _total_label.global_position + _total_label.size * Vector2(1.0, 0.5) - label.size * Vector2(0.75, 0.5)
 	var tween := label.create_tween()
 	tween.tween_property(label, "scale", Vector2.ONE, 0.2).from(Vector2.ONE * 0.4) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# Out of the way, because the next drift may already be earning there.
 	tween.parallel().tween_property(label, "position:y", _at_risk.position.y - label.size.y * 0.95, 0.2)
 	tween.tween_interval(_pick(hold_times))
-	tween.tween_property(label, "global_position", target, flight_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(label, "scale", Vector2.ONE * 0.5, flight_time).set_ease(Tween.EASE_IN)
-	tween.tween_callback(_on_points_arrived.bind(label, earned, _pick(total_pops)))
+	_send_waiting = _fly_to_total.bind(label, tween, earned, _pick(total_pops))
+	tween.tween_callback(_send_waiting)
 	if _is_last_level():
 		_show_flash()
 
@@ -132,6 +135,16 @@ func _count_total(delta: float) -> void:
 	_total_label.text = format_points(roundi(_shown_total))
 
 
+func _fly_to_total(label: Label, waiting: Tween, earned: int, pop: float) -> void:
+	_send_waiting = Callable()
+	waiting.kill()
+	var target := _total_label.global_position + _total_label.size * Vector2(1.0, 0.5) - label.size * Vector2(0.75, 0.5)
+	var tween := label.create_tween()
+	tween.tween_property(label, "global_position", target, flight_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(label, "scale", Vector2.ONE * 0.5, flight_time).set_ease(Tween.EASE_IN)
+	tween.tween_callback(_on_points_arrived.bind(label, earned, pop))
+
+
 func _on_points_arrived(label: Label, earned: int, pop: float) -> void:
 	label.queue_free()
 	_in_flight -= earned
@@ -163,6 +176,7 @@ func _show_flash() -> void:
 func _clear() -> void:
 	for label in _flying.get_children():
 		label.queue_free()
+	_send_waiting = Callable()
 	_in_flight = 0
 	_shown_total = 0.0
 	_last_points_label.text = ""

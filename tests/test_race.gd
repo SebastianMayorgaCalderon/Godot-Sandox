@@ -21,7 +21,7 @@ func _run_tests() -> void:
 
 func _race_zigzags(straight_seconds: float) -> void:
 	# Human-like zigzags: how long it lets go of the handbrake each time it switches sides.
-	for style: Array in [["one long drift", 0.0], ["lets go for a moment", 0.1], ["slow hands", 0.3], ["breaks the chain", 0.8]]:
+	for style: Array in [["lets go for a moment", 0.1], ["slow hands", 0.3], ["breaks the chain", 0.8]]:
 		var driver := Zigzag.new(self, style[1])
 		var result := await _race(driver.drive)
 		print("info  %s: %.1f s, top %d km/h, %.1f m from the center" % [style[0], result.seconds, result.top * 3.6, result.widest])

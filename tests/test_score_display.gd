@@ -20,7 +20,7 @@ func _run_tests() -> void:
 func _test_grows_with_level() -> void:
 	print("\nGrows with the level")
 	var last := 0
-	for case: Array in [[0.5, 0], [1.5, 1], [3.0, 2], [5.5, 3], [8.5, 4]]:
+	for case: Array in [[0.5, 0], [2.0, 1], [3.5, 2], [6.0, 3], [9.0, 4]]:
 		await _drift_for(case[0])
 		var multiplier := _find("MultiplierLabel") as Label
 		var font_size := multiplier.get_theme_font_size("font_size")
@@ -34,13 +34,17 @@ func _test_grows_with_level() -> void:
 
 func _test_points_fly_to_the_total() -> void:
 	print("\nFlying points")
-	await _drift_for(3.0)
+	await _drift_for(3.5)
 	_let_go()
 	await _ticks(4)
 	var flying := _get_flying()
 	_check("letting go sends them flying", flying.size() == 1 and flying[0].text == "+" + ScoreDisplay.format_points(_score.get_total()), flying.size())
 	_check("they start next to the car", flying[0].get_global_rect().get_center().distance_to((_find("AtRisk") as Control).get_global_rect().get_center()) < 160.0)
 	_check("the total waits for them", _get_text("TotalLabel") == "0", _get_text("TotalLabel"))
+	await _ticks(18) # Moving out of the way.
+	var start := (flying[0] as Label).get_global_rect().get_center()
+	await _ticks(18)
+	_check("they stay by the car for more than half a second", _get_flying().size() == 1 and (_get_flying()[0] as Label).get_global_rect().get_center().distance_to(start) < 2.0 and _get_text("TotalLabel") == "0")
 	var closest := INF
 	var total := _find("TotalLabel") as Label
 	while not _get_flying().is_empty():
@@ -54,7 +58,7 @@ func _test_points_fly_to_the_total() -> void:
 func _test_last_level_is_bigger() -> void:
 	print("\nX20")
 	var flash := _find("Flash") as ColorRect
-	for case: Array in [[5.5, false], [8.5, true]]:
+	for case: Array in [[6.0, false], [9.0, true]]:
 		await _drift_for(case[0])
 		_let_go()
 		await _ticks(4)
@@ -66,14 +70,17 @@ func _test_last_level_is_bigger() -> void:
 
 func _test_two_flights() -> void:
 	print("\nTwo drifts in a row")
-	await _drift_for(8.5)
+	await _drift_for(9.0)
 	_let_go()
 	await _ticks(6)
 	_pull(RIGHT)
 	await _ticks(12)
 	_let_go()
 	await _ticks(4)
-	_check("both fly at the same time", _get_flying().size() == 2, _get_flying().size())
+	var both := _get_flying()
+	_check("both fly at the same time", both.size() == 2, both.size())
+	await _ticks(12)
+	_check("the first one makes room for the second", not both[0].get_global_rect().intersects(both[1].get_global_rect()))
 	await _ticks(10)
 	_pull(LEFT)
 	await _ticks(8)

@@ -15,6 +15,8 @@ func _run_tests() -> void:
 	_car.drift_chain_updated.connect(func(drifts: int, progress: float, redrift_left: float) -> void:
 		_chain = {drifts = drifts, progress = progress, redrift_left = redrift_left})
 	_car.max_speed = RULES_TOP_SPEED
+	await _test_real_level_times()
+	_car.drift_level_times = RULES_LEVEL_TIMES.duplicate()
 	await _test_every_level()
 	# The same gain on every level, so the rest is easy to measure.
 	_car.drift_level_gains = [10.0, 10.0, 10.0, 10.0, 10.0]
@@ -31,6 +33,12 @@ func _run_tests() -> void:
 	_car.keep_extra_speed = false
 	await _test_extra_speed_fades()
 	await _test_drift_stops_the_fade()
+
+
+func _test_real_level_times() -> void:
+	for case: Array in [[1.4, 0], [1.6, 1], [2.9, 1], [3.1, 2], [5.4, 2], [5.6, 3], [8.4, 3], [8.6, 4]]:
+		await _drift_for(case[0])
+		_check("in the game, %.1f s is level %d" % case, _car.get_drift_level() == case[1], _car.get_drift_level())
 
 
 func _test_every_level() -> void:

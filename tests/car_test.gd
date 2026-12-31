@@ -5,6 +5,8 @@ const ScriptedCarInput := preload("res://tests/scripted_car_input.gd")
 const TICK := 1.0 / 60.0
 ## 144 km/h. Tests about rules use it, so tuning the car's max_speed doesn't break them.
 const RULES_TOP_SPEED := 40.0
+## The same for the seconds needed for each drift level.
+const RULES_LEVEL_TIMES: Array[float] = [1.0, 2.5, 5.0, 8.0]
 
 var _track: TestTrack
 var _car: PlayerCarController

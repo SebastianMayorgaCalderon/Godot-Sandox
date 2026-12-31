@@ -26,9 +26,10 @@ than driving straight. No score, rivals or crash penalties yet.
 - The car opens little by little, up to 50 degrees in about a second. It never snaps to an angle.
 - **The angle of the car is what curves the path**, so the stick controls the slide:
   - **Into the drift:** opens it, and the curve gets tighter.
-  - **No steering:** the car slowly straightens and grips again in about 2 seconds, which ends the drift.
-  - **Against it:** closes it and, if held, swings the car to the other side. It is still the same drift, so points and level keep growing.
-- Long drifts on a straight are zigzags: steer from side to side without letting go.
+  - **No steering:** the car holds its angle and keeps curving.
+  - **Against it:** holds its angle too, but the curve gets much wider. It never becomes a straight line, or a single drift could last forever.
+- **The car never straightens or changes sides while drifting.** Letting go of the handbrake is the only way to end the drift. To drift to the other side, let go, steer there and pull again. Doing it in time keeps the chain.
+- Long chains on a straight are zigzags, with a new drift on each side.
 - Drifting never costs speed by itself, even with the handbrake pulled.
 - The car **faces** one way and **travels** another. The two must be fully independent, so the car can spin.
 - The drift pushes the car sideways. On a straight, the player runs out of road and has to swing to the other side.
@@ -39,7 +40,7 @@ than driving straight. No score, rivals or crash penalties yet.
 Physics only. Points, levels and bad landings come in v5.
 
 - Let go and pull the handbrake again **while the car is still sliding** (about 0.3 seconds), at 100 km/h or more.
-- Steering to the other side switches the drift instead. Slower than 100 km/h, a turn starts a new drift instead.
+- Steering to the other side starts a drift to that side instead. Slower than 100 km/h, a turn starts a new drift instead.
 - The car spins towards the drift side and keeps sliding straight, with no steering and no speed lost.
 - How long the second pull lasts decides where it lands:
   - **Short** (up to about 0.5 seconds): half a turn. The car ends up backwards and keeps rolling the same way.
@@ -57,10 +58,10 @@ into walls.
 | Level | Hold time | Speed gained while drifting |
 |---|---|---|
 | 0 | - | +10 km/h every second |
-| 1 | 1 s | +12 km/h every second |
-| 2 | 2.5 s | +14 km/h every second |
-| 3 | 5 s | +16 km/h every second |
-| 4 | 8 s | +18 km/h every second |
+| 1 | 1.5 s | +12 km/h every second |
+| 2 | 3 s | +14 km/h every second |
+| 3 | 5.5 s | +16 km/h every second |
+| 4 | 8.5 s | +18 km/h every second |
 
 - It needs the throttle.
 - **Release:** the car keeps its path and speed, and turns to point along that path in 0.4 seconds. It never shoots off to where it was facing.

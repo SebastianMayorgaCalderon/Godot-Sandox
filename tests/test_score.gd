@@ -14,6 +14,7 @@ func _run_tests() -> void:
 	_score = _car.score
 	_score.points_banked.connect(func(_at_risk: float, _multiplier: int, earned: int) -> void: _banked.append(earned))
 	_score.points_lost.connect(func(at_risk: float) -> void: _lost.append(at_risk))
+	_car.drift_level_times = RULES_LEVEL_TIMES.duplicate()
 	# A steady speed, so the points are easy to calculate.
 	_car.drift_level_gains = [0.0, 0.0, 0.0, 0.0, 0.0]
 	await _test_points_follow_speed()

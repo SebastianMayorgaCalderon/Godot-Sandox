@@ -9,6 +9,7 @@ var _sparks: Array[Node]
 
 
 func _run_tests() -> void:
+	_car.drift_level_times = RULES_LEVEL_TIMES.duplicate()
 	_camera = _car.get_node("Camera3D")
 	_sparks = _car.get_node("DriftSparks").get_children()
 	await _test_view_opens_with_speed()
