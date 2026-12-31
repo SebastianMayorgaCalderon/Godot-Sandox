@@ -76,9 +76,10 @@ less time to react.
 | Accelerate | Right trigger | W |
 | Brake / reverse | Left trigger | S |
 | Steer | Left stick | A / D |
-| Handbrake: drift, spin, brake | Bottom face button (Cross on PlayStation, A on Xbox, B on Nintendo) | Space |
+| Handbrake: drift, spin, brake | Left bumper (L1 on PlayStation, LB on Xbox, L on Nintendo) | Space |
 
-The other three face buttons stay free for combos (v5). Both bumpers are free.
+The right thumb stays free, so the face buttons can be used for resets (v3) and
+combos (v5) while drifting.
 
 The handbrake is not on Shift because players tap it constantly, and pressing Shift
 five times in a row opens the Sticky Keys window on Windows.

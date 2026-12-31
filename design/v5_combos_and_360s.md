@@ -12,10 +12,6 @@ While drifting, a random sequence of 3 or 4 buttons appears near the car.
 | Top | Triangle | Y | X | K |
 | Right | Circle | B | A | L |
 
-**To solve before building this:** on a gamepad, the right thumb is already
-holding the handbrake on the bottom face button, so it can't press these
-three. Options: use the D-pad, or also allow the handbrake on a bumper.
-
 | Result | Effect |
 |---|---|
 | Completed | Drift level goes **up by one right away** (X3 to X9) |
