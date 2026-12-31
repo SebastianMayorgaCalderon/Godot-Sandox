@@ -27,6 +27,7 @@ and this file documents it.
 | `_on_drift_level_changed(level: int) -> void` | Car's `drift_level_changed` signal | Optional (default does nothing) | Display the drift level. Back to 0 when the chain ends. |
 | `_on_boost_released(level: int, added_speed: float) -> void` | Car's `boost_released` signal | Optional (default does nothing) | Show the boost. Speed in m/s. |
 | `_on_drift_chain_updated(drifts: int, level_progress: float, redrift_left: float) -> void` | Car's `drift_chain_updated` signal, every physics frame | Optional (default does nothing) | Display the chain. `drifts` is 0 without a chain. Progress to the next level goes from 0 to 1. The re-drift timer goes from 1 to 0 between drifts. |
+| `_on_spin_updated(is_spinning: bool, half_turns: int) -> void` | Car's `spin_updated` signal, every physics frame | Optional (default does nothing) | Display the spin counter. Each half turn is 180°. Keeps the last spin's value after it ends. |
 
 ### Car signals the HUD listens to
 
@@ -38,12 +39,13 @@ and this file documents it.
 | `drift_level_changed(level: int)` | `_on_drift_level_changed` |
 | `boost_released(level: int, added_speed: float)` | `_on_boost_released` |
 | `drift_chain_updated(drifts: int, level_progress: float, redrift_left: float)` | `_on_drift_chain_updated` |
+| `spin_updated(is_spinning: bool, half_turns: int)` | `_on_spin_updated` |
 
 ## Implementations
 
 | Scene | Shows |
 |---|---|
-| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the last boost, and the controls. Default for `player_car.tscn`. |
+| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the last boost, the spin counter, and the controls. Default for `player_car.tscn`. |
 
 ## Shared pieces
 

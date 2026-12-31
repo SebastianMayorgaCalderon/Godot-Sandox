@@ -39,6 +39,10 @@ signal drift_chain_updated(drifts: int, level_progress: float, redrift_left: flo
 ## Emitted when a boost starts pushing the car. [param added_speed] is in m/s.
 signal boost_released(level: int, added_speed: float)
 
+## Emitted every physics frame. [param half_turns] counts the current spin and
+## keeps the last spin's value after it ends.
+signal spin_updated(is_spinning: bool, half_turns: int)
+
 ## Emitted when the car is placed somewhere else instead of driving there.
 signal teleported
 
@@ -112,6 +116,7 @@ var _boost_rate: float = 0.0       ## m/s added per second.
 var _is_spinning: bool = false
 var _spin_velocity: float = 0.0    ## Current rotation, in rad/s towards the drift side.
 var _spin_angle: float = 0.0       ## Like the slip angle, but keeps counting past 180 degrees.
+var _spin_half_turns: int = 0      ## Half turns completed in the last spin.
 var _spin_landing: float = INF     ## Spin angle where it will settle. INF while the handbrake is pulled.
 
 
@@ -137,6 +142,7 @@ func _physics_process(delta: float) -> void:
 	commands_applied.emit(commands)
 	drift_updated.emit(is_drifting(), get_slip_angle(), _drift_duration)
 	_report_drift_chain()
+	spin_updated.emit(_is_spinning, _spin_half_turns)
 	if _speed != previous_speed:
 		speed_changed.emit(_speed)
 
@@ -150,6 +156,7 @@ func reset_to(target: Transform3D) -> void:
 	_drift_side = 0.0
 	_drift_duration = 0.0
 	_is_spinning = false
+	_spin_half_turns = 0
 	_boost_left = 0.0
 	_end_chain()
 	speed_changed.emit(_speed)
@@ -365,6 +372,7 @@ func _start_spin() -> void:
 	_spin_velocity = 0.0
 	_spin_angle = absf(get_slip_angle())
 	_spin_landing = INF
+	_spin_half_turns = 0
 
 
 ## The car rotates freely while it keeps sliding in a straight line.
@@ -389,6 +397,7 @@ func _rotate_spinning(commands: CarCommands, delta: float) -> void:
 	var has_landed := absf(_spin_landing - _spin_angle) < SPIN_LANDING_MARGIN
 	if has_landed:
 		_spin_angle = _spin_landing
+	_spin_half_turns = maxi(_spin_half_turns, floori(_spin_angle / PI))
 	global_rotation.y = _travel_yaw + _spin_angle * _drift_side
 	if has_landed:
 		_end_drift()

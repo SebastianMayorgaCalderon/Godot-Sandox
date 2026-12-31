@@ -20,6 +20,7 @@ func bind_to_car(car: PlayerCarController) -> void:
 	car.drift_level_changed.connect(_on_drift_level_changed)
 	car.drift_chain_updated.connect(_on_drift_chain_updated)
 	car.boost_released.connect(_on_boost_released)
+	car.spin_updated.connect(_on_spin_updated)
 
 
 ## Override to display speed. [param speed_mps] is signed:
@@ -55,4 +56,10 @@ func _on_drift_chain_updated(_drifts: int, _level_progress: float, _redrift_left
 
 ## Override to celebrate a boost. [param added_speed] is in m/s.
 func _on_boost_released(_level: int, _added_speed: float) -> void:
+	pass
+
+
+## Override to display how much the car has spun. Called every physics frame.
+## [param half_turns] keeps the last spin's value after it ends.
+func _on_spin_updated(_is_spinning: bool, _half_turns: int) -> void:
 	pass

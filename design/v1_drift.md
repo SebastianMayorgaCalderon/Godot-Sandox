@@ -31,6 +31,7 @@ Physics only. Points, levels and bad landings come in v5.
 - How long the second pull lasts decides where it lands:
   - **Short** (up to about 0.5 seconds): half a turn. The car ends up backwards and keeps rolling the same way.
   - **Longer:** a full turn, facing forward. Holding it keeps spinning, and letting go settles on the next half or full turn.
+- A counter shows the turn as it grows: 180°, 360°, 540°... It starts from 0 on every spin.
 - Rolling backwards, the throttle brakes and then drives off the other way. With no throttle, the car slowly loses speed.
 - While rolling backwards the camera keeps looking down the road. It turns around once the car slows down to reverse speed.
 

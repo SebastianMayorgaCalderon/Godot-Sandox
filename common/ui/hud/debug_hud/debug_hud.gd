@@ -4,12 +4,20 @@ extends CarHud
 
 const MS_TO_KMH := 3.6
 
+var _shown_half_turns: int = 0
+
 @onready var _speed_label: Label = %SpeedLabel
 @onready var _commands_label: Label = %CommandsLabel
 @onready var _drift_label: Label = %DriftLabel
 @onready var _chain_label: Label = %ChainLabel
 @onready var _drift_ring: DriftRing = %DriftRing
 @onready var _boost_label: Label = %BoostLabel
+@onready var _spin_label: Label = %SpinLabel
+@onready var _spin_hide_timer: Timer = %SpinHideTimer
+
+
+func _ready() -> void:
+	_spin_hide_timer.timeout.connect(_spin_label.hide)
 
 
 func _on_speed_changed(speed_mps: float) -> void:
@@ -45,6 +53,16 @@ func _on_drift_chain_updated(drifts: int, level_progress: float, redrift_left: f
 
 func _on_boost_released(level: int, added_speed: float) -> void:
 	_boost_label.text = "Último boost: +%d km/h (nivel %d)" % [roundi(added_speed * MS_TO_KMH), level]
+
+
+## The counter stays on screen for a moment after the spin ends.
+func _on_spin_updated(is_spinning: bool, half_turns: int) -> void:
+	if is_spinning:
+		_spin_hide_timer.start()
+	if half_turns != _shown_half_turns:
+		_shown_half_turns = half_turns
+		_spin_label.text = "%d°" % (half_turns * 180)
+		_spin_label.visible = half_turns > 0
 
 
 func _format_steer(steer: float) -> String:

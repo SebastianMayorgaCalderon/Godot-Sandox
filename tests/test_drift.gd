@@ -22,6 +22,7 @@ func _run_tests() -> void:
 	await _test_when_it_does_not_spin()
 	await _test_handbrake_only_brakes_without_steering()
 	await _test_skid_marks()
+	await _test_spin_counter()
 	await _test_zigzag_fits_in_lane()
 
 
@@ -287,6 +288,21 @@ func _spin(held_ticks: int) -> Dictionary:
 		turned += step
 		biggest_step = maxf(biggest_step, absf(rad_to_deg(step)))
 	return {turned = turned, biggest_step = biggest_step, seconds = ticks * TICK}
+
+
+func _test_spin_counter() -> void:
+	var label: Label = _car.find_child("SpinLabel", true, false)
+	var spin := {turns = -1}
+	_car.spin_updated.connect(func(_is_spinning: bool, half_turns: int) -> void: spin.turns = half_turns)
+	await _reach_top_speed()
+	_check("no counter without a spin", spin.turns == 0 and not label.visible)
+	for side: float in [LEFT, RIGHT]:
+		for case: Array in [[5, "180°"], [45, "360°"], [70, "540°"], [90, "720°"]]:
+			await _start_spin(side, case[0])
+			await _ticks(2)
+			_check("side %+d, %d ticks counts %s" % [side, case[0], case[1]], label.visible and label.text == case[1], label.text)
+	await _ticks(100)
+	_check("the counter hides after a moment", not label.visible)
 
 
 func _test_skid_marks() -> void:
