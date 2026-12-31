@@ -48,7 +48,7 @@ current speed.
 | 4 | 8 s | +12 km/h |
 
 The boost arrives in 0.1 seconds. Every boost also starts with a **kick** of
-+40 km/h that fades away in 0.5 seconds. Kicks never add up, so they make the
++80 km/h that fades away in 1.5 seconds. Kicks never add up, so they make the
 release feel strong without making the chain faster and faster.
 
 - Boosts are small because they add up on every release: a good zigzag reaches about 450 km/h in 3 km.
@@ -69,6 +69,9 @@ less time to react.
 - A chained drift must be held at least 0.5 s to give its boost.
 
 ## Losing speed
+
+**Experiment, not decided yet:** `keep_extra_speed` is on, so while accelerating
+the kick and the extra speed never fade. Turn it off to play with the rules below.
 
 - Driving straight tops out at 144 km/h, the car's current `max_speed`.
 - With no new drift 0.4 seconds after a release, the chain ends: the level goes back to 0 and extra speed fades by 15 km/h every second, down to 144.

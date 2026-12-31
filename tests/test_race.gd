@@ -13,13 +13,20 @@ func _run_tests() -> void:
 	var straight := await _race(func() -> void: pass)
 	_check("straight takes about 76 s", absf(straight.seconds - 76.0) < 1.5, straight.seconds)
 
+	for keeps_speed: bool in [false, true]:
+		_car.keep_extra_speed = keeps_speed
+		print("\nkeep_extra_speed = %s" % keeps_speed)
+		await _race_zigzags(straight.seconds)
+
+
+func _race_zigzags(straight_seconds: float) -> void:
 	# Human-like zigzags: how long each drift lasts, and the pause between them.
 	for style: Array in [["perfect", 0.7, 0.1], ["good", 1.0, 0.25], ["slow", 1.5, 0.35], ["breaks the chain", 1.5, 0.8]]:
 		var driver := Zigzag.new(self, style[1], style[2])
 		var result := await _race(driver.drive)
 		print("info  %s: %.1f s, top %d km/h, %.1f m from the center" % [style[0], result.seconds, result.top * 3.6, result.widest])
 		if style[0] != "breaks the chain":
-			_check("%s zigzag clearly beats driving straight" % style[0], result.seconds < straight.seconds * 0.9, straight.seconds - result.seconds)
+			_check("%s zigzag clearly beats driving straight" % style[0], result.seconds < straight_seconds * 0.9, straight_seconds - result.seconds)
 
 
 func _race(drive: Callable) -> Dictionary:

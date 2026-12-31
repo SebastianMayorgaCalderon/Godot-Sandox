@@ -15,8 +15,8 @@ func _run_tests() -> void:
 	_car.drift_chain_updated.connect(func(drifts: int, progress: float, redrift_left: float) -> void:
 		_chain = {drifts = drifts, progress = progress, redrift_left = redrift_left})
 	# The kick is checked on its own, so it doesn't hide the real boost.
-	var kick := _car.boost_kick
 	_car.boost_kick = 0.0
+	_car.keep_extra_speed = false
 	await _test_every_level()
 	# Bigger boosts than the real ones, so the rest is easy to measure.
 	_car.drift_level_boosts = [10.0, 20.0, 35.0, 50.0]
@@ -33,8 +33,11 @@ func _run_tests() -> void:
 	await _test_half_turn_ends_chain()
 	await _test_braking_and_reset()
 	await _test_hud_ring()
-	_car.boost_kick = kick
+	_car.boost_kick = 40.0
+	_car.boost_kick_time = 0.5
 	await _test_kick()
+	_car.keep_extra_speed = true
+	await _test_keeping_extra_speed()
 
 
 func _test_every_level() -> void:
@@ -249,6 +252,21 @@ func _test_kick() -> void:
 	_let_go()
 	await _ticks(3)
 	_check("no kick without a boost", absf(_speed * KMH - 144.0) < 0.1, _speed * KMH)
+
+
+func _test_keeping_extra_speed() -> void:
+	await _drift_for(1.1)
+	_let_go()
+	await _ticks(600)
+	_check("while accelerating nothing fades: 144 + 10 + 40", absf(_speed * KMH - 194.0) < 0.5, _speed * KMH)
+	_pull(RIGHT)
+	await _ticks(70)
+	_let_go()
+	await _ticks(60)
+	_check("another boost renews the kick instead of adding it", absf(_speed * KMH - 204.0) < 0.5, _speed * KMH)
+	_driver.commands.throttle = 0.0
+	await _seconds_until(func() -> bool: return is_zero_approx(_speed))
+	_check("without throttle it still coasts to a stop", is_zero_approx(_speed), _speed)
 
 
 func _test_hud_ring() -> void:

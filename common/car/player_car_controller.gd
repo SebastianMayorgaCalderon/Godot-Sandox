@@ -81,8 +81,10 @@ signal teleported
 ## Speed added by each level, in km/h. Needs one value per level.
 @export var drift_level_boosts: Array[float] = [3.0, 5.0, 8.0, 12.0]
 @export var boost_time: float = 0.1          ## Seconds a boost takes to arrive.
-@export var boost_kick: float = 40.0         ## Extra km/h that every boost starts with. It never adds up.
-@export var boost_kick_time: float = 0.5     ## Seconds the kick takes to fade away.
+@export var boost_kick: float = 80.0         ## Extra km/h that every boost starts with. It never adds up.
+@export var boost_kick_time: float = 1.5     ## Seconds the kick takes to fade away.
+## Experiment: while accelerating, the kick and the extra speed never fade.
+@export var keep_extra_speed: bool = true
 @export var boost_min_drift: float = 0.5     ## Drifts shorter than this give no boost, even in a chain.
 @export var redrift_time: float = 0.4        ## Re-drift timer: seconds to start another drift and keep the level.
 @export var extra_speed_fade: float = 15.0   ## km/h lost per second after a chain, down to max_speed.
@@ -256,7 +258,7 @@ func _update_speed(commands: CarCommands, delta: float) -> void:
 ## Speed above [member max_speed] lasts as long as the chain, and always until
 ## the last boost has fully arrived.
 func _is_extra_speed_fading() -> bool:
-	return _chain_drifts == 0 and _boost_left <= 0.0
+	return not keep_extra_speed and _chain_drifts == 0 and _boost_left <= 0.0
 
 
 ## Moves speed towards [param target_speed]. If the car is currently going
@@ -280,7 +282,9 @@ func _update_boost(commands: CarCommands, delta: float) -> void:
 	var added := minf(_boost_left, _boost_rate * delta)
 	_speed += added
 	_boost_left -= added
-	_kick_speed = move_toward(_kick_speed, 0.0, boost_kick * KMH_TO_MPS / boost_kick_time * delta)
+	var is_accelerating := commands.throttle > 0.0
+	if not (keep_extra_speed and is_accelerating):
+		_kick_speed = move_toward(_kick_speed, 0.0, boost_kick * KMH_TO_MPS / boost_kick_time * delta)
 
 
 func _release_boost() -> void:
