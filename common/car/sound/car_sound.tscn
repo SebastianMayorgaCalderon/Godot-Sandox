@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://common/car/sound/car_sound.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://common/car/sound/engine_low.wav" id="2_engine_low"]
+[ext_resource type="AudioStream" path="res://common/car/sound/engine_high.wav" id="3_engine_high"]
+[ext_resource type="AudioStream" path="res://common/car/sound/wind.wav" id="4_wind"]
+[ext_resource type="AudioStream" path="res://common/car/sound/tires.wav" id="5_tires"]
+[ext_resource type="AudioStream" path="res://common/car/sound/level_up.wav" id="6_level_up"]
+[ext_resource type="AudioStream" path="res://common/car/sound/release.wav" id="7_release"]
+[ext_resource type="AudioStream" path="res://common/car/sound/wall_hit.wav" id="8_wall_hit"]
+
+[node name="CarSound" type="Node"]
+script = ExtResource("1_script")
+
+[node name="EngineLow" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_engine_low")
+volume_db = -9.0
+bus = &"Effects"
+
+[node name="EngineHigh" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_engine_high")
+volume_db = -13.0
+bus = &"Effects"
+
+[node name="Wind" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_wind")
+volume_db = -9.0
+bus = &"Effects"
+
+[node name="Tires" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_tires")
+volume_db = -11.0
+bus = &"Effects"
+
+[node name="LevelUp" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_level_up")
+volume_db = -9.0
+bus = &"Effects"
+
+[node name="Release" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_release")
+volume_db = -10.0
+bus = &"Effects"
+
+[node name="WallHit" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_wall_hit")
+volume_db = -3.0
+bus = &"Effects"

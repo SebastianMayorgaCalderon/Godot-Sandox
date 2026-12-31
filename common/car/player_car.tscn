@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://common/car/effects/drift_sparks/drift_sparks.tscn" id="7_sparks"]
 [ext_resource type="PackedScene" path="res://common/car/effects/tire_smoke/tire_smoke.tscn" id="8_smoke"]
 [ext_resource type="PackedScene" path="res://common/car/effects/wall_impact/wall_impact.tscn" id="9_impact"]
+[ext_resource type="PackedScene" path="res://common/car/sound/car_sound.tscn" id="10_sound"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4.8)
@@ -62,4 +63,7 @@ car = NodePath("..")
 car = NodePath("..")
 
 [node name="WallImpact" parent="." node_paths=PackedStringArray("car") instance=ExtResource("9_impact")]
+car = NodePath("..")
+
+[node name="CarSound" parent="." node_paths=PackedStringArray("car") instance=ExtResource("10_sound")]
 car = NodePath("..")

@@ -18,6 +18,9 @@ var _failures := 0
 func _initialize() -> void:
 	await _load_track()
 	await _run_tests()
+	if is_instance_valid(_track):
+		_track.free() # Looping sounds still playing would be reported as leaks.
+		await _ticks(5)
 	print("\n%s" % ("ALL PASSED" if _failures == 0 else "%d FAILED" % _failures))
 	quit(_failures)
 

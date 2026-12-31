@@ -99,7 +99,15 @@ less time to react.
 - **Smoke** comes out of the rear wheels while the car slides. It fades near the camera to keep the road visible.
 - **Hitting a wall** throws sparks and dust. Harder hits throw more.
 - Letting go stops the sparks. When the chain ends, the next drift starts in blue again.
-- Later: louder wind and building music while chaining.
+
+## Sound
+
+- The engine goes up smoothly with speed, without gears, and is quieter when not accelerating. Wind grows up to about 400 km/h.
+- Tires squeal while sliding. Each drift level plays a higher note.
+- Letting go of a drift sounds like air leaving a turbo, louder on higher levels.
+- Harder wall hits are louder.
+- Every sound is our own. Their list and licenses are in `common/car/sound/README.md`.
+- Later: building music while chaining.
 
 ## Controls
 
