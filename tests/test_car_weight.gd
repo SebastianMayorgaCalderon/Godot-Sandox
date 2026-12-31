@@ -142,6 +142,7 @@ func _test_rolling() -> void:
 func _test_vehicles() -> void:
 	print("\nVehicles")
 	await _restart()
+	var first := _model.vehicle
 	for vehicle in TestTrack.VEHICLES:
 		await _press_next_vehicle()
 		await _ticks(2)
@@ -150,7 +151,7 @@ func _test_vehicles() -> void:
 		_check("fits the car", fits and _model._front_wheels.size() == 2 and _model._rear_wheels.size() == 2, \
 				[_model.vehicle.resource_path.get_file(), box.size.snappedf(0.01), snappedf(box.position.y, 0.01)])
 		_check("front wheels are in front", _model._front_wheels[0].position.z < 0.0 and _model._rear_wheels[0].position.z > 0.0)
-	_check("goes around to the first one", _model.vehicle.resource_path.ends_with("/sports.fbx"))
+	_check("goes around to the first one", _model.vehicle == first)
 
 
 func _press_next_vehicle() -> void:

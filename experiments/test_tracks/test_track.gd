@@ -41,7 +41,8 @@ func _physics_process(_delta: float) -> void:
 			get_tree().change_scene_to_file(TRACKS[action])
 			return
 	if Input.is_action_just_pressed("next_vehicle"):
-		_chosen_vehicle = (maxi(_chosen_vehicle, 0) + 1) % VEHICLES.size()
+		var current: String = _car.get_node("CarModel").vehicle.resource_path.get_file().get_basename()
+		_chosen_vehicle = (VEHICLES.find(current) + 1) % VEHICLES.size()
 		_show_chosen_vehicle()
 	if Input.is_action_just_pressed("reset_to_start") or _is_out_of_bounds(_car.global_position):
 		_car.reset_to(_start.global_transform)

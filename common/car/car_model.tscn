@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://common/car/car_model.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://common/car/vehicles/sports.fbx" id="2_sports"]
+[ext_resource type="PackedScene" path="res://common/car/vehicles/muscle_2.fbx" id="2_vehicle"]
 
 [node name="CarModel" type="Node3D"]
 script = ExtResource("1_script")
-vehicle = ExtResource("2_sports")
+vehicle = ExtResource("2_vehicle")
 
 [node name="Body" type="Node3D" parent="."]
 unique_name_in_owner = true
