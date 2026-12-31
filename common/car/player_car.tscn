@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://common/car/sound/car_sound.tscn" id="10_sound"]
 [ext_resource type="Script" path="res://common/car/score/drift_score.gd" id="11_score"]
 [ext_resource type="Resource" path="res://game_settings.tres" id="12_settings"]
+[ext_resource type="Script" path="res://common/race/track_progress.gd" id="13_progress"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4.8)
@@ -28,10 +29,11 @@ size = Vector2(1, 1)
 transform_format = 1
 mesh = SubResource("SkidMesh")
 
-[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source", "score")]
+[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source", "score", "progress")]
 script = ExtResource("2_controller")
 input_source = NodePath("PlayerInput")
 score = NodePath("DriftScore")
+progress = NodePath("TrackProgress")
 settings = ExtResource("12_settings")
 hud_scene = ExtResource("3_hud")
 
@@ -40,6 +42,10 @@ script = ExtResource("4_player_input")
 
 [node name="DriftScore" type="Node" parent="." node_paths=PackedStringArray("car")]
 script = ExtResource("11_score")
+car = NodePath("..")
+
+[node name="TrackProgress" type="Node" parent="." node_paths=PackedStringArray("car")]
+script = ExtResource("13_progress")
 car = NodePath("..")
 
 [node name="CarModel" parent="." unique_id=355453166 node_paths=PackedStringArray("car") instance=ExtResource("1_car_model")]

@@ -6,6 +6,7 @@ extends Node3D
 ## settings again.
 ##
 ## The scene needs a [code]%Start[/code] marker and a [code]%PlayerCar[/code].
+## With a [Path3D] called [code]%Centerline[/code], cars know their lap and place on it.
 
 ## Key action -> track to open.
 const TRACKS: Dictionary[StringName, String] = {
@@ -29,6 +30,7 @@ static var _chosen_vehicle: int = -1
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
+		_car.progress.line = get_node_or_null("%Centerline")
 		_car.reset_to(_start.global_transform)
 		if _chosen_vehicle >= 0:
 			_show_chosen_vehicle()

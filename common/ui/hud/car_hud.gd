@@ -33,6 +33,9 @@ func bind_to_car(car: PlayerCarController) -> void:
 		car.score.points_banked.connect(_on_points_banked)
 		car.score.points_lost.connect(_on_points_lost)
 		car.score.spin_points_earned.connect(_on_spin_points_earned)
+	if car.progress:
+		car.progress.progress_updated.connect(_on_progress_updated)
+		car.progress.wrong_way_changed.connect(_on_wrong_way_changed)
 
 
 ## Override to display what depends on the settings. Called at the start and
@@ -104,4 +107,15 @@ func _on_points_lost(_at_risk: float) -> void:
 ## Override to show what the current spin has earned. Called on every half turn.
 ## [param points] is still without multiplying.
 func _on_spin_points_earned(_points: float) -> void:
+	pass
+
+
+## Override to display the lap and place on the track. Called every physics
+## frame, only on tracks with a center line. [param lap_distance] is in meters.
+func _on_progress_updated(_lap: int, _lap_distance: float, _side_distance: float) -> void:
+	pass
+
+
+## Override to warn that the car is going the wrong way.
+func _on_wrong_way_changed(_is_wrong_way: bool) -> void:
 	pass

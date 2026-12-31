@@ -35,6 +35,8 @@ Every HUD hides and shows with **H** (`toggle_hud`). `CarHud` takes care of it.
 | `_on_points_banked(at_risk: float, multiplier: int, earned: int) -> void` | Score's `points_banked` signal | Optional (default does nothing) | Celebrate a released drift. `earned` already includes the multiplier. |
 | `_on_points_lost(at_risk: float) -> void` | Score's `points_lost` signal | Optional (default does nothing) | Show that a crash took the points at risk. |
 | `_on_spin_points_earned(points: float) -> void` | Score's `spin_points_earned` signal, on every half turn | Optional (default does nothing) | Display what the whole spin has earned, without multiplying. |
+| `_on_progress_updated(lap: int, lap_distance: float, side_distance: float) -> void` | Progress' `progress_updated` signal, every physics frame | Optional (default does nothing) | Display the lap and place on the track, in meters. Never called on tracks without a center line. |
+| `_on_wrong_way_changed(is_wrong_way: bool) -> void` | Progress' `wrong_way_changed` signal | Optional (default does nothing) | Warn that the car is going the wrong way. |
 
 ### Car signals the HUD listens to
 
@@ -58,11 +60,19 @@ points to with `score`. A car without one works the same, and these hooks are ne
 | `points_lost(at_risk: float)` | `_on_points_lost` |
 | `spin_points_earned(points: float)` | `_on_spin_points_earned` |
 
+The place on the track is another optional node, `TrackProgress` (`common/race/track_progress.gd`),
+that the car points to with `progress`:
+
+| Signal (on `TrackProgress`) | Hook in `CarHud` |
+|---|---|
+| `progress_updated(lap: int, lap_distance: float, side_distance: float)` | `_on_progress_updated` |
+| `wrong_way_changed(is_wrong_way: bool)` | `_on_wrong_way_changed` |
+
 ## Implementations
 
 | Scene | Shows |
 |---|---|
-| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the speed gained drifting, the spin counter, the score, the minimap, the controls, and the name and problems of the settings. Default for `player_car.tscn`. |
+| [`debug_hud/debug_hud.tscn`](debug_hud/debug_hud.tscn) | Speed in km/h, the commands the car receives, the drift's angle and duration, the level ring, the chain, the speed gained drifting, the spin counter, the score, the lap and place on the track, the minimap, the controls, and the name and problems of the settings. Default for `player_car.tscn`. |
 
 ## Shared pieces
 

@@ -1,6 +1,7 @@
 extends CarHud
 ## HUD for prototyping: speed, the commands the car receives, the
-## drift, the speed it gains, the score, the minimap and the controls.
+## drift, the speed it gains, the score, the place on the track, the minimap and
+## the controls.
 
 const MS_TO_KMH := 3.6
 
@@ -17,6 +18,8 @@ var _shown_half_turns: int = 0
 @onready var _spin_hide_timer: Timer = %SpinHideTimer
 @onready var _score_display: ScoreDisplay = %ScoreDisplay
 @onready var _minimap: Minimap = %Minimap
+@onready var _progress_label: Label = %ProgressLabel
+@onready var _wrong_way_label: Label = %WrongWayLabel
 @onready var _version_label: Label = %VersionLabel
 @onready var _problems_label: Label = %ProblemsLabel
 @onready var _controls_label: Label = %ControlsLabel
@@ -107,6 +110,15 @@ func _on_points_lost(at_risk: float) -> void:
 
 func _on_spin_points_earned(points: float) -> void:
 	_spin_points_label.text = "+%s" % ScoreDisplay.format_points(roundi(points))
+
+
+func _on_progress_updated(lap: int, lap_distance: float, side_distance: float) -> void:
+	_progress_label.show()
+	_progress_label.text = "Vuelta %d    %d m    a %d m del centro" % [lap, floori(lap_distance), roundi(side_distance)]
+
+
+func _on_wrong_way_changed(is_wrong_way: bool) -> void:
+	_wrong_way_label.visible = is_wrong_way
 
 
 func _format_steer(steer: float) -> String:

@@ -85,6 +85,8 @@ signal teleported
 @export_group("UI")
 ## Optional. Points this car earns by drifting.
 @export var score: DriftScore
+## Optional. Where this car is on the track.
+@export var progress: TrackProgress
 ## Optional HUD to show for this car. Its root must extend [CarHud].
 ## Leave empty for cars that shouldn't show anything (e.g. AI cars).
 @export var hud_scene: PackedScene

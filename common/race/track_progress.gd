@@ -1,0 +1,122 @@
+class_name TrackProgress
+extends Node
+## Where a car is on the track: its lap, how far into it, and if it is going the
+## wrong way. It only listens to the car, so rivals can have one too.
+##
+## It follows the center line of the track. Without one, like on the flat plane,
+## it does nothing.
+
+## Emitted every physics frame on a track with a line. [param lap] starts at 1.
+## [param lap_distance] is in meters and is negative before crossing the start
+## for the first time. [param side_distance] is how far the car is from the line.
+signal progress_updated(lap: int, lap_distance: float, side_distance: float)
+
+signal wrong_way_changed(is_wrong_way: bool)
+
+const DIRECTION_STEP := 1.0 ## Meters between the points that tell where the track goes.
+
+@export var car: PlayerCarController
+@export var wrong_way_min_speed: float = 5.0 ## m/s. Backing off a wall slowly is not going the wrong way.
+@export var wrong_way_delay: float = 1.0     ## Seconds going the wrong way before saying it.
+
+## Points in the direction of the race. The track sets it.
+var line: Path3D:
+	set(value):
+		line = value
+		_restart()
+
+var _offset: float = 0.0           ## Closest point of the line, in meters from its first point.
+var _travelled: float = 0.0        ## Like the offset, but keeps counting after a lap and goes down in reverse.
+var _side_distance: float = 0.0
+var _wrong_way_time: float = 0.0
+var _is_wrong_way: bool = false
+
+
+func _ready() -> void:
+	car.teleported.connect(_restart)
+
+
+func _physics_process(delta: float) -> void:
+	if line == null:
+		return
+	var last_offset := _offset
+	_find_place()
+	_travelled += _get_step(last_offset, _offset)
+	_update_wrong_way(delta)
+	progress_updated.emit(get_lap(), get_lap_distance(), _side_distance)
+
+
+## Meters from the start, adding up every lap. The car with more is ahead.
+func get_travelled() -> float:
+	return _travelled
+
+
+## Going back over the start takes the lap away, so crossing it twice doesn't give one for free.
+func get_lap() -> int:
+	return maxi(floori(_travelled / _get_length()) + 1, 1) if _is_circuit() else 1
+
+
+func get_lap_distance() -> float:
+	return _travelled - (get_lap() - 1) * _get_length() if _is_circuit() else _travelled
+
+
+func is_wrong_way() -> bool:
+	return _is_wrong_way
+
+
+## Where the track goes at the closest point to the car.
+func get_track_direction() -> Vector3:
+	var from := _offset - DIRECTION_STEP
+	var to := _offset + DIRECTION_STEP
+	if _is_circuit():
+		from = fposmod(from, _get_length())
+		to = fposmod(to, _get_length())
+	var step := line.curve.sample_baked(to) - line.curve.sample_baked(from)
+	return (line.global_basis * step).normalized()
+
+
+## The car appeared somewhere else, on its first lap.
+func _restart() -> void:
+	_wrong_way_time = 0.0
+	_set_wrong_way(false)
+	if line == null:
+		return
+	_find_place()
+	# On a circuit, right behind the start is a little less than 0, not a whole lap.
+	_travelled = _get_step(0.0, _offset)
+
+
+func _find_place() -> void:
+	var place := line.to_local(car.global_position)
+	_offset = line.curve.get_closest_offset(place)
+	_side_distance = place.distance_to(line.curve.sample_baked(_offset))
+
+
+## Measured by where the car travels, not where it faces, so drifts and spins are fine.
+func _update_wrong_way(delta: float) -> void:
+	var travel := Vector3.FORWARD.rotated(Vector3.UP, car.get_travel_yaw()) * car.get_speed()
+	var is_going_back := travel.dot(get_track_direction()) < 0.0 and absf(car.get_speed()) > wrong_way_min_speed
+	_wrong_way_time = _wrong_way_time + delta if is_going_back else 0.0
+	_set_wrong_way(_wrong_way_time >= wrong_way_delay)
+
+
+func _set_wrong_way(value: bool) -> void:
+	if value != _is_wrong_way:
+		_is_wrong_way = value
+		wrong_way_changed.emit(value)
+
+
+## Meters from one offset to another. On a circuit, the end is next to the start.
+func _get_step(from: float, to: float) -> float:
+	if not _is_circuit():
+		return to - from
+	var half := _get_length() * 0.5
+	return wrapf(to - from, -half, half)
+
+
+func _is_circuit() -> bool:
+	return line.curve.closed
+
+
+func _get_length() -> float:
+	return line.curve.get_baked_length()

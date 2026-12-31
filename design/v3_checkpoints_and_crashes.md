@@ -17,7 +17,7 @@ checkpoint points = 500 x (speed / 200 km/h)
 | Not drifting | Straight into **score**, with no multiplier |
 
 At 200 km/h that is 500 points driving straight, or 4,500 if the drift is
-released at X9. Each checkpoint pays **once per race**, so being towed back
+released at X9. Each checkpoint pays **once per lap**, so being towed back
 can't be used to collect it again.
 
 ## Crashes
@@ -75,13 +75,13 @@ For when the car can't get going again by itself, but was not destroyed.
 
 The prompt appears when the car is:
 
-- **Backwards:** facing more than 120° away from the track direction, and no longer rotating.
-- **Flipped:** on its roof or side for 1 second, and no longer rolling.
+- **Backwards:** facing more than 120° away from the track direction for 1 second, and no longer rotating.
+- **Flipped:** on its roof or side for 1 second, and no longer rolling. Only if flips are built (see the building note).
 - **Stuck** against a wall.
 
 What happens:
 
-1. A small **"Reset"** prompt appears near the car: **hold for 2 seconds** (bottom face button, or R).
+1. A small **"Reset"** prompt appears near the car: **hold for 2 seconds** (bottom face button, or E). R restarts the race, so the two can't be confused.
 2. The car returns to where it lost control, on its wheels and facing forward, at **half its speed from before** (at least 60 km/h).
 3. Temp score, chain and extra speed are lost. **Banked score is kept.**
 4. Hit points stay as they were. A reset is not a repair.
@@ -105,14 +105,18 @@ with other cars are off for 1 second after any reset or tow.
 ## Race basics
 
 - Timer, with the gap to the best run at each checkpoint (for example `-0.42`).
-- Instant restart button.
+- Instant restart button (R).
+- Best times are saved for each track and each version of the settings, so different versions never compete.
 - Each track needs a **center line** the game can read, for direction, resets and race positions.
+- Going the wrong way is measured by where the car travels, not where it faces. It shows a warning after 1 second.
 
 ## Building note
 
 The current car can't flip: it is a `CharacterBody3D`, which always stays
 upright. Rolling over needs a physics body that takes over during a crash and
-hands control back once the car is on its wheels.
+hands control back once the car is on its wheels. It is the most expensive part of
+v3 and flat tracks without rivals would rarely show it, so it is optional and
+decided in v4.
 
 ## Done when
 
