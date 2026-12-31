@@ -14,6 +14,9 @@ func _run_tests() -> void:
 	_car.boost_released.connect(func(level: int, _added: float) -> void: _released.append(level))
 	_car.drift_chain_updated.connect(func(drifts: int, progress: float, redrift_left: float) -> void:
 		_chain = {drifts = drifts, progress = progress, redrift_left = redrift_left})
+	# The kick is checked on its own, so it doesn't hide the real boost.
+	var kick := _car.boost_kick
+	_car.boost_kick = 0.0
 	await _test_every_level()
 	# Bigger boosts than the real ones, so the rest is easy to measure.
 	_car.drift_level_boosts = [10.0, 20.0, 35.0, 50.0]
@@ -30,6 +33,8 @@ func _run_tests() -> void:
 	await _test_half_turn_ends_chain()
 	await _test_braking_and_reset()
 	await _test_hud_ring()
+	_car.boost_kick = kick
+	await _test_kick()
 
 
 func _test_every_level() -> void:
@@ -203,6 +208,47 @@ func _test_braking_and_reset() -> void:
 	await _ticks(5)
 	await _restart()
 	_check("reset ends the chain", is_zero_approx(_speed) and _car.get_drift_level() == 0 and _chain.drifts == 0, _speed)
+
+
+func _test_kick() -> void:
+	await _drift_for(1.1)
+	_let_go()
+	var top := 0.0
+	for i in 10:
+		await _ticks(1)
+		top = maxf(top, _speed)
+	_check("letting go kicks the car about 40 km/h", top * KMH > 180.0 and top * KMH < 195.0, top * KMH)
+	_check("the car really moves that fast", absf(_car.velocity.length() - _speed) < 0.1, _car.velocity.length() * KMH)
+	await _ticks(20)
+	# The chain ended 0.1 s ago, so the normal boost has just started to fade.
+	_check("in 0.5 s only the normal boost is left", absf(_speed * KMH - 153.0) < 1.5, _speed * KMH)
+
+	# Three quick releases: 144 + 10 + 10 + 10, plus a single kick.
+	await _drift_for(1.1)
+	top = 0.0
+	for side: float in [RIGHT, LEFT]:
+		_let_go()
+		await _ticks(6)
+		_pull(side)
+		await _ticks(33)
+	_let_go()
+	for i in 10:
+		await _ticks(1)
+		top = maxf(top, _speed)
+	_check("kicks don't add up", top * KMH < 144.0 + 30.0 + 40.0 + 1.0, top * KMH)
+
+	await _drift_for(1.1)
+	_let_go()
+	await _ticks(3)
+	_driver.commands.throttle = 0.0
+	_driver.commands.brake = 1.0
+	await _ticks(2)
+	_check("braking cuts the kick", _speed * KMH < 156.0, _speed * KMH)
+
+	await _drift_for(0.9)
+	_let_go()
+	await _ticks(3)
+	_check("no kick without a boost", absf(_speed * KMH - 144.0) < 0.1, _speed * KMH)
 
 
 func _test_hud_ring() -> void:

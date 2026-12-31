@@ -81,6 +81,8 @@ signal teleported
 ## Speed added by each level, in km/h. Needs one value per level.
 @export var drift_level_boosts: Array[float] = [3.0, 5.0, 8.0, 12.0]
 @export var boost_time: float = 0.1          ## Seconds a boost takes to arrive.
+@export var boost_kick: float = 40.0         ## Extra km/h that every boost starts with. It never adds up.
+@export var boost_kick_time: float = 0.5     ## Seconds the kick takes to fade away.
 @export var boost_min_drift: float = 0.5     ## Drifts shorter than this give no boost, even in a chain.
 @export var redrift_time: float = 0.4        ## Re-drift timer: seconds to start another drift and keep the level.
 @export var extra_speed_fade: float = 15.0   ## km/h lost per second after a chain, down to max_speed.
@@ -113,6 +115,7 @@ var _redrift_time_left: float = 0.0 ## Seconds left on the re-drift timer.
 var _recovery_rate: float = 0.0    ## rad/s at which the slip angle closes after a drift.
 var _drift_level: int = 0          ## Last level reported.
 var _boost_left: float = 0.0       ## Speed the current boost still has to add, in m/s.
+var _kick_speed: float = 0.0       ## Temporary speed on top of _speed, in m/s.
 var _boost_rate: float = 0.0       ## m/s added per second.
 var _is_spinning: bool = false
 var _spin_velocity: float = 0.0    ## Current rotation, in rad/s towards the drift side.
@@ -127,7 +130,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var previous_speed := _speed
+	var previous_speed := get_speed()
 	var commands := _read_commands()
 	_update_drift_state(commands, delta)
 	_update_chain(delta)
@@ -144,8 +147,8 @@ func _physics_process(delta: float) -> void:
 	drift_updated.emit(is_drifting(), get_slip_angle(), _drift_duration)
 	_report_drift_chain()
 	spin_updated.emit(_is_spinning, _spin_half_turns)
-	if _speed != previous_speed:
-		speed_changed.emit(_speed)
+	if get_speed() != previous_speed:
+		speed_changed.emit(get_speed())
 
 
 ## Places the car somewhere else, standing still.
@@ -158,10 +161,15 @@ func reset_to(target: Transform3D) -> void:
 	_drift_duration = 0.0
 	_is_spinning = false
 	_spin_half_turns = 0
-	_boost_left = 0.0
+	_cancel_boost()
 	_end_chain()
 	speed_changed.emit(_speed)
 	teleported.emit()
+
+
+## Signed m/s: + forward, - reverse.
+func get_speed() -> float:
+	return _speed + _kick_speed
 
 
 func is_drifting() -> bool:
@@ -267,11 +275,12 @@ func _drive_towards(target_speed: float, strength: float, delta: float) -> float
 func _update_boost(commands: CarCommands, delta: float) -> void:
 	var is_braking := commands.brake > 0.0 or (commands.handbrake and not is_drifting())
 	if is_braking:
-		_boost_left = 0.0
+		_cancel_boost()
 
 	var added := minf(_boost_left, _boost_rate * delta)
 	_speed += added
 	_boost_left -= added
+	_kick_speed = move_toward(_kick_speed, 0.0, boost_kick * KMH_TO_MPS / boost_kick_time * delta)
 
 
 func _release_boost() -> void:
@@ -281,7 +290,13 @@ func _release_boost() -> void:
 	var added_speed := drift_level_boosts[level - 1] * KMH_TO_MPS
 	_boost_left += added_speed
 	_boost_rate = _boost_left / boost_time
+	_kick_speed = boost_kick * KMH_TO_MPS
 	boost_released.emit(level, added_speed)
+
+
+func _cancel_boost() -> void:
+	_boost_left = 0.0
+	_kick_speed = 0.0
 
 
 ## The re-drift timer only runs between drifts. When it ends, so does the chain.
@@ -344,7 +359,7 @@ func _end_drift() -> void:
 
 	var is_too_slow_or_backwards := _speed < drift_end_speed
 	if is_too_slow_or_backwards:
-		_boost_left = 0.0
+		_cancel_boost()
 		_end_chain()
 	elif gives_boost:
 		_release_boost()
@@ -438,7 +453,7 @@ func _steer_gripping(steer_input: float, delta: float) -> void:
 
 func _move(delta: float) -> void:
 	var travel_direction := Vector3.FORWARD.rotated(Vector3.UP, _travel_yaw)
-	var new_velocity := travel_direction * _speed
+	var new_velocity := travel_direction * get_speed()
 	new_velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 	velocity = new_velocity
 	move_and_slide()
@@ -447,3 +462,4 @@ func _move(delta: float) -> void:
 	# along the travel direction.
 	var speed_after_collision := absf(velocity.dot(travel_direction))
 	_speed = signf(_speed) * minf(absf(_speed), speed_after_collision)
+	_kick_speed = clampf(speed_after_collision - absf(_speed), 0.0, _kick_speed)

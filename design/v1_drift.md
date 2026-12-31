@@ -47,7 +47,9 @@ current speed.
 | 3 | 5 s | +8 km/h |
 | 4 | 8 s | +12 km/h |
 
-The boost arrives in 0.1 seconds, so it feels like a kick.
+The boost arrives in 0.1 seconds. Every boost also starts with a **kick** of
++40 km/h that fades away in 0.5 seconds. Kicks never add up, so they make the
+release feel strong without making the chain faster and faster.
 
 - Boosts are small because they add up on every release: a good zigzag reaches about 450 km/h in 3 km.
 - The push starts the instant the handbrake is released.
