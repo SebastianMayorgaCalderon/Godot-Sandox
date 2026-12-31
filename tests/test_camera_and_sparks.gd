@@ -15,6 +15,7 @@ func _run_tests() -> void:
 	await _test_shake()
 	await _test_sparks_show_level()
 	await _test_when_there_are_sparks()
+	await _test_spark_textures()
 	await _test_hiding_hud()
 
 
@@ -98,6 +99,41 @@ func _test_when_there_are_sparks() -> void:
 	_check("there are when drifting", _sparks[0].emitting)
 	await _restart()
 	_check("none after a reset", not _sparks[0].emitting)
+
+
+## Art can replace the plain sparks from the Inspector.
+func _test_spark_textures() -> void:
+	print("\nSpark textures")
+	var sparks: DriftSparks = _car.get_node("DriftSparks")
+	var textures: Array[Texture2D] = []
+	for i in 5:
+		textures.append(PlaceholderTexture2D.new())
+	var process := _sparks[0].process_material as ParticleProcessMaterial
+
+	sparks.level_textures = [textures[0]]
+	for level: int in [0, 4]:
+		sparks._show_level(level)
+		_check("one texture is used on level %d" % level, _get_spark_texture() == textures[0])
+		_check("painted with the level's color", process.color.is_equal_approx(DriftPalette.get_level_color(level)), process.color)
+
+	sparks.level_textures = textures
+	sparks.tint_textures = false
+	sparks._show_level(3)
+	_check("five textures: each level has its own", _get_spark_texture() == textures[3])
+	_check("without tint they keep their colors", process.color == Color.WHITE, process.color)
+
+	sparks.level_textures = []
+	sparks.tint_textures = true
+	sparks._show_level(0)
+	_check("without textures the plain sparks come back", _sparks[0].draw_pass_1 == sparks.plain_mesh)
+
+	var other_car: Node = load("res://common/car/player_car.tscn").instantiate()
+	_check("two cars don't share their color", other_car.get_node("DriftSparks/RearLeft").process_material != process)
+	other_car.free()
+
+
+func _get_spark_texture() -> Texture2D:
+	return ((_sparks[0].draw_pass_1 as QuadMesh).material as StandardMaterial3D).albedo_texture
 
 
 func _test_hiding_hud() -> void:

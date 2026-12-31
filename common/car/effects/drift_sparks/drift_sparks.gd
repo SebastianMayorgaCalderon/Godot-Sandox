@@ -5,11 +5,22 @@ extends Node3D
 ##
 ## They travel with the car: left on the road, a fast car would only drop loose
 ## groups of them. Every [GPUParticles3D] child is one wheel. They share their materials.
+##
+## Without textures the sparks are plain boxes. See the README to add art.
 
 @export var car: PlayerCarController
 @export_range(0.0, 45.0, 1.0, "radians_as_degrees") var min_slip_angle: float = deg_to_rad(8.0)
 ## Share of the sparks used by each level, from 0 to 1. The first value is for level 0.
 @export var level_amounts: Array[float] = [0.3, 0.45, 0.6, 0.8, 1.0]
+
+@export_group("Art")
+## Empty = plain boxes. One texture = used by every level. Five = one per level, from 0 to 4.
+@export var level_textures: Array[Texture2D] = []
+## Paints the textures with the color of the level. Turn it off if they already have their colors.
+@export var tint_textures: bool = true
+@export var plain_mesh: Mesh
+## Its size and its material decide how the textures look.
+@export var textured_mesh: QuadMesh
 
 var _wheels: Array[GPUParticles3D] = []
 
@@ -32,9 +43,23 @@ func _physics_process(_delta: float) -> void:
 
 
 func _show_level(level: int) -> void:
+	var has_texture := not level_textures.is_empty()
+	var color := DriftPalette.get_level_color(level)
+	if has_texture:
+		var material := textured_mesh.material as StandardMaterial3D
+		material.albedo_texture = level_textures[mini(level, level_textures.size() - 1)]
+		if not tint_textures:
+			color = Color.WHITE
+
 	for wheel in _wheels:
 		wheel.amount_ratio = level_amounts[level]
-		(wheel.process_material as ParticleProcessMaterial).color = DriftPalette.get_level_color(level)
+		wheel.draw_pass_1 = textured_mesh if has_texture else plain_mesh
+		# Flat textures always face the camera. Both point where they fly.
+		wheel.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY if has_texture \
+				else GPUParticles3D.TRANSFORM_ALIGN_DISABLED
+		var process := wheel.process_material as ParticleProcessMaterial
+		process.particle_flag_align_y = not has_texture
+		process.color = color
 
 
 ## Sparks already in the air don't follow the car to its new place.
