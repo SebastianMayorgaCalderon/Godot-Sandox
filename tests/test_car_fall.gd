@@ -58,7 +58,12 @@ func _test_slow_falls() -> void:
 		for kmh: float in [4.0, 15.0]:
 			await _go_over(kmh, facing)
 			_respawns = 0
+			var warnings := [0]
+			var count := func(is_wrong: bool) -> void: warnings[0] += int(is_wrong)
+			_car.progress.wrong_way_changed.connect(count)
 			var seconds := await _seconds_until(func() -> bool: return _respawns > 0)
+			_car.progress.wrong_way_changed.disconnect(count)
+			_check("without a wrong way warning", warnings[0] == 0, warnings[0])
 			_check("%.0f km/h, facing %.0f: falls and comes back" % [kmh, facing], seconds < 4.2, seconds)
 
 

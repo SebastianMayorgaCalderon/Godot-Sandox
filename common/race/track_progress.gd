@@ -115,6 +115,10 @@ func _find_place() -> void:
 
 ## Measured by where the car travels, not where it faces, so drifts and spins are fine.
 func _update_wrong_way(delta: float) -> void:
+	if car.is_falling():
+		_wrong_way_time = 0.0
+		_set_wrong_way(false)
+		return
 	var travel := Vector3.FORWARD.rotated(Vector3.UP, car.get_travel_yaw()) * car.get_speed()
 	var is_going_back := travel.dot(get_track_direction()) < 0.0 and absf(car.get_speed()) > wrong_way_min_speed
 	_wrong_way_time = _wrong_way_time + delta if is_going_back else 0.0
