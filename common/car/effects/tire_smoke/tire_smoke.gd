@@ -24,7 +24,7 @@ func _physics_process(_delta: float) -> void:
 	var is_sliding := absf(car.get_slip_angle()) >= min_slip_angle and absf(car.get_speed()) >= min_speed
 	var travelling := Basis(Vector3.UP, car.get_travel_yaw())
 	for wheel in _wheels:
-		wheel.emitting = is_sliding and car.is_on_floor()
+		wheel.emitting = is_sliding and car.is_touching_ground()
 		wheel.global_basis = travelling
 
 

@@ -14,9 +14,17 @@
 [ext_resource type="Resource" path="res://game_settings.tres" id="12_settings"]
 [ext_resource type="Script" path="res://common/race/track_progress.gd" id="13_progress"]
 [ext_resource type="Script" path="res://common/race/checkpoints/checkpoint_progress.gd" id="14_checkpoints"]
+[ext_resource type="Script" path="res://common/car/car_fall.gd" id="15_fall"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4.8)
+
+[sub_resource type="BoxShape3D" id="FallShape"]
+size = Vector3(1.9, 1.1, 4.6)
+
+[sub_resource type="PhysicsMaterial" id="FallMaterial"]
+friction = 0.3
+bounce = 0.1
 
 [sub_resource type="StandardMaterial3D" id="SkidMaterial"]
 shading_mode = 0
@@ -30,9 +38,10 @@ size = Vector2(1, 1)
 transform_format = 1
 mesh = SubResource("SkidMesh")
 
-[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source", "score", "progress", "checkpoints")]
+[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source", "fall", "score", "progress", "checkpoints")]
 script = ExtResource("2_controller")
 input_source = NodePath("PlayerInput")
+fall = NodePath("CarFall")
 score = NodePath("DriftScore")
 progress = NodePath("TrackProgress")
 checkpoints = NodePath("CheckpointProgress")
@@ -61,6 +70,21 @@ car = NodePath("..")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_body")
+
+[node name="CarFall" type="RigidBody3D" parent="." node_paths=PackedStringArray("car")]
+collision_layer = 0
+collision_mask = 0
+mass = 1200.0
+physics_material_override = SubResource("FallMaterial")
+can_sleep = false
+freeze = true
+angular_damp = 0.3
+script = ExtResource("15_fall")
+car = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CarFall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("FallShape")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1868869879 node_paths=PackedStringArray("car")]
 transform = Transform3D(1, 0, 0, 0, 0.992546, 0.121869, 0, -0.121869, 0.992546, 0, 3, 7)

@@ -102,7 +102,7 @@ func _update_wind(delta: float) -> void:
 func _update_tires(delta: float) -> void:
 	var slip := absf(car.get_slip_angle())
 	var amount := 0.0
-	if car.is_drifting() and car.is_on_floor():
+	if car.is_drifting() and car.is_touching_ground():
 		amount = clampf(inverse_lerp(min_slip_angle, full_slip_angle, slip), 0.0, 1.0)
 	_fade(_tires, amount, tires_response, delta)
 	# A wider slide squeals a bit lower.

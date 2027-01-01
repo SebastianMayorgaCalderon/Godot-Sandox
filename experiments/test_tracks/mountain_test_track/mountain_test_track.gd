@@ -21,7 +21,7 @@ const CLIFF_LEAN := 0.12       ## Meters away from the road for each meter down.
 		shoulder_width = value
 		_rebuild()
 
-@export_range(5.0, 100.0, 1.0, "suffix:m") var fall_depth: float = 22.0 ## Falling this far under the road counts as lost.
+@export_range(5.0, 100.0, 1.0, "suffix:m") var fall_depth: float = 45.0 ## Falling this far under the road counts as lost.
 @export var valley_height: float = -40.0
 @export var rock_color: Color = Color(0.56, 0.33, 0.23)
 @export var dark_rock_color: Color = Color(0.33, 0.2, 0.17)

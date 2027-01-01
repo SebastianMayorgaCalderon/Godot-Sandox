@@ -25,7 +25,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if not car.is_on_floor() or absf(car.get_slip_angle()) < min_slip_angle:
+	if not car.is_touching_ground() or absf(car.get_slip_angle()) < min_slip_angle:
 		_last_points.clear()
 		return
 

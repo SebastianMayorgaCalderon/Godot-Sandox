@@ -84,10 +84,12 @@ signal started_over
 @export var wall_turn_speed: float = 6.0     ## How fast the car lines up with the wall, in rad/s.
 
 @export_group("Misc")
-@export var gravity: float = 20.0
+@export var gravity: float = 25.0
 @export var tilt_response: float = 14.0      ## How fast the car lines up with a slope.
 
 @export_group("UI")
+## Optional. Moves the car when it goes over an edge.
+@export var fall: CarFall
 ## Optional. Points this car earns by drifting.
 @export var score: DriftScore
 ## Optional. Where this car is on the track.
@@ -127,6 +129,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_falling():
+		_follow_fall(delta)
+		return
 	var previous_speed := get_speed()
 	var commands := _read_commands()
 	_update_drift_state(commands, delta)
@@ -140,6 +145,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		_steer_gripping(commands.steer, delta)
 	_move(delta)
+	if fall != null and not fall.is_held_by_ground(global_transform):
+		_start_falling()
 	commands_applied.emit(commands)
 	drift_updated.emit(is_drifting(), get_slip_angle(), _drift_duration)
 	_report_drift_chain()
@@ -161,6 +168,8 @@ func respawn_at(target: Transform3D) -> void:
 
 
 func _appear_at(target: Transform3D, speed: float) -> void:
+	if fall != null:
+		fall.stop()
 	global_transform = target
 	velocity = -global_basis.z * speed
 	_speed = speed
@@ -180,6 +189,17 @@ func _appear_at(target: Transform3D, speed: float) -> void:
 ## How steep the ground is towards where the car travels, in radians. Negative = downhill.
 func get_slope() -> float:
 	return atan(_get_rise(Vector3.FORWARD.rotated(Vector3.UP, _travel_yaw), _ground_normal))
+
+
+## True from the moment its weight goes past an edge. Nobody drives it until it
+## lands on its wheels or is placed somewhere else.
+func is_falling() -> bool:
+	return fall != null and fall.is_active()
+
+
+## Use it instead of [method is_on_floor], which keeps its last value during a fall.
+func is_touching_ground() -> bool:
+	return is_on_floor() and not is_falling()
 
 
 ## Fastest it goes without drifting, in m/s.
@@ -520,6 +540,29 @@ func _move(delta: float) -> void:
 		_report_wall_hit(new_velocity)
 		speed_after_collision = _hit_wall(travel_direction * signf(_speed))
 	_speed = signf(_speed) * minf(absf(_speed), speed_after_collision)
+
+
+func _start_falling() -> void:
+	var turning := _spin_velocity * _drift_side if _is_spinning else _turn_rate
+	fall.start(global_transform, velocity, Vector3.UP * turning)
+
+
+## The drift and its chain wait as they were, in case the car lands.
+func _follow_fall(delta: float) -> void:
+	fall.advance(delta)
+	global_transform = fall.global_transform
+	velocity = fall.linear_velocity
+	var forward := Vector3.FORWARD.rotated(Vector3.UP, _travel_yaw)
+	_speed = velocity.dot(forward)
+	speed_changed.emit(_speed)
+	if fall.has_landed():
+		_land()
+
+
+func _land() -> void:
+	fall.stop()
+	_ground_normal = global_basis.y
+	_recovery_rate = wall_turn_speed
 
 
 ## Meters up for that horizontal movement over ground with that normal.

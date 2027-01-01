@@ -54,7 +54,7 @@ func _physics_process(_delta: float) -> void:
 		_car.settings.reload()
 	if Input.is_action_just_pressed("reset_to_start"):
 		_car.reset_to(_start.global_transform)
-	elif _is_out_of_bounds(_car.global_position):
+	elif _is_out_of_bounds(_car.global_position) or _car.fall.is_lost():
 		_bring_back()
 
 

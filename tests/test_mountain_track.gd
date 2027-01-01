@@ -19,18 +19,22 @@ func _get_track_path() -> String:
 
 
 func _run_tests() -> void:
-	_curve = (_track.get_node("%Centerline") as Path3D).curve
-	_half_road = (_track as RoadTrack).road_width * 0.5
-	_score = _car.find_children("*", "DriftScore", true, false)[0]
-	_car.checkpoints.checkpoint_crossed.connect(func(index: int) -> void: _crossed.append(index))
-	_car.teleported.connect(func() -> void: _respawns += 1)
-	_car.started_over.connect(func() -> void: _restarts += 1)
+	_prepare()
 	await _test_descents()
 	await _test_rock_is_solid()
 	await _test_falls()
 	await _test_fall_before_any_checkpoint()
 	await _test_fall_while_drifting()
 	await _test_keys()
+
+
+func _prepare() -> void:
+	_curve = (_track.get_node("%Centerline") as Path3D).curve
+	_half_road = (_track as RoadTrack).road_width * 0.5
+	_score = _car.find_children("*", "DriftScore", true, false)[0]
+	_car.checkpoints.checkpoint_crossed.connect(func(index: int) -> void: _crossed.append(index))
+	_car.teleported.connect(func() -> void: _respawns += 1)
+	_car.started_over.connect(func() -> void: _restarts += 1)
 
 
 func _test_descents() -> void:
@@ -49,7 +53,7 @@ func _test_descents() -> void:
 			_drive(drifts)
 			await physics_frame
 			ticks += 1
-			in_air += int(not _car.is_on_floor())
+			in_air += int(not _car.is_touching_ground())
 			drift_ticks += int(_car.is_drifting())
 			top = maxf(top, _speed)
 			farthest = maxf(farthest, absf(_get_side()))
@@ -98,7 +102,7 @@ func _test_falls() -> void:
 			_check("the score is lost", is_zero_approx(_score.get_total()), _score.get_total())
 			_check("the race goes on", _restarts == 0 and _crossed.is_empty(), [_restarts, _crossed])
 			await _ticks(5)
-			_check("rolling down the road", _car.is_on_floor() and _speed * KMH > 50.0 and absf(_get_angle_to_road()) < 0.15,
+			_check("rolling down the road", _car.is_touching_ground() and _speed * KMH > 50.0 and absf(_get_angle_to_road()) < 0.15,
 					[_speed * KMH, _get_angle_to_road()])
 			if index < 7:
 				_crossed.clear()

@@ -11,6 +11,10 @@ const SHAKE_FREQUENCY := 9.0
 @export var turn_response: float = 6.0       ## Higher = follows direction changes faster.
 @export var slope_response: float = 4.0      ## Higher = tilts faster with the road.
 
+@export_group("Falling")
+## How fast it goes down after a falling car. Lower = it stays above, looking down at it.
+@export var fall_response: float = 3.0
+
 @export_group("Sense of speed")
 ## The view opens as the car goes faster, from the first angle to the last one.
 @export_range(30.0, 130.0, 1.0, "suffix:°") var still_fov: float = 65.0
@@ -28,6 +32,8 @@ var _offset: Vector3
 var _tilt: float = 0.0
 var _yaw: float = 0.0
 var _slope: float = 0.0
+var _height_above: float = 0.0  ## Extra meters over its place, left behind by a falling car.
+var _last_car_height: float = 0.0
 var _shake_time: float = 0.0
 ## Stays off when going to another track.
 static var _is_shake_on: bool = true
@@ -54,12 +60,15 @@ func _physics_process(delta: float) -> void:
 	_slope = lerpf(_slope, car.get_slope(), 1.0 - exp(-slope_response * delta))
 	fov = lerpf(fov, _get_target_fov(), 1.0 - exp(-fov_response * delta))
 	_shake_time += delta * SHAKE_FREQUENCY
+	_stay_above_fall(delta)
 	_place()
 
 
 func _snap_behind_car() -> void:
 	_yaw = _get_target_yaw()
 	_slope = car.get_slope()
+	_height_above = 0.0
+	_last_car_height = car.global_position.y
 	fov = _get_target_fov()
 	_place()
 
@@ -75,10 +84,20 @@ func _get_target_fov() -> float:
 	return lerpf(still_fov, fastest_fov, amount)
 
 
+func _stay_above_fall(delta: float) -> void:
+	var height := car.global_position.y
+	if car.is_falling():
+		_height_above += maxf(_last_car_height - height, 0.0)
+	_height_above *= exp(-fall_response * delta)
+	_last_car_height = height
+
+
 func _place() -> void:
 	var facing := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _slope)
 	var place := car.global_position + facing * (_offset + _get_shake())
-	global_transform = Transform3D(facing * Basis(Vector3.RIGHT, _tilt), place)
+	var look_down := atan2(_height_above, _offset.z)
+	global_transform = Transform3D(
+			facing * Basis(Vector3.RIGHT, _tilt - look_down), place + Vector3.UP * _height_above)
 
 
 ## Moves the camera a little up, down and sideways, but never turns it.
