@@ -59,13 +59,21 @@ func _test_engine_and_wind() -> void:
 	var last := idle
 	var biggest_step := 0.0
 	var always_up := true
+	var gear := 1
+	var settled := 0
+	var drops := 0
 	while _speed < _car.get_max_speed() - 0.1:
 		await _ticks(1)
 		var pitch := _sound._engine_low.pitch_scale
-		always_up = always_up and pitch >= last
+		# Each change of gear drops it for a moment, while it catches up with the revs.
+		settled = 0 if _car.get_gear() != gear else settled + 1
+		gear = _car.get_gear()
+		always_up = always_up and (pitch >= last or settled < 20)
+		drops += 1 if settled == 5 and pitch < last and gear > 1 else 0
 		biggest_step = maxf(biggest_step, pitch - last)
 		last = pitch
-	_check("it always goes up from 0 to 220 km/h", always_up and last > idle * 3.0, [idle, last])
+	_check("it drops on each change of gear", drops == 4, drops)
+	_check("and goes up the rest of the time", always_up and last > idle * 3.0, [idle, last])
 	_check("without jumps", biggest_step < 0.05, biggest_step)
 	var wind := _volume(_sound._wind)
 	_check("there is wind at 220 km/h", wind > 0.2, wind)

@@ -54,6 +54,9 @@ signal crashed
 ## Emitted when the car hits something hard while it flies. It can't be driven anymore.
 signal wrecked
 
+## The automatic gears changed. 1 is the first one.
+signal gear_changed(gear: int, last_gear: int)
+
 ## Emitted when the car lands on its wheels after jumping from a ramp.
 signal jump_landed(ramp: JumpRamp)
 
@@ -96,8 +99,6 @@ signal started_over
 @export_group("UI")
 ## Optional. Moves the car when it goes over an edge.
 @export var fall: CarFall
-## In m/s. Higher = the engine takes more speed to rev up.
-@export var rev_speed: float = 45.0
 ## Optional. Tracks turn them on at night.
 @export var lights: CarLights
 ## Optional. Points this car earns by drifting.
@@ -110,6 +111,7 @@ signal started_over
 ## Leave empty for cars that shouldn't show anything (e.g. AI cars).
 @export var hud_scene: PackedScene
 
+var _gearbox: Gearbox
 var _speed: float = 0.0
 var _travel_yaw: float = 0.0       ## Direction of movement, in radians around Y.
 var _turn_rate: float = 0.0        ## How fast the path is turning now, in rad/s. + = left.
@@ -134,6 +136,8 @@ var _spin_landing: float = INF     ## Spin angle where it will settle. INF while
 
 func _ready() -> void:
 	_travel_yaw = global_rotation.y
+	_gearbox = Gearbox.new(settings)
+	_gearbox.gear_changed.connect(gear_changed.emit)
 	settings.changed.connect(_check_settings)
 	_check_settings()
 	_spawn_hud()
@@ -184,6 +188,7 @@ func _appear_at(target: Transform3D, speed: float) -> void:
 	global_transform = target
 	velocity = -global_basis.z * speed
 	_speed = speed
+	_gearbox.reset(speed)
 	_travel_yaw = global_rotation.y
 	_turn_rate = 0.0
 	_drift_side = 0.0
@@ -225,9 +230,14 @@ func get_max_speed() -> float:
 	return settings.max_speed * KMH_TO_MPS
 
 
-## Revs of the engine, from 0 to almost 1. Without gears, they follow the speed.
+## Revs of the engine, from 0 to 1.
 func get_revs() -> float:
-	return 1.0 - exp(-absf(get_speed()) / rev_speed)
+	return _gearbox.get_revs(get_speed())
+
+
+## 1 is the first gear. Also 1 backwards.
+func get_gear() -> int:
+	return _gearbox.gear
 
 
 ## Signed m/s: + forward, - reverse.
@@ -313,8 +323,11 @@ func _spawn_hud() -> void:
 
 func _update_speed(commands: CarCommands, delta: float) -> void:
 	var drive := commands.throttle - commands.brake
+	_gearbox.update(_speed, delta)
 
-	if drive > 0.0:
+	if drive > 0.0 and _gearbox.is_shifting() and not is_drifting():
+		pass # No push until the gear goes in, but the car keeps rolling.
+	elif drive > 0.0:
 		if _speed <= get_max_speed():
 			_speed = _drive_towards(get_max_speed(), drive, delta)
 		elif _is_extra_speed_fading():
@@ -346,6 +359,8 @@ func _drive_towards(target_speed: float, strength: float, delta: float) -> float
 		return move_toward(_speed, target_speed, settings.coast_drag * KMH_TO_MPS * delta)
 	# The engine pulls hard at first and less and less near the top speed.
 	var pull := lerpf(settings.acceleration, settings.top_speed_acceleration, clampf(absf(_speed) / get_max_speed(), 0.0, 1.0))
+	if target_speed > 0.0:
+		pull *= _gearbox.get_pull(_speed)
 	return move_toward(_speed, target_speed, pull * KMH_TO_MPS * strength * delta)
 
 

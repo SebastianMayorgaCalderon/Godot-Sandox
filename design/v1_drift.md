@@ -108,7 +108,7 @@ less time to react.
 
 ## Sound
 
-- The engine goes up smoothly with speed, without gears, and is quieter when not accelerating. Wind grows up to about 400 km/h.
+- The engine goes up with the revs, drops on every change of gear, and is quieter when not accelerating. Wind grows up to about 400 km/h.
 - Tires squeal while sliding. Each drift level plays a higher note.
 - Letting go of a drift sounds like air leaving a turbo, louder on higher levels.
 - Harder wall hits are louder.

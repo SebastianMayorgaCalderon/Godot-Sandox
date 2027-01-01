@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_save("release", _make_release())
 	_save("wall_hit", _make_wall_hit())
 	_save("checkpoint", _make_checkpoint())
+	_save("shift", _make_shift())
 	quit()
 
 
@@ -104,6 +105,18 @@ func _make_wall_hit() -> PackedFloat32Array:
 		sound[i] = sin(thump_turn) * exp(-time * 11.0) + crunch * 1.3 * exp(-time * 16.0) * minf(time / 0.003, 1.0)
 		for metal: Array in [[410.0, 9.0], [733.0, 11.0], [1190.0, 14.0], [1870.0, 18.0]]:
 			sound[i] += 0.14 * sin(TAU * metal[0] * time) * exp(-time * metal[1])
+	return _finish(sound)
+
+
+## The clack of the lever and a short pop from the exhaust.
+func _make_shift() -> PackedFloat32Array:
+	var sound := _silence(0.22)
+	var pop := 0.0
+	for i in sound.size():
+		var time := float(i) / RATE
+		pop = lerpf(pop, _random.randf_range(-1.0, 1.0), 0.12)
+		sound[i] = 0.5 * sin(TAU * 950.0 * time) * exp(-time * 90.0) + 0.9 * sin(TAU * 105.0 * time) * exp(-time * 28.0)
+		sound[i] += pop * 3.0 * exp(-absf(time - 0.045) * 60.0)
 	return _finish(sound)
 
 

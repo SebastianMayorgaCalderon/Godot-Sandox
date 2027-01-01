@@ -12,7 +12,8 @@ const SILENCE := 0.001
 
 @export_group("Engine")
 @export var idle_pitch: float = 0.5
-@export var top_pitch: float = 2.6          ## It gets closer and closer to this, but never reaches it.
+@export var top_pitch: float = 2.3          ## At the top of the first gear.
+@export var gear_pitch: float = 0.06        ## Added on each gear, so the last ones sound faster.
 @export var drift_pitch: float = 0.2        ## Added while the rear wheels slide.
 @export_range(0.0, 1.0) var coasting_volume: float = 0.45 ## Without accelerating.
 @export var engine_response: float = 9.0    ## Higher = it changes faster.
@@ -50,6 +51,7 @@ var _full_volumes: Dictionary[AudioStreamPlayer, float] = {} ## The volume each 
 @onready var _release: AudioStreamPlayer = $Release
 @onready var _wall_hit: AudioStreamPlayer = $WallHit
 @onready var _checkpoint: AudioStreamPlayer = $Checkpoint
+@onready var _shift: AudioStreamPlayer = $Shift
 
 
 func _ready() -> void:
@@ -63,6 +65,7 @@ func _ready() -> void:
 	car.drift_level_changed.connect(_on_drift_level_changed)
 	car.wall_hit.connect(_on_wall_hit)
 	car.teleported.connect(_on_teleported)
+	car.gear_changed.connect(_on_gear_changed)
 	if car.checkpoints:
 		car.checkpoints.checkpoint_crossed.connect(func(_index: int) -> void: _checkpoint.play())
 
@@ -75,11 +78,11 @@ func _physics_process(delta: float) -> void:
 	_update_tires(delta)
 
 
-## Without gears: the pitch follows the speed, and the low sound turns into the
-## high one on the way.
+## The pitch goes up with the revs and drops on every change of gear. The low sound
+## turns into the high one on the way.
 func _update_engine(delta: float) -> void:
 	var revs := car.get_revs()
-	var pitch := lerpf(idle_pitch, top_pitch, revs)
+	var pitch := lerpf(idle_pitch, top_pitch, revs) + gear_pitch * (car.get_gear() - 1)
 	if car.is_drifting():
 		pitch += drift_pitch
 	pitch = _approach(_engine_low.pitch_scale, pitch, engine_response, delta)
@@ -134,9 +137,16 @@ func _on_wall_hit(_point: Vector3, _normal: Vector3, impact_speed: float) -> voi
 	_wall_hit.play()
 
 
+## Changing down is softer.
+func _on_gear_changed(gear: int, last_gear: int) -> void:
+	_set_volume(_shift, 1.0 if gear > last_gear else 0.4)
+	_shift.pitch_scale = randf_range(0.96, 1.04)
+	_shift.play()
+
+
 func _on_teleported() -> void:
 	_was_drifting = false
-	for player: AudioStreamPlayer in [_level_up, _release, _wall_hit, _checkpoint]:
+	for player: AudioStreamPlayer in [_level_up, _release, _wall_hit, _checkpoint, _shift]:
 		player.stop()
 
 

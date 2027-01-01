@@ -13,7 +13,7 @@ const LEVELS := 4 ## Colors, sounds and sizes are made for this many drift level
 const CAN_BE_ZERO: Array[String] = [
 	"drift_min_speed", "drift_min_turn", "drift_min_angle", "drift_kick", "drift_steer_share",
 	"coast_drag", "handbrake_drag", "extra_speed_fade", "spin_min_speed",
-	"points_per_second", "points_per_half_turn", "points_per_checkpoint", "points_per_jump", "jump_boost", "crash_angle", "wall_glide_angle", "respawn_speed",
+	"points_per_second", "points_per_half_turn", "points_per_checkpoint", "points_per_jump", "jump_boost", "shift_time", "gear_pull", "crash_angle", "wall_glide_angle", "respawn_speed",
 ]
 
 ## Shown on the debug HUD, to know which version is being played.
@@ -68,6 +68,14 @@ const CAN_BE_ZERO: Array[String] = [
 @export var keep_extra_speed: bool
 ## How fast it fades when keep_extra_speed is off.
 @export_custom(PROPERTY_HINT_NONE, "suffix:km/h per s") var extra_speed_fade: float
+
+@export_group("Gears")
+## Top of each gear. The last one goes on without a limit, and its length is the number of gears.
+@export_custom(PROPERTY_HINT_NONE, "suffix:km/h") var gear_top_speeds: Array[float]
+## Time without push when changing up. Higher = slower changes.
+@export_custom(PROPERTY_HINT_NONE, "suffix:s") var shift_time: float
+## How much harder a gear pushes when it goes in, and softer near its top, from 0 to 1. Higher = changes are felt more.
+@export_range(0.0, 1.0, 0.05) var gear_pull: float
 
 @export_group("Steering without drifting")
 ## How fast the car turns at low speed.
@@ -140,12 +148,19 @@ func get_problems() -> Array[String]:
 			problems.append("drift_level_times: each level must take longer than the one before")
 			break
 
+	if gear_top_speeds.is_empty():
+		problems.append("gear_top_speeds: needs at least one gear")
+	for i in gear_top_speeds.size():
+		if gear_top_speeds[i] <= (gear_top_speeds[i - 1] if i > 0 else 0.0):
+			problems.append("gear_top_speeds: each gear must be faster than the one before")
+			break
+
 	if drift_min_angle > drift_max_angle:
 		problems.append("drift_min_angle can't be greater than drift_max_angle")
 	for setting: String in ["drift_max_angle", "crash_angle", "wall_glide_angle"]:
 		if get(setting) > 90.0:
 			problems.append("%s = %s: can't be more than 90 degrees" % [setting, get(setting)])
-	for setting: String in ["drift_min_turn", "drift_steer_share", "drift_widest_turn"]:
+	for setting: String in ["drift_min_turn", "drift_steer_share", "drift_widest_turn", "gear_pull"]:
 		if get(setting) > 1.0:
 			problems.append("%s = %s: goes from 0 to 1" % [setting, get(setting)])
 	return problems

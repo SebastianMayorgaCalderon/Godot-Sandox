@@ -28,6 +28,8 @@ If a value is impossible, the car stays still and the screen says which one to f
 | Drifts on a straight to last longer | `drift_widest_turn` | Lower |
 | The car to straighten more slowly after letting go | `drift_recovery_time` | Higher |
 | More speed without drifting | `max_speed`, `acceleration` | Higher |
+| Gear changes to be felt more | `gear_pull`, `shift_time` | Higher |
+| More gear changes | `gear_top_speeds` | More values, closer together |
 | Drifting to matter more than gripping | `grip` | Lower |
 | The car to feel heavier | `turn_buildup`, `turn_settle` | Lower |
 | The speed gained to be lost after the combo | `keep_extra_speed` | Off |

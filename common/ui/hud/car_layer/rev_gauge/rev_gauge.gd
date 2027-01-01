@@ -11,8 +11,8 @@ const NUMBERS := 10
 @export var line_color: Color = Color(0.93, 0.95, 0.93)
 @export var limit_color: Color = Color(0.86, 0.1, 0.08)
 @export var needle_color: Color = Color(1.0, 0.9, 0.1)
-@export var limit: float = 0.75          ## Where the red part begins.
-@export var response: float = 12.0       ## Higher = the needle moves faster.
+@export var limit: float = 0.85          ## Where the red part begins.
+@export var response: float = 20.0       ## Higher = the needle moves faster.
 
 var revs: float = 0.0
 

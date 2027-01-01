@@ -54,4 +54,4 @@ All numbers in these files are **starting values** to tune by playing.
 
 ## Set aside for now
 
-- **Gears.** Not part of any version. The [old gearbox design](../common/car/gearbox/README.md) is kept in case the idea comes back.
+- **Manual gears.** The gears are [automatic](../common/car/gearbox/README.md).

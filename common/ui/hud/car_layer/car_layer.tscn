@@ -4,6 +4,13 @@
 [ext_resource type="PackedScene" path="res://common/ui/hud/car_layer/rev_gauge/rev_gauge.tscn" id="2_gauge"]
 [ext_resource type="FontFile" path="res://common/retro/font/retro_font_italic.res" id="3_italic"]
 
+[sub_resource type="StyleBoxFlat" id="GearBox"]
+bg_color = Color(0.03, 0.04, 0.05, 0.75)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="CarLayer" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -58,6 +65,25 @@ theme_override_fonts/font = ExtResource("3_italic")
 theme_override_font_sizes/font_size = 28
 text = "km/h"
 vertical_alignment = 2
+
+[node name="GearLabel" type="Label" parent="."]
+layout_mode = 1
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -252.0
+offset_top = -152.0
+offset_right = -210.0
+offset_bottom = -106.0
+pivot_offset = Vector2(21, 23)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("GearBox")
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GainedSpeedLabel" type="Label" parent="."]
 layout_mode = 1
