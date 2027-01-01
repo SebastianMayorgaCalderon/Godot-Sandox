@@ -28,6 +28,10 @@ var line: Path3D:
 		line = value
 		_restart()
 
+## Meters from the start where the race ends. The track sets it. Negative = at the end of the line.
+var finish_distance: float = -1.0
+
+var _time: float = 0.0             ## Seconds since the car crossed the start.
 var _offset: float = 0.0           ## Closest point of the line, in meters from its first point.
 var _travelled: float = 0.0        ## Like the offset, but keeps counting after a lap and goes down in reverse.
 var _side_distance: float = 0.0
@@ -45,8 +49,21 @@ func _physics_process(delta: float) -> void:
 	var last_offset := _offset
 	_find_place()
 	_travelled += _get_step(last_offset, _offset)
+	if _travelled >= 0.0 and get_remaining() > 0.0:
+		_time += delta
 	_update_wrong_way(delta)
 	progress_updated.emit(get_lap(), get_lap_distance(), _side_distance)
+
+
+## Seconds since the car crossed the start. It stops at the finish.
+func get_time() -> float:
+	return _time
+
+
+## Meters to the finish, or to the end of the lap on a circuit.
+func get_remaining() -> float:
+	var end := finish_distance if finish_distance >= 0.0 and not is_circuit() else _get_length()
+	return clampf(end - get_lap_distance(), 0.0, end)
 
 
 ## Meters from the start, adding up every lap. The car with more is ahead.
@@ -97,6 +114,7 @@ func get_track_direction() -> Vector3:
 
 ## The car is at the start again, on its first lap.
 func _restart() -> void:
+	_time = 0.0
 	_wrong_way_time = 0.0
 	_set_wrong_way(false)
 	if line == null:

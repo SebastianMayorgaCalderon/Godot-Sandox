@@ -2,13 +2,23 @@
 
 [ext_resource type="Script" path="res://common/car/lights/car_lights.gd" id="1_script"]
 
+[sub_resource type="Gradient" id="ShadowGradient"]
+offsets = PackedFloat32Array(0.45, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="ShadowTexture"]
+gradient = SubResource("ShadowGradient")
+fill = 2
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="CarLights" type="Node3D"]
 script = ExtResource("1_script")
 
 [node name="LeftHeadlight" type="SpotLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.9994, 0.0349, 0, -0.0349, 0.9994, -0.65, 0.75, -2.3)
-light_color = Color(1, 0.95, 0.84, 1)
-light_energy = 40.0
+light_color = Color(0.86, 0.97, 1, 1)
+light_energy = 42.0
 spot_range = 140.0
 spot_attenuation = 0.7
 spot_angle = 38.0
@@ -16,16 +26,22 @@ spot_angle_attenuation = 0.6
 
 [node name="RightHeadlight" type="SpotLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.9994, 0.0349, 0, -0.0349, 0.9994, 0.65, 0.75, -2.3)
-light_color = Color(1, 0.95, 0.84, 1)
-light_energy = 40.0
+light_color = Color(0.86, 0.97, 1, 1)
+light_energy = 42.0
 spot_range = 140.0
 spot_attenuation = 0.7
 spot_angle = 38.0
 spot_angle_attenuation = 0.6
 
-[node name="Tail" type="OmniLight3D" parent="."]
+[node name="Tail" type="SpotLight3D" parent="."]
 unique_name_in_owner = true
-position = Vector3(0, 0.8, 2.7)
-light_color = Color(1, 0.08, 0.05, 1)
-light_energy = 0.35
-omni_range = 7.0
+transform = Transform3D(-1, 0, 0, 0, 0.5736, 0.8192, 0, 0.8192, -0.5736, 0, 1, 2.4)
+light_color = Color(1, 0.07, 0.04, 1)
+light_energy = 1.2
+spot_range = 8.0
+spot_angle = 60.0
+
+[node name="Shadow" type="Decal" parent="."]
+size = Vector3(2.9, 1.2, 6.2)
+texture_albedo = SubResource("ShadowTexture")
+cull_mask = 1

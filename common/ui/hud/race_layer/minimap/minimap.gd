@@ -11,10 +11,12 @@ const ROAD_GROUP := &"minimap_road"
 @export var car: Node3D
 @export_range(50.0, 1000.0, 10.0, "suffix:m") var view_radius: float = 350.0 ## Distance from the car to the edge.
 @export_range(5.0, 100.0, 1.0, "suffix:m") var road_width: float = 40.0 ## Same as the track, so the car looks inside the road.
-@export var road_color: Color = Color(0.62, 0.66, 0.74)
-@export var background_color: Color = Color(0.04, 0.05, 0.08, 0.65)
-@export var border_color: Color = Color(0.92, 0.94, 0.97, 0.8)
-@export var border_width: float = 3.0
+@export var road_color: Color = Color(0.95, 0.96, 0.95)
+@export var background_color: Color = Color(0.0, 0.02, 0.03, 0.3)
+@export var road_outline_color: Color = Color(0.0, 0.0, 0.0, 0.9)
+@export_range(0.0, 30.0, 1.0, "suffix:m") var road_outline: float = 14.0
+@export var border_color: Color = Color(0.92, 0.94, 0.97, 0.25)
+@export var border_width: float = 2.0
 @export var arch_size: float = 4.0 ## Radius in pixels.
 @export var highlighted_arch_size: float = 9.0
 
@@ -69,15 +71,22 @@ func _draw_arches() -> void:
 
 func _add_roads() -> void:
 	for road: Path3D in get_tree().get_nodes_in_group(ROAD_GROUP):
-		var line := Line2D.new()
+		var points := PackedVector2Array()
 		for point in road.curve.tessellate():
-			line.add_point(_to_map(road.to_global(point)))
-		line.width = road_width
-		line.default_color = road_color
-		line.joint_mode = Line2D.LINE_JOINT_ROUND
-		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		line.end_cap_mode = Line2D.LINE_CAP_ROUND
-		_roads.add_child(line)
+			points.append(_to_map(road.to_global(point)))
+		_add_line(points, road_width + road_outline * 2.0, road_outline_color)
+		_add_line(points, road_width, road_color)
+
+
+func _add_line(points: PackedVector2Array, width: float, color: Color) -> void:
+	var line := Line2D.new()
+	line.points = points
+	line.width = width
+	line.default_color = color
+	line.joint_mode = Line2D.LINE_JOINT_ROUND
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	_roads.add_child(line)
 
 
 func _get_radius() -> float:

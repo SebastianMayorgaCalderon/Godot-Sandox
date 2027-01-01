@@ -96,6 +96,8 @@ signal started_over
 @export_group("UI")
 ## Optional. Moves the car when it goes over an edge.
 @export var fall: CarFall
+## In m/s. Higher = the engine takes more speed to rev up.
+@export var rev_speed: float = 45.0
 ## Optional. Tracks turn them on at night.
 @export var lights: CarLights
 ## Optional. Points this car earns by drifting.
@@ -221,6 +223,11 @@ func is_touching_ground() -> bool:
 ## Fastest it goes without drifting, in m/s.
 func get_max_speed() -> float:
 	return settings.max_speed * KMH_TO_MPS
+
+
+## Revs of the engine, from 0 to almost 1. Without gears, they follow the speed.
+func get_revs() -> float:
+	return 1.0 - exp(-absf(get_speed()) / rev_speed)
 
 
 ## Signed m/s: + forward, - reverse.

@@ -13,7 +13,6 @@ const SILENCE := 0.001
 @export_group("Engine")
 @export var idle_pitch: float = 0.5
 @export var top_pitch: float = 2.6          ## It gets closer and closer to this, but never reaches it.
-@export var pitch_speed: float = 45.0       ## In m/s. Higher = the pitch takes more speed to go up.
 @export var drift_pitch: float = 0.2        ## Added while the rear wheels slide.
 @export_range(0.0, 1.0) var coasting_volume: float = 0.45 ## Without accelerating.
 @export var engine_response: float = 9.0    ## Higher = it changes faster.
@@ -79,7 +78,7 @@ func _physics_process(delta: float) -> void:
 ## Without gears: the pitch follows the speed, and the low sound turns into the
 ## high one on the way.
 func _update_engine(delta: float) -> void:
-	var revs := 1.0 - exp(-absf(car.get_speed()) / pitch_speed)
+	var revs := car.get_revs()
 	var pitch := lerpf(idle_pitch, top_pitch, revs)
 	if car.is_drifting():
 		pitch += drift_pitch

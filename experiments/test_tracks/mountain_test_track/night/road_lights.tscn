@@ -3,6 +3,26 @@
 [ext_resource type="Script" path="res://experiments/test_tracks/mountain_test_track/night/road_lights.gd" id="1_script"]
 [ext_resource type="Shader" path="res://experiments/test_tracks/mountain_test_track/night/reflector.gdshader" id="2_reflector"]
 
+[ext_resource type="Texture2D" path="res://common/retro/textures/glow.png" id="3_glow"]
+
+[sub_resource type="StandardMaterial3D" id="HaloMaterial"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3_glow")
+billboard_mode = 1
+billboard_keep_scale = true
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="HaloMesh"]
+material = SubResource("HaloMaterial")
+
+[sub_resource type="MultiMesh" id="HalosMultiMesh"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("HaloMesh")
+
 [sub_resource type="StandardMaterial3D" id="PoleMaterial"]
 albedo_color = Color(0.2, 0.21, 0.24, 1)
 metallic = 0.6
@@ -17,7 +37,7 @@ mesh = SubResource("PoleMesh")
 
 [sub_resource type="StandardMaterial3D" id="BulbMaterial"]
 shading_mode = 0
-albedo_color = Color(3, 2.2, 1.3, 1)
+albedo_color = Color(2, 2.3, 2.1, 1)
 
 [sub_resource type="BoxMesh" id="BulbMesh"]
 material = SubResource("BulbMaterial")
@@ -50,6 +70,11 @@ multimesh = SubResource("PolesMultiMesh")
 unique_name_in_owner = true
 cast_shadow = 0
 multimesh = SubResource("BulbsMultiMesh")
+
+[node name="Halos" type="MultiMeshInstance3D" parent="."]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("HalosMultiMesh")
 
 [node name="Reflectors" type="MultiMeshInstance3D" parent="."]
 unique_name_in_owner = true

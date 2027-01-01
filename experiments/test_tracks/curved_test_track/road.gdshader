@@ -6,6 +6,9 @@ uniform vec3 road_color : source_color = vec3(0.15, 0.16, 0.19);
 uniform vec3 mark_color : source_color = vec3(0.85, 0.87, 0.92);
 uniform float start_line_length = 5.0; // Checkered, where the road begins.
 uniform float finish_line_at = -1000.0;   // In meters, for roads that end somewhere else.
+uniform sampler2D asphalt : source_color, repeat_enable, filter_nearest_mipmap_anisotropic; // Gray. Without one, the road is flat.
+uniform float asphalt_size = 7.0;  // Meters of road that it covers.
+uniform float asphalt_strength : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 edge_color : source_color = vec3(1.0, 0.75, 0.15);
 
 float inside(float distance_from_center, float half_size, float pixel_size) {
@@ -27,6 +30,10 @@ void fragment() {
 	float checker = mod(floor(UV.x / 1.25) + floor(UV.y / 1.25), 2.0);
 	bool is_start = UV.y >= 0.0 && UV.y < start_line_length;
 	bool is_finish = UV.y >= finish_line_at && UV.y < finish_line_at + start_line_length;
-	ALBEDO = is_start || is_finish ? mix(vec3(0.02), mark_color, checker) : color;
+	color = is_start || is_finish ? mix(vec3(0.02), mark_color, checker) : color;
+	// The lanes, where most cars go, are darker and smoother.
+	float worn = 0.85 + 0.15 * cos(UV.x * TAU / (road_width * 0.25));
+	vec3 surface = texture(asphalt, UV / asphalt_size).rgb * 3.0 * worn;
+	ALBEDO = color * mix(vec3(1.0), surface, asphalt_strength);
 	ROUGHNESS = 0.9;
 }

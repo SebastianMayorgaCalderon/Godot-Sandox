@@ -8,16 +8,18 @@ const LAMP_HEIGHT := 9.0
 const LAMP_ARM := 4.5                     ## Meters from the rock to the lamp.
 const RED := Color(1.0, 0.12, 0.08)
 const WHITE := Color(1.0, 0.97, 0.9)
+const ORANGE := Color(1.0, 0.4, 0.08)
 const YELLOW := Color(1.0, 0.7, 0.1)
 
 @export var lamp_spacing: int = 12        ## Road sections between two lamps.
-@export var lamp_color: Color = Color(1.0, 0.72, 0.42)
+@export var lamp_color: Color = Color(0.78, 0.95, 0.88)
 @export var lamp_energy: float = 26.0
 @export var lamp_range: float = 34.0
 @export var lamp_visible_distance: float = 420.0 ## Further lamps only show their bulb.
 
 @onready var _poles: MultiMeshInstance3D = %Poles
 @onready var _bulbs: MultiMeshInstance3D = %Bulbs
+@onready var _halos: MultiMeshInstance3D = %Halos
 @onready var _reflectors: MultiMeshInstance3D = %Reflectors
 @onready var _lamps: Node3D = %Lamps
 
@@ -34,6 +36,7 @@ func _place_lamps(centers: PackedVector3Array, rights: PackedVector3Array, half_
 	var sections := range(0, centers.size(), lamp_spacing)
 	_poles.multimesh.instance_count = sections.size() * 2
 	_bulbs.multimesh.instance_count = sections.size()
+	_halos.multimesh.instance_count = sections.size() * 2
 	for i in sections.size():
 		var right := rights[sections[i]]
 		var base := centers[sections[i]] - right * (half_width + 0.3)
@@ -44,6 +47,12 @@ func _place_lamps(centers: PackedVector3Array, rights: PackedVector3Array, half_
 		_poles.multimesh.set_instance_transform(i * 2 + 1, Transform3D(
 				facing * Basis.from_scale(Vector3(LAMP_ARM, 0.18, 0.2)), base + right * LAMP_ARM * 0.5 + Vector3.UP * LAMP_HEIGHT))
 		_bulbs.multimesh.set_instance_transform(i, Transform3D(facing, bulb))
+		_halos.multimesh.set_instance_transform(i * 2, Transform3D(Basis.from_scale(Vector3.ONE * 4.5), bulb + Vector3.DOWN * 0.2))
+		_halos.multimesh.set_instance_color(i * 2, lamp_color)
+		# A small warning light on the wall, halfway to the next lamp.
+		var between := mini(sections[i] + lamp_spacing / 2, centers.size() - 1)
+		_halos.multimesh.set_instance_transform(i * 2 + 1, Transform3D(Basis.from_scale(Vector3.ONE * 1.5), centers[between] - rights[between] * half_width + Vector3.UP * 1.35))
+		_halos.multimesh.set_instance_color(i * 2 + 1, ORANGE)
 		_lamps.add_child(_make_lamp(bulb))
 
 
@@ -71,7 +80,7 @@ func _place_reflectors(centers: PackedVector3Array, rights: PackedVector3Array, 
 		if i % 3 == 0:
 			places.append(Transform3D(facing * Basis.from_scale(Vector3(0.34, 0.4, 0.3)), centers[i] + rights[i] * edge + Vector3.UP * 0.85))
 			colors.append(RED)
-			places.append(Transform3D(facing * Basis.from_scale(Vector3(0.12, 0.35, 0.2)), centers[i] - rights[i] * (half_width - 0.1) + Vector3.UP * 0.8))
+			places.append(Transform3D(facing * Basis.from_scale(Vector3(0.12, 0.35, 0.2)), centers[i] - rights[i] * (half_width - 0.14) + Vector3.UP * 0.8))
 			colors.append(WHITE)
 		if i % 2 == 0:
 			places.append(Transform3D(facing * Basis.from_scale(Vector3(0.22, 0.05, 0.14)), centers[i] + Vector3.UP * 0.03))

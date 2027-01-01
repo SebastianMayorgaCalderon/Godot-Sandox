@@ -73,8 +73,9 @@ car = NodePath("..")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_body")
 
-[node name="CarLights" parent="." node_paths=PackedStringArray("car") instance=ExtResource("16_lights")]
+[node name="CarLights" parent="." node_paths=PackedStringArray("car", "model") instance=ExtResource("16_lights")]
 car = NodePath("..")
+model = NodePath("../CarModel")
 
 [node name="CarFall" type="RigidBody3D" parent="." node_paths=PackedStringArray("car")]
 collision_layer = 0

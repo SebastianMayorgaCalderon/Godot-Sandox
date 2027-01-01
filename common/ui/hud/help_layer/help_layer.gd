@@ -1,8 +1,13 @@
 extends HudLayer
-## The controls and the data for testing. H shows or hides it.
+## The controls and the data for testing. Hidden until H is pressed, and a hint
+## says so for a moment.
+
+const HINT_TIME := 8.0 ## Seconds.
 
 var _settings: GameSettings
 
+@onready var _help: Control = %Help
+@onready var _hint_label: Label = %HintLabel
 @onready var _commands_label: Label = %CommandsLabel
 @onready var _drift_label: Label = %DriftLabel
 @onready var _chain_label: Label = %ChainLabel
@@ -11,9 +16,14 @@ var _settings: GameSettings
 @onready var _controls_text: String = _controls_label.text
 
 
+func _ready() -> void:
+	create_tween().tween_callback(_hint_label.hide).set_delay(HINT_TIME)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_hud"):
-		visible = not visible
+		_help.visible = not _help.visible
+		_hint_label.hide()
 
 
 func bind_to_car(car: PlayerCarController) -> void:

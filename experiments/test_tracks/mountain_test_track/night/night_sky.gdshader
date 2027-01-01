@@ -1,11 +1,11 @@
 shader_type sky;
 // Night sky with stars, and the glow of a city behind the horizon.
 
-uniform vec3 top_color : source_color = vec3(0.008, 0.012, 0.035);
-uniform vec3 horizon_color : source_color = vec3(0.045, 0.055, 0.12);
-uniform vec3 glow_color : source_color = vec3(1.0, 0.5, 0.2);
+uniform vec3 top_color : source_color = vec3(0.004, 0.01, 0.018);
+uniform vec3 horizon_color : source_color = vec3(0.016, 0.034, 0.05);
+uniform vec3 glow_color : source_color = vec3(0.62, 0.55, 0.38);
 uniform vec3 city_direction = vec3(0.0, 0.0, -1.0);
-uniform float glow_strength = 0.13;
+uniform float glow_strength = 0.05;
 uniform float star_density = 0.007;
 
 float random(vec3 cell) {

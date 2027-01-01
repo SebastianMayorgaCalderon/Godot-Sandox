@@ -13,6 +13,7 @@ func _get_track_path() -> String:
 
 func _run_tests() -> void:
 	await _test_layers()
+	_test_retro_screen()
 	await _test_without_one_layer()
 	await _test_warning_without_help()
 	await _test_one_crash_message()
@@ -26,6 +27,18 @@ func _test_layers() -> void:
 	for layer in hud.get_children():
 		_check("%s is a layer and fills the screen" % layer.name, layer is HudLayer and (layer as Control).size.is_equal_approx(window), (layer as Control).size)
 		_check("without taking the clicks", (layer as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE)
+
+
+func _test_retro_screen() -> void:
+	print("\nOld console look")
+	var retro: CanvasLayer = root.get_node("RetroScreen")
+	root.size = Vector2i(1920, 1440)
+	retro.is_on = true
+	_check("one pixel for every three of the screen", is_equal_approx(root.scaling_3d_scale, 1.0 / 3.0), root.scaling_3d_scale)
+	_check("it is under the HUD", retro.layer < 0)
+	retro.is_on = false
+	_check("L brings back every pixel", root.scaling_3d_scale == 1.0 and not retro.visible, root.scaling_3d_scale)
+	retro.is_on = true
 
 
 ## Drives, drifts, crosses a checkpoint and crashes with every other layer.
@@ -49,7 +62,7 @@ func _test_without_one_layer() -> void:
 		_car.settings.emit_changed()
 		_check("the rest works without %s" % name, hud.get_child_count() == 4 and _car.score.get_total() > 0)
 		if name != "CarLayer":
-			_check("and shows the speed", (hud.find_child("SpeedLabel", true, false) as Label).text != "0 km/h")
+			_check("and shows the speed", (hud.find_child("SpeedLabel", true, false) as Label).text != "0")
 		if name != "ScoreLayer":
 			_check("and the points", (hud.find_child("LastPointsLabel", true, false) as Label).text != "")
 		if name != "RaceLayer":

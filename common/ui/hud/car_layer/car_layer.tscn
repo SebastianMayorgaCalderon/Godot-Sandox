@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://common/ui/hud/car_layer/car_layer.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/car_layer/rev_gauge/rev_gauge.tscn" id="2_gauge"]
+[ext_resource type="FontFile" path="res://common/retro/font/retro_font_italic.res" id="3_italic"]
 
 [node name="CarLayer" type="Control"]
 layout_mode = 3
@@ -10,27 +12,65 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("1_script")
 
+[node name="RevGauge" parent="." instance=ExtResource("2_gauge")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -226.0
+offset_right = -24.0
+offset_bottom = -50.0
+
 [node name="SpeedLabel" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 0
 unique_name_in_owner = true
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 216.0
-offset_bottom = 56.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -290.0
+offset_top = -76.0
+offset_right = -104.0
+offset_bottom = -12.0
+theme_override_fonts/font = ExtResource("3_italic")
+theme_override_font_sizes/font_size = 56
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="UnitLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -98.0
+offset_top = -56.0
+offset_right = -10.0
+offset_bottom = -16.0
+theme_override_fonts/font = ExtResource("3_italic")
 theme_override_font_sizes/font_size = 28
-text = "0 km/h"
+text = "km/h"
+vertical_alignment = 2
 
 [node name="GainedSpeedLabel" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 0
 unique_name_in_owner = true
-offset_left = 16.0
-offset_top = 56.0
-offset_right = 516.0
-offset_bottom = 86.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -440.0
+offset_top = -102.0
+offset_right = -206.0
+offset_bottom = -76.0
+theme_override_colors/font_color = Color(1, 0.6, 0.1, 1)
 theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2

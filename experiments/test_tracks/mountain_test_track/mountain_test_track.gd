@@ -39,6 +39,7 @@ var _noise := FastNoiseLite.new()
 @onready var _scenery_shape: CollisionShape3D = %SceneryShape
 @onready var _ridge_mesh: MeshInstance3D = %RidgeMesh
 @onready var _road_lights: RoadLights = %RoadLights
+@onready var _scenery: RoadScenery = %RoadScenery
 @onready var _city: Node3D = %City
 @onready var _environment: WorldEnvironment = %WorldEnvironment
 @onready var _ramps: Node3D = %Ramps
@@ -49,6 +50,7 @@ func _ready() -> void:
 	super()
 	if not Engine.is_editor_hint():
 		_car.lights.is_on = true
+		_car.progress.finish_distance = _finish_arch.distance
 
 
 func _is_out_of_bounds(point: Vector3) -> bool:
@@ -74,6 +76,7 @@ func _build_sides(centers: PackedVector3Array, rights: PackedVector3Array) -> vo
 	_build_far_ridge(centers)
 	_place_posts(centers, rights)
 	_road_lights.place(centers, rights, road_width, road_width * 0.5 + shoulder_width * 0.6)
+	_build_scenery(centers, rights)
 	_place_city(centers)
 	_finish_arch.place(_centerline, road_width)
 	for ramp: JumpRamp in _ramps.get_children():
@@ -219,6 +222,14 @@ func _add_strip(surface: SurfaceTool, a: PackedVector3Array, b: PackedVector3Arr
 			surface.set_normal(normal)
 			for corner: Vector3 in corners:
 				surface.add_vertex(corner)
+
+
+## In the gallery there is a wall on both sides, so nobody falls through the steel.
+func _build_scenery(centers: PackedVector3Array, rights: PackedVector3Array) -> void:
+	var half_width := road_width * 0.5
+	_scenery.place(centers, rights, half_width, half_width + shoulder_width, _first_distance, _spacing, _ramps.get_children())
+	var gallery := _scenery.get_gallery_sections(_first_distance, _spacing, centers.size())
+	_add_wall_blocks(_rock, centers.slice(gallery.x, gallery.y + 1), rights.slice(gallery.x, gallery.y + 1), 1.0, WALL_HEIGHT, shoulder_width)
 
 
 ## Down in the valley, where the road points at its end.

@@ -192,11 +192,11 @@ func _test_hiding_hud() -> void:
 	var hud: CarHud = _car.find_children("*", "CarHud", true, false)[0]
 	var help: Control = hud.get_node("HelpLayer")
 	await _press_h()
-	_check("H hides the help", not help.visible)
+	_check("H shows the help", help.get_node("%Help").visible)
 	for layer: Control in hud.get_children():
 		_check("and leaves %s" % layer.name, layer == help or layer.is_visible_in_tree())
 	await _press_h()
-	_check("H shows it again", help.visible)
+	_check("H hides it again", not help.get_node("%Help").visible)
 
 
 func _press_h() -> void:

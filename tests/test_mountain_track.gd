@@ -22,6 +22,8 @@ func _run_tests() -> void:
 	_prepare()
 	await _test_descents()
 	await _test_rock_is_solid()
+	await _test_gallery()
+	await _test_race_data()
 	await _test_falls()
 	await _test_fall_before_any_checkpoint()
 	await _test_fall_while_drifting()
@@ -78,6 +80,35 @@ func _test_rock_is_solid() -> void:
 						escaped += 1
 						break
 	_check("no car gets through", escaped == 0, escaped)
+
+
+func _test_gallery() -> void:
+	print("\nThe steel gallery has walls on both sides")
+	for degrees: float in [-40.0, 40.0]:
+		for kmh: float in [150.0, 350.0]:
+			await _go_to_start()
+			_place(2745.0, 0.0, degrees, kmh)
+			var fell := false
+			var widest := 0.0
+			for i in 60:
+				await physics_frame
+				fell = fell or _car.is_falling()
+				if _get_offset() < 2830.0:
+					widest = maxf(widest, absf(_get_side()))
+			_check("%+.0f degrees at %.0f km/h: stays on the road" % [degrees, kmh], not fell and widest < 15.0, widest)
+
+
+func _test_race_data() -> void:
+	print("\nTime and meters left")
+	await _go_to_start()
+	_check("the finish is 2976 m away", absf(_car.progress.get_remaining() - 2976.0) < 3.0, _car.progress.get_remaining())
+	_place(2960.0, 0.0, 0.0, 200.0)
+	await _seconds_until(func() -> bool: return _car.progress.get_remaining() <= 0.0)
+	var time := _car.progress.get_time()
+	await _ticks(20)
+	_check("the time stops at the finish", time > 0.0 and is_equal_approx(_car.progress.get_time(), time), [time, _car.progress.get_time()])
+	await _go_to_start()
+	_check("and starts again with the race", _car.progress.get_time() < 1.0, _car.progress.get_time())
 
 
 func _test_falls() -> void:

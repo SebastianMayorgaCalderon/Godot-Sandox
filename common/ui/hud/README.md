@@ -19,10 +19,10 @@ Lower in the tree is drawn on top.
 
 | Layer | Shows | Its part of the screen | Listens to |
 |---|---|---|---|
-| **RaceLayer** | Lap, place on the track, wrong way, minimap | Top center, from 44 to 150 px. Bottom right corner | `car.progress` |
-| **CarLayer** | Speed, and the speed gained by drifting | Top left corner, down to 90 px | `car` |
+| **RaceLayer** | Time, lap, meters left, wrong way, minimap | Top left corner. Top center, from 90 to 150 px. Bottom left corner | `car.progress` |
+| **CarLayer** | Speed, the speed gained by drifting, revs | Bottom right corner | `car` |
 | **ScoreLayer** | Points at risk, multiplier, level ring, spins, checkpoint points, total | Around the car, from 150 px down. Top right corner | `car`, `car.score` |
-| **HelpLayer** | Controls, commands, data of the drift, version of the settings | Left side, from 100 px down. First line of the top center | `car`, `car.settings` |
+| **HelpLayer** | Controls, commands, data of the drift, version of the settings | Only after pressing H: left side above the minimap, right side from 130 px down, first line of the top center | `car`, `car.settings` |
 | **SettingsWarning** | Impossible values in `game_settings.tres` | Center, only when something is wrong | `car.settings` |
 
 **H** shows or hides only the help. The warning is its own layer, so H never
@@ -63,12 +63,19 @@ in place of `PointsFlight`.
 How long the points wait by the car is part of how the game feels, so it is in
 `game_settings.tres` as `points_wait_times`.
 
+## The look
+
+Every text uses [`retro_theme.tres`](../../retro/retro_theme.tres), set in Project Settings > GUI > Theme.
+Captions are orange `(1, 0.6, 0.1)` and values are white. Big numbers use `retro_font_italic.res`.
+The letters have their black border drawn in, so `outline_size` does nothing with these fonts.
+
 ## Shared pieces
 
 | Scene | What it does |
 |---|---|
 | [`score_layer/score_display/`](score_layer/score_display/score_display.tscn) | The points at risk and the total. Set `settings` and `level`, call `show_score` every frame, and `bank` or `lose` when it happens. |
 | [`score_layer/drift_ring/`](score_layer/drift_ring/drift_ring.tscn) | Circular bar with the progress to the next drift level and the re-drift timer. Set `level`, `progress` and `redrift_left`. |
+| [`car_layer/rev_gauge/`](car_layer/rev_gauge/rev_gauge.tscn) | Dial from 0 to 10. Set `revs`, from 0 to 1. |
 | [`race_layer/minimap/`](race_layer/minimap/minimap.tscn) | Round map with the car in the center. Up is where the camera looks. Set `car`. It draws every `Path3D` in the group `minimap_road` and every `TrackArch`, keeps the next checkpoint on its edge when it is far, and hides on tracks without a road. |
 
 ## Using another HUD

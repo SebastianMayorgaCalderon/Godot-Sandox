@@ -11,6 +11,10 @@
 [ext_resource type="PackedScene" path="res://experiments/test_tracks/mountain_test_track/night/road_lights.tscn" id="8_lights"]
 [ext_resource type="PackedScene" path="res://experiments/test_tracks/mountain_test_track/night/night_city.tscn" id="9_city"]
 
+[ext_resource type="PackedScene" path="res://experiments/test_tracks/mountain_test_track/scenery/road_scenery.tscn" id="10_scenery"]
+[ext_resource type="Texture2D" path="res://common/retro/textures/asphalt.png" id="11_asphalt"]
+[ext_resource type="Texture2D" path="res://common/retro/textures/rock.png" id="12_rock"]
+
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("7_sky")
 
@@ -21,15 +25,18 @@ sky_material = SubResource("SkyMaterial")
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 2
-ambient_light_color = Color(0.3, 0.38, 0.62, 1)
-ambient_light_energy = 0.28
+ambient_light_color = Color(0.36, 0.52, 0.55, 1)
+ambient_light_energy = 0.3
 tonemap_mode = 2
 glow_enabled = true
 glow_intensity = 0.8
 glow_bloom = 0.05
 glow_hdr_threshold = 1.0
 fog_enabled = true
-fog_light_color = Color(0.03, 0.04, 0.08, 1)
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 0.85
+fog_light_color = Color(0.02, 0.04, 0.05, 1)
 fog_density = 0.00025
 fog_sky_affect = 0.0
 
@@ -43,17 +50,34 @@ point_count = 55
 
 [sub_resource type="ShaderMaterial" id="RoadMaterial"]
 shader = ExtResource("2_shader")
+shader_parameter/road_color = Color(0.2, 0.235, 0.23, 1)
+shader_parameter/edge_color = Color(0.75, 0.76, 0.7, 1)
+shader_parameter/mark_color = Color(0.7, 0.72, 0.68, 1)
+shader_parameter/asphalt = ExtResource("11_asphalt")
+shader_parameter/asphalt_strength = 1.0
 
 [sub_resource type="StandardMaterial3D" id="GravelMaterial"]
-albedo_color = Color(0.46, 0.36, 0.29, 1)
+albedo_color = Color(0.4, 0.42, 0.38, 1)
+albedo_texture = ExtResource("12_rock")
+uv1_scale = Vector3(0.2, 0.2, 0.2)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 2
 
 [sub_resource type="StandardMaterial3D" id="RockMaterial"]
 vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
+albedo_color = Color(1.5, 1.5, 1.5, 1)
+albedo_texture = ExtResource("12_rock")
+uv1_scale = Vector3(0.07, 0.07, 0.07)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 2
 roughness = 1.0
+metallic_specular = 0.1
 
 [sub_resource type="StandardMaterial3D" id="ValleyMaterial"]
-albedo_color = Color(0.42, 0.32, 0.22, 1)
+albedo_color = Color(0.12, 0.16, 0.15, 1)
 
 [sub_resource type="PlaneMesh" id="ValleyPlane"]
 material = SubResource("ValleyMaterial")
@@ -73,6 +97,8 @@ mesh = SubResource("PostMesh")
 [node name="MountainTestTrack" type="Node3D"]
 script = ExtResource("1_script")
 road_width = 30.0
+rock_color = Color(0.4, 0.4, 0.36, 1)
+dark_rock_color = Color(0.24, 0.26, 0.25, 1)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 unique_name_in_owner = true
@@ -188,6 +214,9 @@ distance = 2680.0
 distance = 2860.0
 
 [node name="RoadLights" parent="." instance=ExtResource("8_lights")]
+unique_name_in_owner = true
+
+[node name="RoadScenery" parent="." instance=ExtResource("10_scenery")]
 unique_name_in_owner = true
 
 [node name="City" parent="." instance=ExtResource("9_city")]

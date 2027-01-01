@@ -7,6 +7,9 @@ extends Node3D
 ## tell what they are: "wheel" and "front" steer, "wheel" only rolls, and the
 ## rest is the body. See the README in the vehicles folder.
 
+## The model was swapped, or shown for the first time.
+signal vehicle_shown
+
 @export var car: PlayerCarController
 
 @export_group("Vehicle")
@@ -83,6 +86,7 @@ func show_vehicle(new_vehicle: PackedScene) -> void:
 		else:
 			mesh.reparent(_body)
 	model.free()
+	vehicle_shown.emit()
 
 
 ## Each wheel hangs from a pivot in its center, so it can steer and roll.
