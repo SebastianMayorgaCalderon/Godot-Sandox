@@ -190,10 +190,13 @@ func _get_spark_texture() -> Texture2D:
 func _test_hiding_hud() -> void:
 	print("\nHUD")
 	var hud: CarHud = _car.find_children("*", "CarHud", true, false)[0]
+	var help: Control = hud.get_node("HelpLayer")
 	await _press_h()
-	_check("H hides it", not hud.visible)
+	_check("H hides the help", not help.visible)
+	for layer: Control in hud.get_children():
+		_check("and leaves %s" % layer.name, layer == help or layer.is_visible_in_tree())
 	await _press_h()
-	_check("H shows it again", hud.visible)
+	_check("H shows it again", help.visible)
 
 
 func _press_h() -> void:

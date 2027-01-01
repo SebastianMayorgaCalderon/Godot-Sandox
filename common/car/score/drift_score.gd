@@ -117,6 +117,6 @@ func _bank() -> void:
 
 
 func _on_car_crashed() -> void:
-	if _at_risk > 0.0:
+	if roundi(_at_risk) > 0: # Pushing against the wall would lose 0 points again and again.
 		points_lost.emit(_at_risk)
 	_at_risk = 0.0

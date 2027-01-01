@@ -116,7 +116,7 @@ func _test_reset_while_flying() -> void:
 
 
 func _find(node_name: String) -> Node:
-	return _display.get_node("%" + node_name)
+	return _display.find_child(node_name, true, false)
 
 
 func _get_flying() -> Array:

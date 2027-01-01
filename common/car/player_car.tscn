@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://common/car/car_model.tscn" id="1_car_model"]
 [ext_resource type="Script" path="res://common/car/player_car_controller.gd" id="2_controller"]
-[ext_resource type="PackedScene" path="res://common/ui/hud/debug_hud/debug_hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/car_hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://common/car/input/player_car_input.gd" id="4_player_input"]
 [ext_resource type="Script" path="res://common/car/chase_camera.gd" id="5_camera"]
 [ext_resource type="Script" path="res://common/car/effects/skid_marks.gd" id="6_skid_marks"]

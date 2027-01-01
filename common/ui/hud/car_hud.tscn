@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://common/ui/hud/car_hud.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/race_layer/race_layer.tscn" id="2_race_layer"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/car_layer/car_layer.tscn" id="3_car_layer"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/score_layer/score_layer.tscn" id="4_score_layer"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/help_layer/help_layer.tscn" id="5_help_layer"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/settings_warning/settings_warning.tscn" id="6_settings_warning"]
+
+[node name="CarHud" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="RaceLayer" parent="." instance=ExtResource("2_race_layer")]
+
+[node name="CarLayer" parent="." instance=ExtResource("3_car_layer")]
+
+[node name="ScoreLayer" parent="." instance=ExtResource("4_score_layer")]
+
+[node name="HelpLayer" parent="." instance=ExtResource("5_help_layer")]
+
+[node name="SettingsWarning" parent="." instance=ExtResource("6_settings_warning")]
