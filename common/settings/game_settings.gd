@@ -13,7 +13,7 @@ const LEVELS := 4 ## Colors, sounds and sizes are made for this many drift level
 const CAN_BE_ZERO: Array[String] = [
 	"drift_min_speed", "drift_min_turn", "drift_min_angle", "drift_kick", "drift_steer_share",
 	"coast_drag", "handbrake_drag", "extra_speed_fade", "spin_min_speed",
-	"points_per_second", "points_per_half_turn", "points_per_checkpoint", "crash_angle", "wall_glide_angle", "respawn_speed",
+	"points_per_second", "points_per_half_turn", "points_per_checkpoint", "points_per_jump", "jump_boost", "crash_angle", "wall_glide_angle", "respawn_speed",
 ]
 
 ## Shown on the debug HUD, to know which version is being played.
@@ -94,6 +94,10 @@ const CAN_BE_ZERO: Array[String] = [
 @export var points_per_half_turn: float
 ## For crossing a checkpoint, at the same speed. Drifting, they join the points at risk and get multiplied.
 @export var points_per_checkpoint: float
+## For landing a jump from a ramp, at the same speed.
+@export var points_per_jump: float
+## Speed a ramp adds when the car jumps.
+@export_custom(PROPERTY_HINT_NONE, "suffix:km/h") var jump_boost: float
 ## Before the first level and on each level.
 @export var level_multipliers: Array[int]
 ## Seconds the points stay by the car before flying to the total, before the first level and on each level.

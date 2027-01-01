@@ -12,6 +12,7 @@ func _run_tests() -> void:
 	await _test_hanging()
 	await _test_arc()
 	await _test_angles()
+	await _test_rolling()
 	await _test_nobody_drives_it()
 	await _test_slow_falls()
 	await _test_clipping_the_edge()
@@ -62,7 +63,7 @@ func _test_arc() -> void:
 		await _ticks(60)
 		var moved := _car.global_position - from
 		distances.append(Vector2(moved.x, moved.z).length())
-		_check("%.0f km/h: falls about the same height in a second" % kmh, moved.y < -6.5 and moved.y > -10.5, moved.y)
+		_check("%.0f km/h: falls about the same height in a second" % kmh, moved.y < -9.0 and moved.y > -13.5, moved.y)
 	_check("but the fast one gets much further", distances[1] > distances[0] * 4.0, distances)
 
 
@@ -70,8 +71,7 @@ func _test_angles() -> void:
 	print("\nTipping")
 	# Name, where the car faces while it moves straight over the edge, and the side that must dip.
 	var cases := [
-		["nose first", 0.0, Vector3.FORWARD], ["left side first", -90.0, Vector3.LEFT],
-		["right side first", 90.0, Vector3.RIGHT], ["tail first", 180.0, Vector3.BACK],
+		["nose first", 0.0, Vector3.FORWARD], ["tail first", 180.0, Vector3.BACK],
 	]
 	for case: Array in cases:
 		await _go_over(100.0, case[1])
@@ -87,6 +87,35 @@ func _test_angles() -> void:
 		_check("and then the nose goes down", lowest_nose < -0.45, lowest_nose)
 		await _ticks(10)
 		_check("it comes back on its wheels", _car.is_touching_ground() and _car.global_basis.y.y > 0.95, _car.global_basis.y.y)
+
+
+func _test_rolling() -> void:
+	print("\nOff by one side")
+	# Name, speed along the road, and speed sliding out.
+	for case: Array in [["slowly along the edge", 30.0, 3.0], ["fast along the edge", 200.0, 15.0], ["sliding sideways", 0.0, 60.0]]:
+		await _go_to_start()
+		_place(100.0, EDGE - 0.6, 0.0, 0.0)
+		var out := Vector3(case[2], 0.0, -case[1]) / KMH
+		_car._travel_yaw = atan2(-out.x, -out.z)
+		_car._speed = out.length()
+		_car._recovery_rate = 0.0
+		await _seconds_until(func() -> bool: return _car.is_falling())
+		var rolled := 0.0
+		var lowest_nose := 0.0
+		var last_side := _car.global_basis.x
+		_respawns = 0
+		var seconds := 0.0
+		while _respawns == 0 and seconds < 5.0:
+			await physics_frame
+			seconds += TICK
+			if _respawns == 0:
+				var axis := -_car.global_basis.z
+				rolled += rad_to_deg(last_side.signed_angle_to(_car.global_basis.x, axis))
+				last_side = _car.global_basis.x
+				lowest_nose = minf(lowest_nose, axis.y)
+		_check("%s: rolls towards the drop" % case[0], rolled > 180.0, rolled)
+		_check("without diving nose first", lowest_nose > -0.6, lowest_nose)
+		_check("and comes back sooner than before", seconds < 2.2, seconds)
 
 
 func _test_nobody_drives_it() -> void:

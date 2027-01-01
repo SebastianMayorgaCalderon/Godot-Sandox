@@ -29,7 +29,8 @@ func bind_to_car(car: PlayerCarController) -> void:
 		car.score.points_banked.connect(_score_display.bank)
 		car.score.points_lost.connect(_score_display.lose)
 		car.score.spin_points_earned.connect(_on_spin_points_earned)
-		car.score.checkpoint_points_earned.connect(_on_checkpoint_points_earned)
+		car.score.checkpoint_points_earned.connect(_show_bonus.bind("CHECKPOINT"))
+		car.score.jump_points_earned.connect(_show_bonus.bind("JUMP"))
 
 
 func _on_drift_level_changed(level: int) -> void:
@@ -58,8 +59,8 @@ func _on_spin_points_earned(points: float) -> void:
 	_spin_points_label.text = "+%s" % ScoreDisplay.format_points(roundi(points))
 
 
-func _on_checkpoint_points_earned(points: float, is_at_risk: bool) -> void:
-	var text := "CHECKPOINT  +%s" % ScoreDisplay.format_points(roundi(points))
+func _show_bonus(points: float, is_at_risk: bool, reason: String) -> void:
+	var text := "%s  +%s" % [reason, ScoreDisplay.format_points(roundi(points))]
 	_checkpoint_label.text = text + (" to the drift" if is_at_risk else "")
 	if _checkpoint_tween:
 		_checkpoint_tween.kill()

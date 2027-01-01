@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://common/race/jump_ramp/jump_ramp.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="RampMaterial"]
+vertex_color_use_as_albedo = true
+cull_mode = 2
+roughness = 0.8
+
+[node name="JumpRamp" type="StaticBody3D"]
+script = ExtResource("1_script")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+material_override = SubResource("RampMaterial")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Sign" type="Label3D" parent="."]
+unique_name_in_owner = true
+pixel_size = 0.03
+modulate = Color(1, 0.8, 0.2, 1)
+outline_size = 24
+font_size = 96

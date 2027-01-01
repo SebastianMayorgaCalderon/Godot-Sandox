@@ -1,6 +1,6 @@
 class_name DriftScore
 extends Node
-## Points a car earns by drifting and crossing checkpoints. It only listens to the car, so any car can
+## Points a car earns by drifting, crossing checkpoints and landing jumps. It only listens to the car, so any car can
 ## have one, with or without a HUD.
 ##
 ## Points at risk grow during a drift. Letting go multiplies them and adds them
@@ -26,6 +26,9 @@ signal spin_points_earned(points: float)
 ## drift and will be multiplied. If not, they are already in the total.
 signal checkpoint_points_earned(points: float, is_at_risk: bool)
 
+## The same, for landing a jump.
+signal jump_points_earned(points: float, is_at_risk: bool)
+
 @export var car: PlayerCarController ## Its settings say how much everything is worth.
 
 var _at_risk: float = 0.0
@@ -34,6 +37,7 @@ var _total: int = 0
 var _was_drifting: bool = false
 var _paid_half_turns: int = 0      ## Of the current spin.
 var _spin_points: float = 0.0      ## Earned by the current spin.
+var _paid_ramps: Array[JumpRamp] = [] ## Each one pays once, until the score starts over.
 
 
 func _ready() -> void:
@@ -42,6 +46,7 @@ func _ready() -> void:
 	car.drift_updated.connect(_on_drift_updated)
 	car.crashed.connect(_on_car_crashed)
 	car.teleported.connect(reset)
+	car.jump_landed.connect(_on_jump_landed)
 	if car.checkpoints:
 		car.checkpoints.checkpoint_crossed.connect(_on_checkpoint_crossed)
 
@@ -53,6 +58,7 @@ func reset() -> void:
 	_was_drifting = false
 	_paid_half_turns = 0
 	_spin_points = 0.0
+	_paid_ramps.clear()
 
 
 func get_points_at_risk() -> float:
@@ -100,12 +106,24 @@ func _pay_half_turns() -> void:
 
 ## The faster the car goes, the more it earns.
 func _on_checkpoint_crossed(_index: int) -> void:
-	var earned := car.settings.points_per_checkpoint * _get_speed_ratio()
+	checkpoint_points_earned.emit(_earn(car.settings.points_per_checkpoint), _was_drifting)
+
+
+func _on_jump_landed(ramp: JumpRamp) -> void:
+	if ramp in _paid_ramps:
+		return
+	_paid_ramps.append(ramp)
+	jump_points_earned.emit(_earn(car.settings.points_per_jump), _was_drifting)
+
+
+## Straight to the total, unless there is a drift to multiply it.
+func _earn(points: float) -> float:
+	var earned := points * _get_speed_ratio()
 	if _was_drifting:
 		_at_risk += earned
 	else:
 		_total += roundi(earned)
-	checkpoint_points_earned.emit(earned, _was_drifting)
+	return earned
 
 
 func _bank() -> void:

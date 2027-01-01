@@ -21,7 +21,7 @@ const CLIFF_LEAN := 0.12       ## Meters away from the road for each meter down.
 		shoulder_width = value
 		_rebuild()
 
-@export_range(5.0, 100.0, 1.0, "suffix:m") var fall_depth: float = 45.0 ## Falling this far under the road counts as lost.
+@export_range(5.0, 100.0, 1.0, "suffix:m") var fall_depth: float = 30.0 ## Falling this far under the road counts as lost.
 @export var valley_height: float = -40.0
 @export var rock_color: Color = Color(0.56, 0.33, 0.23)
 @export var dark_rock_color: Color = Color(0.33, 0.2, 0.17)
@@ -35,6 +35,7 @@ var _noise := FastNoiseLite.new()
 @onready var _rock: StaticBody3D = %Rock
 @onready var _rock_mesh: MeshInstance3D = %RockMesh
 @onready var _ridge_mesh: MeshInstance3D = %RidgeMesh
+@onready var _ramps: Node3D = %Ramps
 @onready var _posts: MultiMeshInstance3D = %Posts
 
 
@@ -61,6 +62,8 @@ func _build_sides(centers: PackedVector3Array, rights: PackedVector3Array) -> vo
 	_build_far_ridge(centers)
 	_place_posts(centers, rights)
 	_finish_arch.place(_centerline, road_width)
+	for ramp: JumpRamp in _ramps.get_children():
+		ramp.place(_centerline, road_width * 0.5 + shoulder_width)
 	(_road_mesh.material_override as ShaderMaterial).set_shader_parameter("finish_line_at", _finish_arch.distance)
 
 

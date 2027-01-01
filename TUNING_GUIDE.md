@@ -34,6 +34,8 @@ If a value is impossible, the car stays still and the screen says which one to f
 | Faster spins | `spin_rate` | Higher |
 | More points | `points_per_second`, `level_multipliers` | Higher |
 | Checkpoints to matter more | `points_per_checkpoint` | Higher |
+| Risky jumps to pay more | `points_per_jump` | Higher |
+| Shortcuts to save more time | `jump_boost` | Higher |
 | The points to stay longer by the car | `points_wait_times` | Higher |
 | To get going faster after a fall | `respawn_speed` | Higher |
 | More forgiving crashes | `crash_angle` | Higher |

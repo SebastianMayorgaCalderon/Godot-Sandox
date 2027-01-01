@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://common/car/player_car.tscn" id="3_car"]
 [ext_resource type="PackedScene" path="res://common/race/checkpoints/track_arch.tscn" id="4_arch"]
 [ext_resource type="Script" path="res://common/race/checkpoints/checkpoint_route.gd" id="5_route"]
+[ext_resource type="PackedScene" path="res://common/race/jump_ramp/jump_ramp.tscn" id="6_ramp"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.28, 0.42, 0.62, 1)
@@ -138,28 +139,69 @@ unique_name_in_owner = true
 script = ExtResource("5_route")
 
 [node name="Checkpoint1" parent="Checkpoints" instance=ExtResource("4_arch")]
-distance = 330.0
+distance = 170.0
 
 [node name="Checkpoint2" parent="Checkpoints" instance=ExtResource("4_arch")]
-distance = 660.0
+distance = 310.0
 
 [node name="Checkpoint3" parent="Checkpoints" instance=ExtResource("4_arch")]
-distance = 990.0
+distance = 540.0
 
 [node name="Checkpoint4" parent="Checkpoints" instance=ExtResource("4_arch")]
-distance = 1320.0
+distance = 670.0
 
 [node name="Checkpoint5" parent="Checkpoints" instance=ExtResource("4_arch")]
-distance = 1650.0
+distance = 960.0
 
 [node name="Checkpoint6" parent="Checkpoints" instance=ExtResource("4_arch")]
-distance = 1980.0
+distance = 1130.0
 
 [node name="Checkpoint7" parent="Checkpoints" instance=ExtResource("4_arch")]
-distance = 2310.0
+distance = 1330.0
 
 [node name="Checkpoint8" parent="Checkpoints" instance=ExtResource("4_arch")]
-distance = 2650.0
+distance = 1560.0
+
+[node name="Checkpoint9" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 1850.0
+
+[node name="Checkpoint10" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 1970.0
+
+[node name="Checkpoint11" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 2220.0
+
+[node name="Checkpoint12" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 2420.0
+
+[node name="Checkpoint13" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 2680.0
+
+[node name="Checkpoint14" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 2860.0
+
+[node name="Ramps" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Ramp1" parent="Ramps" instance=ExtResource("6_ramp")]
+distance = 344.0
+landing_distance = 473.0
+min_speed = 150.0
+
+[node name="Ramp2" parent="Ramps" instance=ExtResource("6_ramp")]
+distance = 720.0
+landing_distance = 897.0
+min_speed = 200.0
+
+[node name="Ramp3" parent="Ramps" instance=ExtResource("6_ramp")]
+distance = 1617.0
+landing_distance = 1785.0
+min_speed = 190.0
+
+[node name="Ramp4" parent="Ramps" instance=ExtResource("6_ramp")]
+distance = 2467.0
+landing_distance = 2605.0
+min_speed = 160.0
 
 [node name="PlayerCar" parent="." instance=ExtResource("3_car")]
 unique_name_in_owner = true

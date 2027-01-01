@@ -62,7 +62,7 @@ func _test_descents() -> void:
 				"%.1f s, top %.0f km/h, %.1f m from the center, %.1f s drifting" % [ticks * TICK, top * KMH, farthest, drift_ticks * TICK])
 		_check("without falling", _respawns == 0, _respawns)
 		_check("the car stays on the road, without jumping", in_air == 0, in_air)
-		_check("every checkpoint counts once, in order", _crossed == [0, 1, 2, 3, 4, 5, 6, 7], _crossed)
+		_check("every checkpoint counts once, in order", _crossed == range(14), _crossed)
 
 
 func _test_rock_is_solid() -> void:
@@ -83,7 +83,7 @@ func _test_rock_is_solid() -> void:
 func _test_falls() -> void:
 	print("\nFalls after a checkpoint")
 	var distances := _car.checkpoints.distances
-	for index: int in [0, 3, 7]:
+	for index: int in [0, 5, 11]:
 		for side: float in [-9.0, 6.0, 14.5]:
 			await _go_to_start()
 			_car.checkpoints._set_next(index)
@@ -104,7 +104,7 @@ func _test_falls() -> void:
 			await _ticks(5)
 			_check("rolling down the road", _car.is_touching_ground() and _speed * KMH > 50.0 and absf(_get_angle_to_road()) < 0.15,
 					[_speed * KMH, _get_angle_to_road()])
-			if index < 7:
+			if index < 13:
 				_crossed.clear()
 				var ticks := 0
 				while _crossed.is_empty() and ticks < 1200:

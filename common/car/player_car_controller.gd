@@ -51,6 +51,9 @@ signal wall_hit(point: Vector3, normal: Vector3, impact_speed: float)
 ## Emitted after a hit steep enough to end the chain. See [member GameSettings.crash_angle].
 signal crashed
 
+## Emitted when the car lands on its wheels after jumping from a ramp.
+signal jump_landed(ramp: JumpRamp)
+
 ## Emitted when the car is placed somewhere else instead of driving there.
 signal teleported
 
@@ -84,7 +87,7 @@ signal started_over
 @export var wall_turn_speed: float = 6.0     ## How fast the car lines up with the wall, in rad/s.
 
 @export_group("Misc")
-@export var gravity: float = 18.0
+@export var gravity: float = 24.0
 @export var tilt_response: float = 14.0      ## How fast the car lines up with a slope.
 
 @export_group("UI")
@@ -575,9 +578,25 @@ func _follow_fall(delta: float) -> void:
 
 
 func _land() -> void:
+	var ramp := fall.get_ramp()
 	fall.stop()
 	_ground_normal = global_basis.y
 	_recovery_rate = wall_turn_speed
+	_keep_moving_where_it_flew()
+	if ramp != null:
+		jump_landed.emit(ramp)
+
+
+## It may have bounced or slid to another direction in the air.
+func _keep_moving_where_it_flew() -> void:
+	var flat := Vector2(velocity.x, velocity.z)
+	if flat.length() < 1.0:
+		return
+	_travel_yaw = atan2(-flat.x, -flat.y)
+	_speed = flat.length()
+	if absf(get_slip_angle()) > PI * 0.5 and not is_drifting(): # Rolling backwards.
+		_travel_yaw = wrapf(_travel_yaw + PI, -PI, PI)
+		_speed = -_speed
 
 
 ## Meters up for that horizontal movement over ground with that normal.
