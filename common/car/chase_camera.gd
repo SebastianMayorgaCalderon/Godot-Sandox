@@ -13,7 +13,7 @@ const SHAKE_FREQUENCY := 9.0
 
 @export_group("Falling")
 ## How fast it goes down after a falling car. Lower = it stays above, looking down at it.
-@export var fall_response: float = 3.0
+@export var fall_response: float = 7.0
 
 @export_group("Sense of speed")
 ## The view opens as the car goes faster, from the first angle to the last one.

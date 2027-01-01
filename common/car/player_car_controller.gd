@@ -84,7 +84,7 @@ signal started_over
 @export var wall_turn_speed: float = 6.0     ## How fast the car lines up with the wall, in rad/s.
 
 @export_group("Misc")
-@export var gravity: float = 25.0
+@export var gravity: float = 18.0
 @export var tilt_response: float = 14.0      ## How fast the car lines up with a slope.
 
 @export_group("UI")
@@ -145,7 +145,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_steer_gripping(commands.steer, delta)
 	_move(delta)
-	if fall != null and not fall.is_held_by_ground(global_transform):
+	if fall != null and not fall.can_stay(global_transform, _get_pull(commands)):
 		_start_falling()
 	commands_applied.emit(commands)
 	drift_updated.emit(is_drifting(), get_slip_angle(), _drift_duration)
@@ -195,6 +195,13 @@ func get_slope() -> float:
 ## lands on its wheels or is placed somewhere else.
 func is_falling() -> bool:
 	return fall != null and fall.is_active()
+
+
+## Which side hangs over an edge while it can still be driven. See [method CarFall.get_hanging_side].
+func get_hanging_side() -> Vector2:
+	if fall == null or not is_touching_ground():
+		return Vector2.ZERO
+	return fall.get_hanging_side(global_transform)
 
 
 ## Use it instead of [method is_on_floor], which keeps its last value during a fall.
@@ -540,6 +547,14 @@ func _move(delta: float) -> void:
 		_report_wall_hit(new_velocity)
 		speed_after_collision = _hit_wall(travel_direction * signf(_speed))
 	_speed = signf(_speed) * minf(absf(_speed), speed_after_collision)
+
+
+## Where the player tries to take the car: to the side it steers, and forward or back.
+func _get_pull(commands: CarCommands) -> Vector3:
+	var travelling := Basis(Vector3.UP, _travel_yaw)
+	var to_side := -travelling.x * commands.steer * signf(_speed)
+	var along := -travelling.z * (commands.throttle - commands.brake)
+	return (to_side + along).limit_length(1.0)
 
 
 func _start_falling() -> void:

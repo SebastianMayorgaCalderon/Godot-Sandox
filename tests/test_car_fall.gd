@@ -8,10 +8,62 @@ const EDGE := 17.5  ## Meters from the center line where the ground ends.
 
 func _run_tests() -> void:
 	_prepare()
+	await _test_saving_it()
+	await _test_hanging()
+	await _test_arc()
 	await _test_angles()
 	await _test_nobody_drives_it()
 	await _test_slow_falls()
 	await _test_clipping_the_edge()
+
+
+func _test_saving_it() -> void:
+	print("\nSteering back with wheels in the air")
+	# Speed, angle towards the edge, whether it steers back, and whether it must fall.
+	var cases := [
+		[50.0, 15.0, true, false], [100.0, 10.0, true, false], [150.0, 6.0, true, false], [220.0, 3.0, true, false],
+		[150.0, 25.0, true, true], [220.0, 15.0, true, true], [100.0, 6.0, false, true],
+	]
+	for case: Array in cases:
+		await _go_to_start()
+		_place(60.0, 14.5, -case[1], case[0])
+		_driver.commands.throttle = 1.0
+		var hung := false
+		var ticks := 0
+		while ticks < 150 and not _car.is_falling() and not (hung and _get_side() < 13.0):
+			await physics_frame
+			ticks += 1
+			if _car.get_hanging_side() != Vector2.ZERO:
+				hung = true
+				_driver.commands.steer = 1.0 if case[2] else 0.0
+		_check("%.0f km/h, %.0f degrees, %s: %s" % [case[0], case[1], "steering back" if case[2] else "not steering",
+				"falls" if case[3] else "is saved"], hung and _car.is_falling() == case[3], [hung, _get_side()])
+
+
+func _test_hanging() -> void:
+	print("\nTwo wheels over the edge")
+	await _go_to_start()
+	_place(100.0, EDGE - 0.5, 0.0, 0.0)
+	await _ticks(60)
+	var model: Node3D = _car.get_node("CarModel")
+	_check("it stays there", not _car.is_falling() and _car.get_hanging_side().is_equal_approx(Vector2(1.0, 0.0)), _car.get_hanging_side())
+	_check("leaning towards the drop", rad_to_deg(model.rotation.z) < -6.0, rad_to_deg(model.rotation.z))
+	_place(100.0, 0.0, 0.0, 0.0)
+	await _ticks(10)
+	_check("and straight on the road", is_zero_approx(model.rotation.z), model.rotation.z)
+
+
+func _test_arc() -> void:
+	print("\nFlying off")
+	var distances: Array[float] = []
+	for kmh: float in [40.0, 200.0]:
+		await _go_over(kmh, 0.0)
+		var from := _car.global_position
+		await _ticks(60)
+		var moved := _car.global_position - from
+		distances.append(Vector2(moved.x, moved.z).length())
+		_check("%.0f km/h: falls about the same height in a second" % kmh, moved.y < -6.5 and moved.y > -10.5, moved.y)
+	_check("but the fast one gets much further", distances[1] > distances[0] * 4.0, distances)
 
 
 func _test_angles() -> void:
@@ -32,7 +84,7 @@ func _test_angles() -> void:
 			lowest_nose = minf(lowest_nose, -_car.global_basis.z.y)
 			height = minf(height, _car.global_position.y)
 			await physics_frame
-		_check("and then the nose points down", lowest_nose < -0.75, lowest_nose)
+		_check("and then the nose goes down", lowest_nose < -0.45, lowest_nose)
 		await _ticks(10)
 		_check("it comes back on its wheels", _car.is_touching_ground() and _car.global_basis.y.y > 0.95, _car.global_basis.y.y)
 
@@ -48,8 +100,8 @@ func _test_nobody_drives_it() -> void:
 		paths.append(_car.global_position)
 	_check("steering and accelerating do nothing", paths[0].distance_to(paths[1]) < 0.1, paths)
 	var camera: Camera3D = _car.get_node("Camera3D")
-	_check("the camera stays above, looking down", camera.global_position.y > _car.global_position.y + 5.0
-			and camera.global_basis.z.y > 0.3, camera.global_position.y - _car.global_position.y)
+	_check("the camera stays above, looking down", camera.global_position.y > _car.global_position.y + 3.5
+			and camera.global_basis.z.y > 0.2, camera.global_position.y - _car.global_position.y)
 
 
 func _test_slow_falls() -> void:

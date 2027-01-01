@@ -74,11 +74,11 @@ shape = SubResource("BoxShape3D_body")
 [node name="CarFall" type="RigidBody3D" parent="." node_paths=PackedStringArray("car")]
 collision_layer = 0
 collision_mask = 0
-mass = 1200.0
+mass = 1600.0
 physics_material_override = SubResource("FallMaterial")
 can_sleep = false
 freeze = true
-angular_damp = 0.3
+angular_damp = 0.6
 script = ExtResource("15_fall")
 car = NodePath("..")
 

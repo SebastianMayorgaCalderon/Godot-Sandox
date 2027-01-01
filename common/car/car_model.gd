@@ -23,12 +23,17 @@ extends Node3D
 @export var stiffness: float = 130.0        ## Higher = the body reacts faster.
 @export var damping: float = 9.0            ## Lower = it keeps rocking for longer.
 
+@export_group("Edge")
+@export var hanging_lean: float = 9.0       ## Degrees the car leans when one side hangs over an edge.
+@export var hanging_response: float = 9.0   ## Higher = it leans faster.
+
 @export_group("Wheels")
 @export_range(0.0, 60.0, 1.0, "radians_as_degrees") var max_wheel_angle: float = deg_to_rad(35.0)
 @export var wheel_response: float = 12.0    ## Higher = the wheels turn faster.
 
 var _lean: Vector2 = Vector2.ZERO           ## X = pitch, Y = roll, in degrees.
 var _lean_velocity: Vector2 = Vector2.ZERO
+var _hanging: Vector2 = Vector2.ZERO
 var _last_velocity: Vector3 = Vector3.ZERO
 var _steer: float = 0.0
 var _front_wheels: Array[Node3D] = []
@@ -51,6 +56,7 @@ func _ready() -> void:
 # Runs after the car's own _physics_process, because parents go first.
 func _physics_process(delta: float) -> void:
 	_lean_body(delta)
+	_lean_over_edge(delta)
 	_turn_front_wheels(delta)
 	_roll_wheels(delta)
 
@@ -104,6 +110,12 @@ func _lean_body(delta: float) -> void:
 	_body.rotation_degrees = Vector3(_lean.x, 0.0, _lean.y)
 
 
+## The whole car leans, wheels included, as a warning that it is about to go over.
+func _lean_over_edge(delta: float) -> void:
+	_hanging = _hanging.lerp(car.get_hanging_side(), 1.0 - exp(-hanging_response * delta))
+	rotation_degrees = Vector3(_hanging.y, 0.0, -_hanging.x) * hanging_lean
+
+
 ## While sliding, the front wheels point where the car travels, like a driver
 ## countersteering.
 func _turn_front_wheels(delta: float) -> void:
@@ -127,5 +139,7 @@ func _roll_wheels(delta: float) -> void:
 func _settle() -> void:
 	_lean = Vector2.ZERO
 	_lean_velocity = Vector2.ZERO
+	_hanging = Vector2.ZERO
+	rotation = Vector3.ZERO
 	_last_velocity = Vector3.ZERO
 	_body.rotation = Vector3.ZERO
