@@ -3,7 +3,7 @@ shader_type spatial;
 
 uniform vec3 wall_color : source_color = vec3(0.02, 0.022, 0.035);
 uniform float window_size = 7.0;   // Meters. Bigger than real ones, to be seen from far away.
-uniform float brightness = 1.7;
+uniform float brightness = 1.0;
 
 varying vec3 place;
 varying vec3 side;

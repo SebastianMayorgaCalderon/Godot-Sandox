@@ -1,6 +1,7 @@
 @tool
-class_name NightCity
 extends Node3D
+## Only used to take the picture of the city, see bake_city.gd. The game never loads it:
+## hundreds of buildings are too much work for something so far away.
 ## City seen from far away: buildings with lit windows, and the lights of its streets.
 ## It is always the same one. Its front points to -Z.
 

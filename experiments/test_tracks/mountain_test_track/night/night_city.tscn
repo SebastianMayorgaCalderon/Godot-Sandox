@@ -1,43 +1,24 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://experiments/test_tracks/mountain_test_track/night/night_city.gd" id="1_script"]
-[ext_resource type="Shader" path="res://experiments/test_tracks/mountain_test_track/night/city_building.gdshader" id="2_building"]
+[ext_resource type="Texture2D" path="res://experiments/test_tracks/mountain_test_track/night/city_image/city.png" id="1_city"]
 
-[sub_resource type="ShaderMaterial" id="BuildingMaterial"]
-shader = ExtResource("2_building")
-
-[sub_resource type="BoxMesh" id="BuildingMesh"]
-material = SubResource("BuildingMaterial")
-
-[sub_resource type="MultiMesh" id="BuildingsMultiMesh"]
-transform_format = 1
-use_colors = true
-mesh = SubResource("BuildingMesh")
-
-[sub_resource type="StandardMaterial3D" id="LightMaterial"]
+[sub_resource type="StandardMaterial3D" id="CityMaterial"]
+transparency = 1
+cull_mode = 2
 shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(1.6, 1.6, 1.6, 1)
-billboard_mode = 1
+albedo_color = Color(1.5, 1.5, 1.5, 1)
+albedo_texture = ExtResource("1_city")
+texture_filter = 5
+texture_repeat = false
 
-[sub_resource type="QuadMesh" id="LightMesh"]
-material = SubResource("LightMaterial")
-size = Vector2(5, 5)
-
-[sub_resource type="MultiMesh" id="LightsMultiMesh"]
-transform_format = 1
-use_colors = true
-mesh = SubResource("LightMesh")
+[sub_resource type="QuadMesh" id="CityMesh"]
+material = SubResource("CityMaterial")
+size = Vector2(3300, 515.625)
+center_offset = Vector3(0, 255, 0)
 
 [node name="NightCity" type="Node3D"]
-script = ExtResource("1_script")
 
-[node name="Buildings" type="MultiMeshInstance3D" parent="."]
-unique_name_in_owner = true
+[node name="Picture" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 cast_shadow = 0
-multimesh = SubResource("BuildingsMultiMesh")
-
-[node name="StreetLights" type="MultiMeshInstance3D" parent="."]
-unique_name_in_owner = true
-cast_shadow = 0
-multimesh = SubResource("LightsMultiMesh")
+mesh = SubResource("CityMesh")

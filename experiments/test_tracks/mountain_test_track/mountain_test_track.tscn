@@ -82,8 +82,6 @@ environment = SubResource("Environment")
 rotation_degrees = Vector3(-38, 65, 0)
 light_color = Color(0.55, 0.68, 1, 1)
 light_energy = 0.16
-shadow_enabled = true
-directional_shadow_max_distance = 250.0
 
 [node name="Centerline" type="Path3D" parent="." groups=["minimap_road"]]
 unique_name_in_owner = true
