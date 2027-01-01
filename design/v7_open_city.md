@@ -31,17 +31,9 @@ So winning moves the story forward, and driving with style pays the bills.
 
 ## Race types
 
-| Type | What it is |
-|---|---|
-| **Sprint** | A straight-line dash from A to B |
-| **Circuit** | Several laps of a loop |
-| **Time attack** | Beat a target time, no rivals |
-| **Drift** | Reach a target score |
-| **Cliff** | Drift beside a drop; falling loses the race (v6) |
-| **Construction zone** | Drift through barriers, machines and narrow gaps |
-| **Free street race** | Open streets with traffic, and maybe police (v8) |
+All of them are in [race_types.md](race_types.md), with how each one is won, lost and ended.
 
-Time attack and drift races are won by reaching the target, not by finishing first.
+Time attack, time rush and drift races are won by reaching a target, not by finishing first.
 
 ## Building notes
 

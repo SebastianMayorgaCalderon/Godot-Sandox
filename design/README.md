@@ -33,6 +33,8 @@ Each version is playable and builds on the one before.
 **v1 to v6 are the racing game. v7 to v12 are the world around it.** Each part
 of the world is tested in one zone before the other six are built.
 
+Every kind of race, with its rules, is in [race_types.md](race_types.md).
+
 ## Shared words
 
 | Word | Meaning |
