@@ -17,8 +17,8 @@ const ROAD_GROUP := &"minimap_road"
 @export_range(0.0, 30.0, 1.0, "suffix:m") var road_outline: float = 14.0
 @export var border_color: Color = Color(0.92, 0.94, 0.97, 0.25)
 @export var border_width: float = 2.0
-@export var arch_size: float = 4.0 ## Radius in pixels.
-@export var highlighted_arch_size: float = 9.0
+@export var arch_size: float = 3.0 ## Radius in pixels.
+@export var highlighted_arch_size: float = 6.5
 
 @onready var _mask: Control = %Mask       ## Hides everything outside the circle.
 @onready var _roads: Node2D = %Roads      ## In world meters: X = world X, Y = world Z.
