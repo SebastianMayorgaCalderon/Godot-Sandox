@@ -25,7 +25,6 @@ const WALL_GAP := 0.5              ## Meters it stays away from them.
 @export var look_response: float = 7.0       ## Higher = follows the stick faster.
 
 @export_group("Looking back")
-@export_range(0.1, 2.0, 0.05, "suffix:s") var look_back_hold_time: float = 0.5 ## R3 must be held this long, so steering by mistake doesn't do it.
 @export var mirror_offset: Vector3 = Vector3(0.0, 1.5, 2.6) ## Where the mirror sees from. Behind the car, so it doesn't see itself.
 
 @export_group("Falling")
@@ -45,7 +44,7 @@ const WALL_GAP := 0.5              ## Meters it stays away from them.
 @export var shake_min_speed: float = 61.1    ## Slower than this there is no shake. 61.1 m/s = 220 km/h
 @export var shake_distance: float = 0.05     ## Meters it moves at the fastest speed.
 
-## Hold R3 to look back, and hold it again to look ahead.
+## Only while R3 is held.
 var is_looking_back: bool = false:
 	set(value):
 		if value == is_looking_back:
@@ -54,7 +53,6 @@ var is_looking_back: bool = false:
 		looking_back_changed.emit(value)
 
 var _look: Vector2                 ## Angles added by the right stick. + = left and up.
-var _look_back_held: float = 0.0   ## Seconds R3 has been held.
 var _offset: Vector3
 var _tilt: float = 0.0
 var _yaw: float = 0.0
@@ -73,7 +71,6 @@ func _ready() -> void:
 	top_level = true # Stop inheriting the car's rotation.
 	_shake_noise.frequency = 1.0
 	car.teleported.connect(_snap_behind_car)
-	car.started_over.connect(set.bind("is_looking_back", false))
 	_snap_behind_car()
 
 
@@ -84,7 +81,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # Runs after the car's own _physics_process, because parents go first.
 func _physics_process(delta: float) -> void:
-	_read_look_back(delta)
+	is_looking_back = Input.is_action_pressed("look_back")
 	_look = _look.lerp(_get_target_look(), 1.0 - exp(-look_response * delta))
 	_yaw = lerp_angle(_yaw, _get_target_yaw(), 1.0 - exp(-turn_response * delta))
 	_slope = lerpf(_slope, car.get_slope(), 1.0 - exp(-slope_response * delta))
@@ -102,17 +99,6 @@ func get_mirror_place() -> Transform3D:
 func _get_target_look() -> Vector2:
 	var stick := Input.get_vector("look_left", "look_right", "look_down", "look_up")
 	return Vector2(-stick.x * look_side_angle, stick.y * (look_up_angle if stick.y > 0.0 else look_down_angle))
-
-
-## Each long press changes it once, no matter how long it lasts.
-func _read_look_back(delta: float) -> void:
-	if not Input.is_action_pressed("look_back"):
-		_look_back_held = 0.0
-		return
-	var last_held := _look_back_held
-	_look_back_held += delta
-	if last_held < look_back_hold_time and _look_back_held >= look_back_hold_time:
-		is_looking_back = not is_looking_back
 
 
 func _get_facing(back: bool) -> Basis:
