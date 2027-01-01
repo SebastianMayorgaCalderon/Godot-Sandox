@@ -1,0 +1,166 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://experiments/test_tracks/mountain_test_track/mountain_test_track.gd" id="1_script"]
+[ext_resource type="Shader" path="res://experiments/test_tracks/curved_test_track/road.gdshader" id="2_shader"]
+[ext_resource type="PackedScene" path="res://common/car/player_car.tscn" id="3_car"]
+[ext_resource type="PackedScene" path="res://common/race/checkpoints/track_arch.tscn" id="4_arch"]
+[ext_resource type="Script" path="res://common/race/checkpoints/checkpoint_route.gd" id="5_route"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.28, 0.42, 0.62, 1)
+sky_horizon_color = Color(0.93, 0.72, 0.55, 1)
+ground_bottom_color = Color(0.45, 0.33, 0.28, 1)
+ground_horizon_color = Color(0.93, 0.72, 0.55, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.0
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.9, 0.7, 0.56, 1)
+fog_density = 0.0009
+fog_sky_affect = 0.0
+
+[sub_resource type="Curve3D" id="CenterlineCurve"]
+bake_interval = 2.0
+_data = {
+"points": PackedVector3Array(0.000, 0.000, 0.000, -0.000, -0.000, -28.333, 0.000, 243.209, 0.000, 0.000, 0.495, 28.333, -0.000, -0.495, -28.333, 0.000, 242.993, -85.000, 0.000, 2.408, 28.333, -0.000, -1.451, -17.072, 0.000, 238.109, -170.000, 6.533, 1.451, 15.772, -6.533, -1.451, -15.772, -9.896, 233.770, -219.749, 12.072, 1.451, 12.072, -14.142, -1.700, -14.142, -38.076, 229.430, -261.924, 14.142, 1.700, 14.142, -14.962, -1.799, -14.962, -80.503, 224.330, -304.350, 1.844, 1.799, 21.079, -1.844, -1.799, -21.079, -106.520, 218.990, -360.146, -12.136, 1.799, 17.333, 11.472, -1.700, -16.383, -90.587, 213.649, -419.612, -11.472, 1.700, 16.383, 8.055, -1.194, -11.503, -56.172, 208.549, -468.761, -1.224, 1.194, 13.989, 1.224, -1.194, -13.989, -42.009, 204.988, -507.675, 5.935, 1.194, 12.727, -5.935, -1.194, -12.727, -49.200, 201.428, -548.456, 11.503, 1.194, 8.055, -24.575, -2.550, -17.207, -75.818, 197.867, -580.179, 24.575, 2.550, 17.207, -18.492, -1.919, -12.948, -149.542, 190.217, -631.801, 7.721, 1.919, 21.213, -7.721, -1.919, -21.213, -189.815, 184.506, -684.286, -5.843, 1.919, 21.805, 4.314, -1.417, -16.099, -192.700, 178.794, -750.378, -4.314, 1.417, 16.099, 4.273, -1.403, -15.947, -179.759, 174.544, -798.674, 6.318, 1.403, 15.253, -6.318, -1.403, -15.253, -182.913, 170.372, -846.787, 14.298, 1.403, 8.255, -18.764, -1.842, -10.833, -214.704, 166.199, -883.038, 18.764, 1.842, 10.833, -18.764, -1.842, -10.833, -270.995, 160.674, -915.538, 18.764, 1.842, 10.833, -11.561, -1.135, -6.675, -327.287, 155.149, -948.038, 6.336, 1.135, 11.750, -6.336, -1.135, -11.750, -354.661, 151.767, -976.220, -0.776, 1.135, 13.327, 0.776, -1.135, -13.327, -363.165, 148.385, -1014.578, -7.657, 1.135, 10.935, 7.648, -1.133, -10.922, -350.266, 145.002, -1051.689, -7.648, 1.133, 10.922, 10.642, -1.577, -15.198, -327.323, 141.602, -1084.455, -0.540, 1.577, 18.546, 0.540, -1.577, -18.546, -310.182, 136.904, -1136.182, 9.740, 1.577, 15.792, -9.740, -1.577, -15.792, -324.286, 132.206, -1188.817, 16.816, 1.577, 7.841, -22.658, -2.125, -10.565, -364.994, 127.509, -1225.044, 22.658, 2.125, 10.565, -22.658, -2.125, -10.565, -432.967, 121.134, -1256.740, 22.658, 2.125, 10.565, -19.091, -1.790, -8.902, -500.940, 114.759, -1288.437, 12.082, 1.790, 17.255, -12.082, -1.790, -17.255, -548.524, 109.418, -1328.364, 1.836, 1.790, 20.984, -1.453, -1.417, -16.603, -569.769, 104.077, -1386.735, 1.453, 1.417, 16.603, -1.393, -1.359, -15.926, -574.127, 99.827, -1436.545, 11.305, 1.359, 11.305, -11.305, -1.359, -11.305, -593.785, 95.792, -1478.701, 15.926, 1.359, 1.393, -23.245, -1.983, -2.034, -635.941, 91.757, -1498.359, 23.245, 1.983, 2.034, -18.399, -1.570, -1.610, -705.675, 85.807, -1504.460, 14.149, 1.570, 11.872, -14.149, -1.570, -11.872, -755.682, 81.134, -1525.174, 4.780, 1.570, 17.840, -4.780, -1.570, -17.840, -784.764, 76.461, -1570.824, -6.317, 1.570, 17.356, 6.270, -1.558, -17.228, -782.403, 71.787, -1624.900, -6.270, 1.558, 17.228, 6.270, -1.558, -17.228, -763.592, 67.112, -1676.583, -6.270, 1.558, 17.228, 6.317, -1.570, -17.356, -744.781, 62.437, -1728.266, 4.780, 1.570, 17.840, -4.780, -1.570, -17.840, -742.420, 57.764, -1782.341, 14.149, 1.570, 11.872, -14.044, -1.558, -11.784, -771.503, 53.091, -1827.992, 14.044, 1.558, 11.784, -14.044, -1.558, -11.784, -813.635, 48.416, -1863.345, 14.044, 1.558, 11.784, -16.863, -1.871, -14.150, -855.767, 43.741, -1898.698, 4.765, 1.871, 21.492, -4.765, -1.871, -21.492, -889.118, 38.178, -1953.659, -9.303, 1.871, 19.951, 9.861, -1.983, -21.147, -882.119, 32.615, -2017.564, -9.861, 1.983, 21.147, 5.341, -1.074, -11.454, -852.536, 26.665, -2081.006, 1.102, 1.074, 12.591, -1.102, -1.074, -12.591, -846.064, 23.460, -2117.710, 7.249, 1.074, 10.353, -17.207, -2.550, -24.575, -858.811, 20.256, -2152.732, 17.207, 2.550, 24.575, -14.096, -2.089, -20.131, -910.433, 12.606, -2226.456, 2.142, 2.089, 24.482, -2.397, -2.338, -27.395, -935.219, 6.375, -2294.555, 2.397, 0.994, 27.395, -2.397, -0.994, -27.395, -942.410, 0.900, -2376.741, 2.397, 0.000, 27.395, -2.397, -0.000, -27.395, -949.600, 0.000, -2458.927, 2.397, 0.000, 27.395, -2.397, -0.000, -27.395, -956.790, 0.000, -2541.113, 2.397, 0.000, 27.395, -0.000, -0.000, -0.000, -963.981, 0.000, -2623.299),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 55
+
+[sub_resource type="ShaderMaterial" id="RoadMaterial"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="StandardMaterial3D" id="GravelMaterial"]
+albedo_color = Color(0.46, 0.36, 0.29, 1)
+
+[sub_resource type="StandardMaterial3D" id="RockMaterial"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="ValleyMaterial"]
+albedo_color = Color(0.42, 0.32, 0.22, 1)
+
+[sub_resource type="PlaneMesh" id="ValleyPlane"]
+material = SubResource("ValleyMaterial")
+size = Vector2(12000, 12000)
+
+[sub_resource type="StandardMaterial3D" id="PostMaterial"]
+albedo_color = Color(1, 0.35, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.3, 0.15, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="PostMesh"]
+material = SubResource("PostMaterial")
+size = Vector3(0.22, 1, 0.22)
+
+[sub_resource type="MultiMesh" id="PostsMultiMesh"]
+transform_format = 1
+mesh = SubResource("PostMesh")
+
+[node name="MountainTestTrack" type="Node3D"]
+script = ExtResource("1_script")
+road_width = 30.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-38, 65, 0)
+light_color = Color(1, 0.89, 0.76, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 250.0
+
+[node name="Centerline" type="Path3D" parent="." groups=["minimap_road"]]
+unique_name_in_owner = true
+curve = SubResource("CenterlineCurve")
+
+[node name="RoadMesh" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+material_override = SubResource("RoadMaterial")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+unique_name_in_owner = true
+
+[node name="ShoulderMesh" type="MeshInstance3D" parent="Ground"]
+unique_name_in_owner = true
+material_override = SubResource("GravelMaterial")
+
+[node name="Rock" type="StaticBody3D" parent="."]
+unique_name_in_owner = true
+
+[node name="RockMesh" type="MeshInstance3D" parent="Rock"]
+unique_name_in_owner = true
+material_override = SubResource("RockMaterial")
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="RidgeMesh" type="MeshInstance3D" parent="Scenery"]
+unique_name_in_owner = true
+material_override = SubResource("RockMaterial")
+cast_shadow = 0
+
+[node name="Valley" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -40, -1000)
+mesh = SubResource("ValleyPlane")
+
+[node name="Posts" type="MultiMeshInstance3D" parent="."]
+unique_name_in_owner = true
+multimesh = SubResource("PostsMultiMesh")
+
+[node name="Start" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 243.259, 0)
+
+[node name="StartArch" parent="." instance=ExtResource("4_arch")]
+unique_name_in_owner = true
+text = "START"
+
+[node name="FinishArch" parent="." instance=ExtResource("4_arch")]
+unique_name_in_owner = true
+distance = 2976.0
+text = "FINISH"
+
+[node name="Checkpoints" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5_route")
+
+[node name="Checkpoint1" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 330.0
+
+[node name="Checkpoint2" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 660.0
+
+[node name="Checkpoint3" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 990.0
+
+[node name="Checkpoint4" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 1320.0
+
+[node name="Checkpoint5" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 1650.0
+
+[node name="Checkpoint6" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 1980.0
+
+[node name="Checkpoint7" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 2310.0
+
+[node name="Checkpoint8" parent="Checkpoints" instance=ExtResource("4_arch")]
+distance = 2650.0
+
+[node name="PlayerCar" parent="." instance=ExtResource("3_car")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 243.259, 0)

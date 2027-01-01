@@ -80,5 +80,5 @@ Space / left bumper (L1, LB or L): handbrake
 Steer + handbrake: drift (at {drift_min_speed} km/h or more). Let go to change sides
 Let go and pull again right away (at {spin_min_speed} km/h or more): short = half turn, long = full turn
 R / Share, View or - button: back to the start
-1: plane    2: curved track    C: change car    H: hide this    F11: full screen    V: turn off camera shake    T: read the settings again"
+1: plane    2: curved track    3: mountain    C: change car    H: hide this    F11: full screen    V: turn off camera shake    T: read the settings again"
 vertical_alignment = 2

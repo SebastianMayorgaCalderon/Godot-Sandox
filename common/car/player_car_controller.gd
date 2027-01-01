@@ -54,6 +54,10 @@ signal crashed
 ## Emitted when the car is placed somewhere else instead of driving there.
 signal teleported
 
+## Emitted after [signal teleported] when the race starts over, but not when the car
+## comes back to a checkpoint.
+signal started_over
+
 ## Who is driving. Without one, the car just coasts to a stop.
 @export var input_source: CarInput
 
@@ -81,6 +85,7 @@ signal teleported
 
 @export_group("Misc")
 @export var gravity: float = 20.0
+@export var tilt_response: float = 14.0      ## How fast the car lines up with a slope.
 
 @export_group("UI")
 ## Optional. Points this car earns by drifting.
@@ -110,6 +115,7 @@ var _is_spinning: bool = false
 var _spin_velocity: float = 0.0    ## Current rotation, in rad/s towards the drift side.
 var _spin_angle: float = 0.0       ## Like the slip angle, but keeps counting past 180 degrees.
 var _spin_half_turns: int = 0      ## Half turns completed in the last spin.
+var _ground_normal: Vector3 = Vector3.UP ## Smoothed. Keeps its last value in the air.
 var _spin_landing: float = INF     ## Spin angle where it will settle. INF while the handbrake is pulled.
 
 
@@ -143,11 +149,21 @@ func _physics_process(delta: float) -> void:
 		speed_changed.emit(get_speed())
 
 
-## Places the car somewhere else, standing still.
+## Places the car standing still, to start the race over.
 func reset_to(target: Transform3D) -> void:
+	_appear_at(target, 0.0)
+	started_over.emit()
+
+
+## Brings the car back after a fall, already rolling. The race goes on.
+func respawn_at(target: Transform3D) -> void:
+	_appear_at(target, settings.respawn_speed * KMH_TO_MPS)
+
+
+func _appear_at(target: Transform3D, speed: float) -> void:
 	global_transform = target
-	velocity = Vector3.ZERO
-	_speed = 0.0
+	velocity = -global_basis.z * speed
+	_speed = speed
 	_travel_yaw = global_rotation.y
 	_turn_rate = 0.0
 	_drift_side = 0.0
@@ -155,9 +171,15 @@ func reset_to(target: Transform3D) -> void:
 	_is_spinning = false
 	_spin_half_turns = 0
 	_recovery_rate = 0.0
+	_ground_normal = global_basis.y
 	_end_chain()
 	speed_changed.emit(_speed)
 	teleported.emit()
+
+
+## How steep the ground is towards where the car travels, in radians. Negative = downhill.
+func get_slope() -> float:
+	return atan(_get_rise(Vector3.FORWARD.rotated(Vector3.UP, _travel_yaw), _ground_normal))
 
 
 ## Fastest it goes without drifting, in m/s.
@@ -483,15 +505,36 @@ func _turn_towards(target_rate: float, delta: float) -> void:
 func _move(delta: float) -> void:
 	var travel_direction := Vector3.FORWARD.rotated(Vector3.UP, _travel_yaw)
 	var new_velocity := travel_direction * _speed
-	new_velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
+	# Following the slope, or a fast car would jump on every downhill.
+	var was_on_floor := is_on_floor()
+	new_velocity.y = _get_rise(new_velocity, get_floor_normal()) if was_on_floor else velocity.y - gravity * delta
 	velocity = new_velocity
 	move_and_slide()
+	# Godot lets go of the floor when moving up, even a hair.
+	if was_on_floor and not is_on_floor():
+		apply_floor_snap()
+	_tilt_with_ground(delta)
 
 	var speed_after_collision := absf(velocity.dot(travel_direction))
 	if is_on_wall():
 		_report_wall_hit(new_velocity)
 		speed_after_collision = _hit_wall(travel_direction * signf(_speed))
 	_speed = signf(_speed) * minf(absf(_speed), speed_after_collision)
+
+
+## Meters up for that horizontal movement over ground with that normal.
+func _get_rise(movement: Vector3, normal: Vector3) -> float:
+	return -(movement.x * normal.x + movement.z * normal.z) / normal.y
+
+
+## Leans the whole car with the slope, without changing where it faces.
+func _tilt_with_ground(delta: float) -> void:
+	if not is_on_floor():
+		return
+	_ground_normal = _ground_normal.lerp(get_floor_normal(), 1.0 - exp(-tilt_response * delta)).normalized()
+	var facing := Vector3.FORWARD.rotated(Vector3.UP, global_rotation.y)
+	facing.y = _get_rise(facing, _ground_normal)
+	global_basis = Basis.looking_at(facing, _ground_normal)
 
 
 func _report_wall_hit(velocity_before: Vector3) -> void:

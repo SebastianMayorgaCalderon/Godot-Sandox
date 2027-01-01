@@ -9,6 +9,7 @@ const SHAKE_FREQUENCY := 9.0
 
 @export var car: PlayerCarController
 @export var turn_response: float = 6.0       ## Higher = follows direction changes faster.
+@export var slope_response: float = 4.0      ## Higher = tilts faster with the road.
 
 @export_group("Sense of speed")
 ## The view opens as the car goes faster, from the first angle to the last one.
@@ -26,6 +27,7 @@ const SHAKE_FREQUENCY := 9.0
 var _offset: Vector3
 var _tilt: float = 0.0
 var _yaw: float = 0.0
+var _slope: float = 0.0
 var _shake_time: float = 0.0
 ## Stays off when going to another track.
 static var _is_shake_on: bool = true
@@ -49,6 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # Runs after the car's own _physics_process, because parents go first.
 func _physics_process(delta: float) -> void:
 	_yaw = lerp_angle(_yaw, _get_target_yaw(), 1.0 - exp(-turn_response * delta))
+	_slope = lerpf(_slope, car.get_slope(), 1.0 - exp(-slope_response * delta))
 	fov = lerpf(fov, _get_target_fov(), 1.0 - exp(-fov_response * delta))
 	_shake_time += delta * SHAKE_FREQUENCY
 	_place()
@@ -56,6 +59,7 @@ func _physics_process(delta: float) -> void:
 
 func _snap_behind_car() -> void:
 	_yaw = _get_target_yaw()
+	_slope = car.get_slope()
 	fov = _get_target_fov()
 	_place()
 
@@ -72,7 +76,7 @@ func _get_target_fov() -> float:
 
 
 func _place() -> void:
-	var facing := Basis(Vector3.UP, _yaw)
+	var facing := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _slope)
 	var place := car.global_position + facing * (_offset + _get_shake())
 	global_transform = Transform3D(facing * Basis(Vector3.RIGHT, _tilt), place)
 

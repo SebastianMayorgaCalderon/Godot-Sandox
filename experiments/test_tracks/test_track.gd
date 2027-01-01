@@ -13,6 +13,7 @@ extends Node3D
 const TRACKS: Dictionary[StringName, String] = {
 	&"test_track_1": "res://experiments/test_tracks/flat_test_plane/flat_test_plane.tscn",
 	&"test_track_2": "res://experiments/test_tracks/curved_test_track/curved_test_track.tscn",
+	&"test_track_3": "res://experiments/test_tracks/mountain_test_track/mountain_test_track.tscn",
 }
 
 ## The ones that fit the size of the car. C goes to the next one.
@@ -51,7 +52,17 @@ func _physics_process(_delta: float) -> void:
 		_show_chosen_vehicle()
 	if Input.is_action_just_pressed("reload_settings"):
 		_car.settings.reload()
-	if Input.is_action_just_pressed("reset_to_start") or _is_out_of_bounds(_car.global_position):
+	if Input.is_action_just_pressed("reset_to_start"):
+		_car.reset_to(_start.global_transform)
+	elif _is_out_of_bounds(_car.global_position):
+		_bring_back()
+
+
+## To the last checkpoint, or to the start if there is none. The score is lost either way.
+func _bring_back() -> void:
+	if _car.checkpoints.can_respawn():
+		_car.respawn_at(_car.checkpoints.get_respawn_place())
+	else:
 		_car.reset_to(_start.global_transform)
 
 
@@ -67,6 +78,6 @@ func _show_chosen_vehicle() -> void:
 	model.show_vehicle(load(VEHICLES_FOLDER + VEHICLES[_chosen_vehicle] + ".fbx"))
 
 
-## Override to send the car back to the start when it leaves the track.
+## Override to bring the car back when it leaves the track.
 func _is_out_of_bounds(_point: Vector3) -> bool:
 	return false

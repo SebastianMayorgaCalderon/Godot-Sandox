@@ -57,7 +57,7 @@ func place(line: Path3D, road_width: float) -> void:
 	var ahead := curve.sample_baked(fposmod(distance + 1.0, length) if curve.closed else minf(distance + 1.0, length))
 	var behind := curve.sample_baked(fposmod(distance - 1.0, length) if curve.closed else maxf(distance - 1.0, 0.0))
 	global_position = line.to_global(here)
-	look_at(global_position + line.global_basis * (ahead - behind))
+	look_at(global_position + line.global_basis * (ahead - behind) * Vector3(1.0, 0.0, 1.0)) # Upright on slopes.
 
 	var post_x := road_width * 0.5 + POST_SIZE
 	_left_post.position = Vector3(-post_x, height * 0.5, 0.0)

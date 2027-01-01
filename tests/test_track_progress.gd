@@ -151,7 +151,7 @@ func _test_plane() -> void:
 ## Starts over at [param from] and follows the line up to [param to], in meters.
 func _follow_line(from: float, to: float, kmh: float, side: float) -> Dictionary:
 	_place(from, side)
-	_car.teleported.emit()
+	_car.started_over.emit()
 	return await _move_along(from, to, kmh, side)
 
 

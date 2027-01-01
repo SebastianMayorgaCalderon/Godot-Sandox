@@ -65,7 +65,8 @@ the car itself, not from a bar on screen.
 Happens after a head-on, or when hit points reach 0.
 
 - Score, temp score and multiplier all go to **0**.
-- The car returns to the last checkpoint, or the start if there is none.
+- The car returns to the last checkpoint, at the same side of the road where it
+  crossed it, or to the start if there is none.
 - It is back in about 3 seconds, already rolling at 60 km/h.
 - Falling off the road also counts as a tow, except in cliff races (v6).
 

@@ -5,6 +5,7 @@ uniform float road_width = 40.0;
 uniform vec3 road_color : source_color = vec3(0.15, 0.16, 0.19);
 uniform vec3 mark_color : source_color = vec3(0.85, 0.87, 0.92);
 uniform float start_line_length = 5.0; // Checkered, where the road begins.
+uniform float finish_line_at = -1000.0;   // In meters, for roads that end somewhere else.
 uniform vec3 edge_color : source_color = vec3(1.0, 0.75, 0.15);
 
 float inside(float distance_from_center, float half_size, float pixel_size) {
@@ -24,6 +25,8 @@ void fragment() {
 	vec3 color = mix(road_color, mark_color, max(center_line, quarter_lines));
 	color = mix(color, edge_color, edge_lines);
 	float checker = mod(floor(UV.x / 1.25) + floor(UV.y / 1.25), 2.0);
-	ALBEDO = UV.y < start_line_length ? mix(vec3(0.02), mark_color, checker) : color;
+	bool is_start = UV.y >= 0.0 && UV.y < start_line_length;
+	bool is_finish = UV.y >= finish_line_at && UV.y < finish_line_at + start_line_length;
+	ALBEDO = is_start || is_finish ? mix(vec3(0.02), mark_color, checker) : color;
 	ROUGHNESS = 0.9;
 }

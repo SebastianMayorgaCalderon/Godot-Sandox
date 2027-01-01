@@ -35,6 +35,7 @@ If a value is impossible, the car stays still and the screen says which one to f
 | More points | `points_per_second`, `level_multipliers` | Higher |
 | Checkpoints to matter more | `points_per_checkpoint` | Higher |
 | The points to stay longer by the car | `points_wait_times` | Higher |
+| To get going faster after a fall | `respawn_speed` | Higher |
 | More forgiving crashes | `crash_angle` | Higher |
 
 The lists are in level order. `drift_level_times` has four values: X2, X3, X9 and X20.

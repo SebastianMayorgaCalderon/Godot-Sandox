@@ -180,7 +180,7 @@ func _test_open_track() -> void:
 	_track.add_child(road)
 	_progress.line = road
 	_checkpoints.distances = [100.0, 300.0]
-	_car.teleported.emit()
+	_car.started_over.emit()
 	_clear()
 	for z in range(0, 500, 3):
 		_car.global_position = Vector3(0.0, 0.05, -z)
@@ -203,6 +203,7 @@ func _test_plane() -> void:
 func _start_at(offset: float) -> void:
 	_place(offset)
 	_car.teleported.emit()
+	_car.started_over.emit()
 	await _ticks(2)
 	_clear()
 

@@ -38,6 +38,7 @@ progress = NodePath("TrackProgress")
 checkpoints = NodePath("CheckpointProgress")
 settings = ExtResource("12_settings")
 hud_scene = ExtResource("3_hud")
+floor_snap_length = 0.3
 
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("4_player_input")

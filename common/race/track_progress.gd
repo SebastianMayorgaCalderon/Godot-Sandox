@@ -13,7 +13,7 @@ signal progress_updated(lap: int, lap_distance: float, side_distance: float)
 
 signal wrong_way_changed(is_wrong_way: bool)
 
-## The car appeared somewhere else, and its lap and distance started over.
+## The race started over, and with it the lap and the distance.
 signal restarted
 
 const DIRECTION_STEP := 1.0 ## Meters between the points that tell where the track goes.
@@ -36,7 +36,7 @@ var _is_wrong_way: bool = false
 
 
 func _ready() -> void:
-	car.teleported.connect(_restart)
+	car.started_over.connect(_restart)
 
 
 func _physics_process(delta: float) -> void:
@@ -79,6 +79,11 @@ func is_wrong_way() -> bool:
 	return _is_wrong_way
 
 
+## The point of the center line closest to the car.
+func get_closest_point() -> Vector3:
+	return line.to_global(line.curve.sample_baked(_offset))
+
+
 ## Where the track goes at the closest point to the car.
 func get_track_direction() -> Vector3:
 	var from := _offset - DIRECTION_STEP
@@ -90,7 +95,7 @@ func get_track_direction() -> Vector3:
 	return (line.global_basis * step).normalized()
 
 
-## The car appeared somewhere else, on its first lap.
+## The car is at the start again, on its first lap.
 func _restart() -> void:
 	_wrong_way_time = 0.0
 	_set_wrong_way(false)
