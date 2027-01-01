@@ -51,6 +51,9 @@ signal wall_hit(point: Vector3, normal: Vector3, impact_speed: float)
 ## Emitted after a hit steep enough to end the chain. See [member GameSettings.crash_angle].
 signal crashed
 
+## Emitted when the car hits something hard while it flies. It can't be driven anymore.
+signal wrecked
+
 ## Emitted when the car lands on its wheels after jumping from a ramp.
 signal jump_landed(ramp: JumpRamp)
 
@@ -93,6 +96,8 @@ signal started_over
 @export_group("UI")
 ## Optional. Moves the car when it goes over an edge.
 @export var fall: CarFall
+## Optional. Tracks turn them on at night.
+@export var lights: CarLights
 ## Optional. Points this car earns by drifting.
 @export var score: DriftScore
 ## Optional. Where this car is on the track.
@@ -121,6 +126,7 @@ var _spin_velocity: float = 0.0    ## Current rotation, in rad/s towards the dri
 var _spin_angle: float = 0.0       ## Like the slip angle, but keeps counting past 180 degrees.
 var _spin_half_turns: int = 0      ## Half turns completed in the last spin.
 var _ground_normal: Vector3 = Vector3.UP ## Smoothed. Keeps its last value in the air.
+var _is_coming_down: bool = false  ## Just landed: the floor it remembers is the one it left.
 var _spin_landing: float = INF     ## Spin angle where it will settle. INF while the handbrake is pulled.
 
 
@@ -536,7 +542,8 @@ func _move(delta: float) -> void:
 	var travel_direction := Vector3.FORWARD.rotated(Vector3.UP, _travel_yaw)
 	var new_velocity := travel_direction * _speed
 	# Following the slope, or a fast car would jump on every downhill.
-	var was_on_floor := is_on_floor()
+	var was_on_floor := is_on_floor() and not _is_coming_down
+	_is_coming_down = false
 	new_velocity.y = _get_rise(new_velocity, get_floor_normal()) if was_on_floor else velocity.y - gravity * delta
 	velocity = new_velocity
 	move_and_slide()
@@ -573,6 +580,10 @@ func _follow_fall(delta: float) -> void:
 	var forward := Vector3.FORWARD.rotated(Vector3.UP, _travel_yaw)
 	_speed = velocity.dot(forward)
 	speed_changed.emit(_speed)
+	if fall.has_just_crashed():
+		wall_hit.emit(fall.get_crash_point(), fall.get_crash_normal(), fall.get_crash_speed())
+		_crash()
+		wrecked.emit()
 	if fall.has_landed():
 		_land()
 
@@ -581,6 +592,7 @@ func _land() -> void:
 	var ramp := fall.get_ramp()
 	fall.stop()
 	_ground_normal = global_basis.y
+	_is_coming_down = true
 	_recovery_rate = wall_turn_speed
 	_keep_moving_where_it_flew()
 	if ramp != null:

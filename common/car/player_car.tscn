@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://common/race/track_progress.gd" id="13_progress"]
 [ext_resource type="Script" path="res://common/race/checkpoints/checkpoint_progress.gd" id="14_checkpoints"]
 [ext_resource type="Script" path="res://common/car/car_fall.gd" id="15_fall"]
+[ext_resource type="PackedScene" path="res://common/car/lights/car_lights.tscn" id="16_lights"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4.8)
@@ -24,7 +25,6 @@ size = Vector3(1.9, 1.1, 4.6)
 
 [sub_resource type="PhysicsMaterial" id="FallMaterial"]
 friction = 0.3
-bounce = 0.1
 
 [sub_resource type="StandardMaterial3D" id="SkidMaterial"]
 shading_mode = 0
@@ -38,16 +38,18 @@ size = Vector2(1, 1)
 transform_format = 1
 mesh = SubResource("SkidMesh")
 
-[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source", "fall", "score", "progress", "checkpoints")]
+[node name="PlayerCar" type="CharacterBody3D" unique_id=833663930 node_paths=PackedStringArray("input_source", "fall", "lights", "score", "progress", "checkpoints")]
 script = ExtResource("2_controller")
 input_source = NodePath("PlayerInput")
 fall = NodePath("CarFall")
+lights = NodePath("CarLights")
 score = NodePath("DriftScore")
 progress = NodePath("TrackProgress")
 checkpoints = NodePath("CheckpointProgress")
 settings = ExtResource("12_settings")
 hud_scene = ExtResource("3_hud")
 floor_snap_length = 0.3
+collision_mask = 5
 
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("4_player_input")
@@ -71,12 +73,18 @@ car = NodePath("..")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_body")
 
+[node name="CarLights" parent="." node_paths=PackedStringArray("car") instance=ExtResource("16_lights")]
+car = NodePath("..")
+
 [node name="CarFall" type="RigidBody3D" parent="." node_paths=PackedStringArray("car")]
 collision_layer = 0
 collision_mask = 0
 mass = 1600.0
 physics_material_override = SubResource("FallMaterial")
 can_sleep = false
+continuous_cd = true
+max_contacts_reported = 6
+contact_monitor = true
 freeze = true
 angular_damp = 0.6
 script = ExtResource("15_fall")

@@ -16,6 +16,7 @@ func _run_tests() -> void:
 	await _test_shortcuts_are_faster()
 	await _test_nothing_stops_the_car()
 	await _test_bad_aim()
+	await _test_hitting_the_mountain()
 
 
 func _test_ramp(ramp: JumpRamp) -> void:
@@ -26,6 +27,14 @@ func _test_ramp(ramp: JumpRamp) -> void:
 		var lost := kmh - _speed * KMH
 		_check("%.0f km/h: lands on the road" % kmh, _landings == 1 and _get_side() > -_half_road and _get_side() < 18.0,
 				[_landings, _get_offset(), _get_side()])
+		var highest := 0.0
+		for i in 20:
+			_drive(false)
+			await physics_frame
+			highest = maxf(highest, _get_height())
+			if i == 10:
+				_check("without bouncing", _get_height() < 0.4, _get_height())
+		_check("it stays down", highest < 1.5, highest)
 		_check("without losing much speed", lost < kmh * 0.12, lost)
 		_check("it pays once", _score.get_total() > 1000, _score.get_total())
 		_crashes = 0
@@ -35,7 +44,7 @@ func _test_ramp(ramp: JumpRamp) -> void:
 			await physics_frame
 			ticks += 1
 		if kmh <= 320.0:
-			_check("and the car goes on", ticks < 600 and _respawns == 0 and _crashes == 0, [ticks * TICK, _respawns, _crashes, _get_offset()])
+			_check("and the car goes on", ticks < 600 and _respawns == 0 and (_crashes == 0 or kmh > 220.0), [ticks * TICK, _respawns, _crashes, _get_offset()]) # Much faster, touching the rock is a fair risk.
 		if kmh == 220.0:
 			var index := 0
 			while _car.checkpoints.distances[index] < ramp.landing_distance + 40.0:
@@ -118,6 +127,34 @@ func _test_bad_aim() -> void:
 	var ramp: JumpRamp = _track.get_node("%Ramps").get_child(1)
 	await _take(ramp, 220.0, -25.0)
 	_check("misses the road, and comes back", _landings == 0 and _respawns == 1, [_landings, _respawns])
+
+
+func _get_height() -> float:
+	return _car.global_position.y - _curve.get_closest_point(_car.global_position).y
+
+
+func _test_hitting_the_mountain() -> void:
+	print("\nFlying into the rock")
+	var wrecks := [0]
+	_car.wrecked.connect(func() -> void: wrecks[0] += 1)
+	for height: float in [4.0, 10.0, 18.0]:
+		for kmh: float in [120.0, 300.0]:
+			await _go_to_start()
+			_place(1060.0, 0.0, 60.0, 0.0)
+			_car.global_position.y += height
+			_respawns = 0
+			wrecks[0] = 0
+			_score._total = 1000
+			var moving := -_car.global_basis.z * kmh / KMH
+			_car.fall.start(_car.global_transform, moving, Vector3.ZERO)
+			await _seconds_until(func() -> bool: return wrecks[0] > 0 or _respawns > 0)
+			_check("%.0f m high at %.0f km/h: it is a crash" % [height, kmh], wrecks[0] == 1, wrecks[0])
+			await _ticks(20)
+			_check("the car doesn't bounce away", _car.velocity.length() < kmh / KMH * 0.5, _car.velocity.length() * KMH)
+			_driver.commands.throttle = 1.0
+			var seconds := await _seconds_until(func() -> bool: return _respawns > 0)
+			_check("and comes back without points", seconds < 1.5 and _score.get_total() == 0, [seconds, _score.get_total()])
+			_check("only one crash", wrecks[0] == 1, wrecks[0])
 
 
 ## Drives over the ramp, turned some degrees from it. + = left. Waits until the car lands or comes back.

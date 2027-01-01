@@ -25,6 +25,9 @@ const DRAG_AREAS := Vector3(5.0, 9.0, 0.8)
 const JUMP_TILT := 0.35           ## Radians. The nose goes up and down with the jump, up to this.
 const JUMP_BALANCE := 5.0         ## How fast the car gets straight during a jump.
 const MISSED_JUMP := 2.0          ## Meters below the landing where the jump is lost.
+const GROUND_LAYER := 1          ## Physics layer of everything cars can drive on.
+const SCENERY_LAYER := 2         ## Rocks and cliffs: only flying cars hit them. Drivers have smoother walls.
+const EDGE_TIME := 0.15           ## Seconds touching the edge it leaves, which is not a crash.
 const MIN_TIME := 0.1             ## Seconds before it can land, so it doesn't flicker on the edge.
 
 @export var car: PlayerCarController
@@ -42,13 +45,26 @@ const MIN_TIME := 0.1             ## Seconds before it can land, so it doesn't f
 @export var edge_tip: float = 0.8
 @export var ground_reach: float = 1.2    ## Ground further below than this, in meters, doesn't hold the car.
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var max_landing_tilt: float = deg_to_rad(30.0)
+@export_group("Crash")
+@export var crash_speed: float = 9.0     ## Hitting something faster than this, in m/s straight into it, wrecks the car.
+@export_range(0.0, 1.0) var crash_speed_left: float = 0.35 ## Part of the speed left after that. The rest goes into the metal.
+@export var wreck_time: float = 1.3      ## Seconds a wreck is seen before the car comes back.
+
+@export_group("")
 @export var give_up_time: float = 4.0    ## Seconds. After this the car is lost, wherever it is.
 
 var _is_active: bool = false
 var _time: float = 0.0
+var _wreck_time: float = -1.0      ## Seconds since the crash. Negative = no crash.
+var _has_just_crashed: bool = false
+var _crash_point: Vector3
+var _crash_normal: Vector3
+var _crash_speed: float = 0.0
+var _last_velocity: Vector3        ## Before touching anything.
 var _nose_weight: float = 1.0      ## 1 = the nose leads the way down, 0 = it only rolls.
 var _friction: float = 0.0
 var _ground: Object                ## What was last under the center of mass.
+var _ignored_ramp: JumpRamp
 var _ramp: JumpRamp                ## Null when it isn't jumping.
 
 
@@ -67,6 +83,7 @@ func _ready() -> void:
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if not _is_active:
 		return
+	_look_for_crash(state)
 	if _ramp != null and state.transform.origin.y < _ramp.get_landing().y - MISSED_JUMP:
 		_ramp = null
 		physics_material_override.friction = _friction
@@ -85,6 +102,30 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	state.angular_velocity += (-facing.z).cross(nose_target) * pull * state.step
 
 
+## A clean landing is not a crash, however high the jump was.
+func _look_for_crash(state: PhysicsDirectBodyState3D) -> void:
+	var before := _last_velocity
+	_last_velocity = state.linear_velocity
+	if _wreck_time >= 0.0 or _time < EDGE_TIME:
+		return
+	for i in state.get_contact_count():
+		var normal := state.get_contact_local_normal(i)
+		var speed := -before.dot(normal)
+		var is_landing := normal.y > 0.7 and state.transform.basis.y.angle_to(normal) < max_landing_tilt
+		if speed < crash_speed or is_landing:
+			continue
+		_ramp = null
+		_wreck_time = 0.0
+		_has_just_crashed = true
+		_crash_point = state.get_contact_collider_position(i)
+		_crash_normal = normal
+		_crash_speed = speed
+		physics_material_override.friction = 0.9
+		state.linear_velocity = before.slide(normal) * crash_speed_left
+		_last_velocity = state.linear_velocity
+		return
+
+
 ## Like a toy car: it always comes down on its wheels.
 func _fly_straight(state: PhysicsDirectBodyState3D) -> void:
 	state.linear_velocity += Vector3.DOWN * JumpRamp.GRAVITY * state.step
@@ -101,14 +142,19 @@ func start(from: Transform3D, moving: Vector3, turning: Vector3) -> void:
 	_is_active = true
 	_time = 0.0
 	global_transform = from
-	collision_mask = car.collision_mask
+	collision_mask = GROUND_LAYER | SCENERY_LAYER
+	_wreck_time = -1.0
+	_has_just_crashed = false
+	_ignore_ramp(null)
 	freeze = false
 	_ramp = _ground as JumpRamp if is_instance_valid(_ground) else null
 	if _ramp != null and not _ramp.is_fast_enough(moving):
 		_ramp = null
 	physics_material_override.friction = 0.0 if _ramp != null else _friction # Landing a jump costs no speed.
+	_ignore_ramp(_ramp)
 	linear_velocity = _ramp.get_launch(from.origin, moving, car.settings.jump_boost / 3.6) if _ramp != null else moving
 	angular_velocity = turning + _get_tip(from, moving)
+	_last_velocity = linear_velocity
 
 
 ## Towards the side that hangs. Hanging by the left or the right, the car rolls.
@@ -122,6 +168,15 @@ func _get_tip(from: Transform3D, moving: Vector3) -> Vector3:
 	return Vector3.UP.cross(to_side) * roll * sideways + Vector3.UP.cross(outwards) * edge_tip * _nose_weight
 
 
+## A car in the air can't trip over the ramp it just left.
+func _ignore_ramp(ramp: JumpRamp) -> void:
+	if is_instance_valid(_ignored_ramp):
+		remove_collision_exception_with(_ignored_ramp)
+	_ignored_ramp = ramp
+	if ramp != null:
+		add_collision_exception_with(ramp)
+
+
 func stop() -> void:
 	_is_active = false
 	freeze = true
@@ -131,6 +186,8 @@ func stop() -> void:
 ## Call it every physics frame while falling.
 func advance(delta: float) -> void:
 	_time += delta
+	if _wreck_time >= 0.0:
+		_wreck_time += delta
 
 
 func is_active() -> bool:
@@ -148,12 +205,36 @@ func is_jumping() -> bool:
 
 ## It has been falling or lying somewhere for too long to go on.
 func is_lost() -> bool:
-	return _is_active and _time > give_up_time
+	return _is_active and (_time > give_up_time or _wreck_time > wreck_time)
+
+
+func is_wrecked() -> bool:
+	return _is_active and _wreck_time >= 0.0
+
+
+## True only once for each crash.
+func has_just_crashed() -> bool:
+	var value := _has_just_crashed
+	_has_just_crashed = false
+	return value
+
+
+func get_crash_point() -> Vector3:
+	return _crash_point
+
+
+func get_crash_normal() -> Vector3:
+	return _crash_normal
+
+
+## How fast it went straight into what it hit, in m/s.
+func get_crash_speed() -> float:
+	return _crash_speed
 
 
 ## On its wheels over the road, like after barely clipping an edge.
 func has_landed() -> bool:
-	return _time > MIN_TIME and global_basis.y.angle_to(Vector3.UP) < max_landing_tilt \
+	return _time > MIN_TIME and not is_wrecked() and global_basis.y.angle_to(Vector3.UP) < max_landing_tilt \
 			and is_held_by_ground(global_transform)
 
 
@@ -193,5 +274,5 @@ func _has_ground_below(point: Vector3) -> bool:
 
 func _find_ground_below(point: Vector3) -> Dictionary:
 	var ray := PhysicsRayQueryParameters3D.create(
-			point + Vector3.UP * RAY_ABOVE, point + Vector3.DOWN * ground_reach, car.collision_mask, [car.get_rid(), get_rid()])
+			point + Vector3.UP * RAY_ABOVE, point + Vector3.DOWN * ground_reach, GROUND_LAYER, [car.get_rid(), get_rid()])
 	return get_world_3d().direct_space_state.intersect_ray(ray)

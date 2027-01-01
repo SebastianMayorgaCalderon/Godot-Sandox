@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://experiments/test_tracks/mountain_test_track/night/night_city.gd" id="1_script"]
+[ext_resource type="Shader" path="res://experiments/test_tracks/mountain_test_track/night/city_building.gdshader" id="2_building"]
+
+[sub_resource type="ShaderMaterial" id="BuildingMaterial"]
+shader = ExtResource("2_building")
+
+[sub_resource type="BoxMesh" id="BuildingMesh"]
+material = SubResource("BuildingMaterial")
+
+[sub_resource type="MultiMesh" id="BuildingsMultiMesh"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("BuildingMesh")
+
+[sub_resource type="StandardMaterial3D" id="LightMaterial"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.6, 1.6, 1.6, 1)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="LightMesh"]
+material = SubResource("LightMaterial")
+size = Vector2(5, 5)
+
+[sub_resource type="MultiMesh" id="LightsMultiMesh"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("LightMesh")
+
+[node name="NightCity" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Buildings" type="MultiMeshInstance3D" parent="."]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("BuildingsMultiMesh")
+
+[node name="StreetLights" type="MultiMeshInstance3D" parent="."]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("LightsMultiMesh")

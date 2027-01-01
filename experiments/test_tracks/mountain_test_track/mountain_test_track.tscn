@@ -7,11 +7,12 @@
 [ext_resource type="Script" path="res://common/race/checkpoints/checkpoint_route.gd" id="5_route"]
 [ext_resource type="PackedScene" path="res://common/race/jump_ramp/jump_ramp.tscn" id="6_ramp"]
 
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-sky_top_color = Color(0.28, 0.42, 0.62, 1)
-sky_horizon_color = Color(0.93, 0.72, 0.55, 1)
-ground_bottom_color = Color(0.45, 0.33, 0.28, 1)
-ground_horizon_color = Color(0.93, 0.72, 0.55, 1)
+[ext_resource type="Shader" path="res://experiments/test_tracks/mountain_test_track/night/night_sky.gdshader" id="7_sky"]
+[ext_resource type="PackedScene" path="res://experiments/test_tracks/mountain_test_track/night/road_lights.tscn" id="8_lights"]
+[ext_resource type="PackedScene" path="res://experiments/test_tracks/mountain_test_track/night/night_city.tscn" id="9_city"]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("7_sky")
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")
@@ -19,15 +20,17 @@ sky_material = SubResource("SkyMaterial")
 [sub_resource type="Environment" id="Environment"]
 background_mode = 2
 sky = SubResource("Sky")
-ambient_light_source = 3
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.38, 0.62, 1)
+ambient_light_energy = 0.28
 tonemap_mode = 2
 glow_enabled = true
-glow_intensity = 0.6
-glow_bloom = 0.0
-glow_hdr_threshold = 1.1
+glow_intensity = 0.8
+glow_bloom = 0.05
+glow_hdr_threshold = 1.0
 fog_enabled = true
-fog_light_color = Color(0.9, 0.7, 0.56, 1)
-fog_density = 0.0009
+fog_light_color = Color(0.03, 0.04, 0.08, 1)
+fog_density = 0.00025
 fog_sky_affect = 0.0
 
 [sub_resource type="Curve3D" id="CenterlineCurve"]
@@ -58,9 +61,6 @@ size = Vector2(12000, 12000)
 
 [sub_resource type="StandardMaterial3D" id="PostMaterial"]
 albedo_color = Color(1, 0.35, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.3, 0.15, 1)
-emission_energy_multiplier = 0.6
 
 [sub_resource type="BoxMesh" id="PostMesh"]
 material = SubResource("PostMaterial")
@@ -75,12 +75,13 @@ script = ExtResource("1_script")
 road_width = 30.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+unique_name_in_owner = true
 environment = SubResource("Environment")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
+[node name="Moon" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-38, 65, 0)
-light_color = Color(1, 0.89, 0.76, 1)
-light_energy = 1.2
+light_color = Color(0.55, 0.68, 1, 1)
+light_energy = 0.16
 shadow_enabled = true
 directional_shadow_max_distance = 250.0
 
@@ -101,10 +102,18 @@ material_override = SubResource("GravelMaterial")
 
 [node name="Rock" type="StaticBody3D" parent="."]
 unique_name_in_owner = true
+collision_layer = 4
 
 [node name="RockMesh" type="MeshInstance3D" parent="Rock"]
 unique_name_in_owner = true
 material_override = SubResource("RockMaterial")
+
+[node name="SolidScenery" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="SceneryShape" type="CollisionShape3D" parent="SolidScenery"]
+unique_name_in_owner = true
 
 [node name="Scenery" type="Node3D" parent="."]
 
@@ -179,6 +188,12 @@ distance = 2680.0
 
 [node name="Checkpoint14" parent="Checkpoints" instance=ExtResource("4_arch")]
 distance = 2860.0
+
+[node name="RoadLights" parent="." instance=ExtResource("8_lights")]
+unique_name_in_owner = true
+
+[node name="City" parent="." instance=ExtResource("9_city")]
+unique_name_in_owner = true
 
 [node name="Ramps" type="Node3D" parent="."]
 unique_name_in_owner = true

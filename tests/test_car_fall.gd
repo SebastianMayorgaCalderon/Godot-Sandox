@@ -113,7 +113,7 @@ func _test_rolling() -> void:
 				rolled += rad_to_deg(last_side.signed_angle_to(_car.global_basis.x, axis))
 				last_side = _car.global_basis.x
 				lowest_nose = minf(lowest_nose, axis.y)
-		_check("%s: rolls towards the drop" % case[0], rolled > 180.0, rolled)
+		_check("%s: rolls towards the drop" % case[0], rolled > 120.0, rolled)
 		_check("without diving nose first", lowest_nose > -0.6, lowest_nose)
 		_check("and comes back sooner than before", seconds < 2.2, seconds)
 

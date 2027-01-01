@@ -149,6 +149,9 @@ func _test_keys() -> void:
 	await _ticks(3)
 	await _press(&"test_track_3")
 	_check("3 opens the mountain", current_scene is MountainTestTrack, current_scene)
+	_check("at night, with the headlights on", current_scene.get_node("%PlayerCar").lights.is_on)
+	await _press(&"test_track_2")
+	_check("and off by day", not current_scene.get_node("%PlayerCar").lights.is_on)
 
 
 func _press(action: StringName) -> void:

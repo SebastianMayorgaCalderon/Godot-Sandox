@@ -2,7 +2,8 @@
 class_name MountainTestTrack
 extends RoadTrack
 ## Road from A to B that goes down a mountain, with rock on the left and nothing
-## on the right: a car that goes over the edge falls.
+## on the right: a car that goes over the edge falls. It is night, and the road goes
+## down to a city.
 
 const APRON_SEGMENTS := 8      ## Road behind the start.
 const ROCK_STEP := 2           ## Road sections for each section of rock. Fewer pieces look more like rock.
@@ -25,6 +26,7 @@ const CLIFF_LEAN := 0.12       ## Meters away from the road for each meter down.
 @export var valley_height: float = -40.0
 @export var rock_color: Color = Color(0.56, 0.33, 0.23)
 @export var dark_rock_color: Color = Color(0.33, 0.2, 0.17)
+@export var city_distance: float = 1600.0      ## From the end of the road to the center of the city.
 @export var ridge_distance: float = 330.0      ## From the road to the other side of the canyon.
 
 var _noise := FastNoiseLite.new()
@@ -34,9 +36,19 @@ var _noise := FastNoiseLite.new()
 @onready var _shoulder_mesh: MeshInstance3D = %ShoulderMesh
 @onready var _rock: StaticBody3D = %Rock
 @onready var _rock_mesh: MeshInstance3D = %RockMesh
+@onready var _scenery_shape: CollisionShape3D = %SceneryShape
 @onready var _ridge_mesh: MeshInstance3D = %RidgeMesh
+@onready var _road_lights: RoadLights = %RoadLights
+@onready var _city: NightCity = %City
+@onready var _environment: WorldEnvironment = %WorldEnvironment
 @onready var _ramps: Node3D = %Ramps
 @onready var _posts: MultiMeshInstance3D = %Posts
+
+
+func _ready() -> void:
+	super()
+	if not Engine.is_editor_hint():
+		_car.lights.is_on = true
 
 
 func _is_out_of_bounds(point: Vector3) -> bool:
@@ -61,6 +73,8 @@ func _build_sides(centers: PackedVector3Array, rights: PackedVector3Array) -> vo
 	_build_mountain(centers, rights)
 	_build_far_ridge(centers)
 	_place_posts(centers, rights)
+	_road_lights.place(centers, rights, road_width, road_width * 0.5 + shoulder_width * 0.6)
+	_place_city(centers)
 	_finish_arch.place(_centerline, road_width)
 	for ramp: JumpRamp in _ramps.get_children():
 		ramp.place(_centerline, road_width * 0.5 + shoulder_width)
@@ -136,6 +150,9 @@ func _build_mountain(centers: PackedVector3Array, rights: PackedVector3Array) ->
 		var right: Vector3 = centers[cap[0]] + across
 		_add_strip(surface, [left + Vector3.DOWN * 2.0, left + Vector3.UP * WALL_HEIGHT], [right + Vector3.DOWN * 2.0, right + Vector3.UP * 7.0], cap[1])
 	_rock_mesh.mesh = surface.commit()
+	var shape: ConcavePolygonShape3D = _rock_mesh.mesh.create_trimesh_shape()
+	shape.backface_collision = true
+	_scenery_shape.shape = shape
 
 
 ## Noise only pushes the rock away from the road, so it never covers the blocks.
@@ -202,6 +219,17 @@ func _add_strip(surface: SurfaceTool, a: PackedVector3Array, b: PackedVector3Arr
 			surface.set_normal(normal)
 			for corner: Vector3 in corners:
 				surface.add_vertex(corner)
+
+
+## Down in the valley, where the road points at its end.
+func _place_city(centers: PackedVector3Array) -> void:
+	var end := centers[centers.size() - 1]
+	var direction := ((end - centers[centers.size() - 2]) * Vector3(1.0, 0.0, 1.0)).normalized()
+	_city.position = end + direction * city_distance
+	_city.position.y = valley_height
+	_city.basis = Basis.looking_at(direction)
+	var from_start := ((_city.position - centers[0]) * Vector3(1.0, 0.0, 1.0)).normalized()
+	(_environment.environment.sky.sky_material as ShaderMaterial).set_shader_parameter("city_direction", from_start)
 
 
 ## They show where the road ends. Cars go through them.
