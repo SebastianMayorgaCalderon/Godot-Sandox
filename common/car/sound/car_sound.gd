@@ -89,7 +89,8 @@ func _update_engine(delta: float) -> void:
 	_engine_low.pitch_scale = pitch
 	_engine_high.pitch_scale = pitch
 
-	var load_volume := lerpf(coasting_volume, 1.0, _throttle)
+	# Quieter while a gear goes in, like lifting the foot.
+	var load_volume := lerpf(coasting_volume, 1.0, 0.0 if car.is_shifting() and not car.is_drifting() else _throttle)
 	# Square roots keep the same loudness while one replaces the other.
 	_fade(_engine_low, load_volume * sqrt(1.0 - revs * 0.8), engine_response, delta)
 	_fade(_engine_high, load_volume * sqrt(revs), engine_response, delta)

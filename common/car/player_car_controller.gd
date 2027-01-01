@@ -235,6 +235,11 @@ func get_revs() -> float:
 	return _gearbox.get_revs(get_speed())
 
 
+## The engine doesn't push because a gear is going in.
+func is_shifting() -> bool:
+	return _gearbox.is_shifting()
+
+
 ## 1 is the first gear. Also 1 backwards.
 func get_gear() -> int:
 	return _gearbox.gear

@@ -68,8 +68,8 @@ func _test_engine_and_wind() -> void:
 		# Each change of gear drops it for a moment, while it catches up with the revs.
 		settled = 0 if _car.get_gear() != gear else settled + 1
 		gear = _car.get_gear()
-		always_up = always_up and (pitch >= last or settled < 20)
-		drops += 1 if settled == 5 and pitch < last and gear > 1 else 0
+		always_up = always_up and (pitch >= last or settled < 35)
+		drops += 1 if settled == 15 and pitch < last and gear > 1 else 0
 		biggest_step = maxf(biggest_step, pitch - last)
 		last = pitch
 	_check("it drops on each change of gear", drops == 4, drops)

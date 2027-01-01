@@ -23,7 +23,8 @@ car only gets there with the speed of a drift or a ramp. Gears never limit the s
 
 ## Rules
 
-- While changing up, the engine doesn't push for `shift_time`. Speed is not lost.
+- While changing up, the engine doesn't push for `shift_time`, its sound goes down and the revs fall
+  little by little to the new gear. Speed is not lost.
 - **A drift is never interrupted:** the speed it gives doesn't depend on the gears.
 - Changing down costs nothing, and can skip gears after a hit.
 - Backwards there are no gears: the HUD shows R.

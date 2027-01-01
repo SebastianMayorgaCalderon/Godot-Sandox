@@ -31,6 +31,7 @@ func _test_layers() -> void:
 
 func _test_retro_screen() -> void:
 	print("\nOld console look")
+	_check("the letters are not blurry", root.canvas_item_default_texture_filter == Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST, root.canvas_item_default_texture_filter)
 	var retro: CanvasLayer = root.get_node("RetroScreen")
 	root.size = Vector2i(1920, 1440)
 	retro.is_on = true

@@ -22,6 +22,9 @@ func _test_going_up() -> void:
 	_check("starts in first", _car.get_gear() == 1 and _get_shown_gear() == "1", _get_shown_gear())
 	_driver.commands.throttle = 1.0
 	var drops := 0
+	var highest := 0.0
+	var biggest_fall := 0.0
+	var is_falling := false
 	var most_lost := 0.0
 	while _speed < _car.get_max_speed() - 0.01:
 		var revs := _car.get_revs()
@@ -29,10 +32,16 @@ func _test_going_up() -> void:
 		var gear := _car.get_gear()
 		await _ticks(1)
 		most_lost = maxf(most_lost, speed - _speed)
-		if _car.get_gear() > gear and _car.get_revs() < revs - 0.15:
-			drops += 1
+		if _car.get_gear() > gear:
+			highest = revs
+			is_falling = true
+		biggest_fall = maxf(biggest_fall, revs - _car.get_revs())
+		if is_falling and not _car.is_shifting():
+			drops += 1 if _car.get_revs() < highest - 0.15 else 0
+			is_falling = false
 	_check("one by one until the fifth", _changes == [Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(4, 5)], _changes)
 	_check("the revs drop on each change", drops == 4, drops)
+	_check("little by little", biggest_fall > 0.0 and biggest_fall < 0.06, biggest_fall)
 	_check("no speed is lost changing", most_lost < 0.001, most_lost)
 	_check("the HUD shows it", _get_shown_gear() == "5", _get_shown_gear())
 	await _ticks(120)

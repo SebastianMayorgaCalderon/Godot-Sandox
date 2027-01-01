@@ -69,6 +69,9 @@ Every text uses [`retro_theme.tres`](../../retro/retro_theme.tres), set in Proje
 Captions are orange `(1, 0.6, 0.1)` and values are white. Big numbers use `retro_font_italic.res`.
 The letters have their black border drawn in, so `outline_size` does nothing with these fonts.
 
+**Blurry letters?** The texture filter must be **Nearest**, not Linear: Project Settings > Rendering >
+Textures > Canvas Textures > Default Texture Filter. Linear smooths the pixels when they get bigger.
+
 ## Shared pieces
 
 | Scene | What it does |

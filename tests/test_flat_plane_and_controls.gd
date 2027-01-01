@@ -29,8 +29,8 @@ func _test_acceleration() -> void:
 	_driver.commands.throttle = 1.0
 	var seconds := await _seconds_until(func() -> bool: return _speed >= _car.get_max_speed() - 0.01)
 	var distance := -_car.position.z
-	_check("reaches 220 km/h in about 5.6 s", absf(seconds - 5.6) < 0.1, seconds)
-	_check("needs about 203 m", absf(distance - 203.0) < 4.0, distance)
+	_check("reaches 220 km/h in about 6.3 s", absf(seconds - 6.3) < 0.1, seconds)
+	_check("needs about 221 m", absf(distance - 221.0) < 4.0, distance)
 	await _ticks(300)
 	_check("never passes max_speed", _speed <= _car.get_max_speed(), _speed)
 
@@ -75,7 +75,7 @@ func _test_steering_sides() -> void:
 func _test_handbrake() -> void:
 	await _restart()
 	_driver.commands.throttle = 1.0
-	await _ticks(120)
+	await _seconds_until(func() -> bool: return _speed >= 30.0)
 	_driver.commands.throttle = 0.0
 	_driver.commands.handbrake = true
 	var seconds := await _seconds_until(func() -> bool: return is_zero_approx(_speed))

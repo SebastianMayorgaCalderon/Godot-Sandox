@@ -19,6 +19,7 @@ const MPS_TO_KMH := 3.6
 var gear: int = 1
 
 var _settings: GameSettings
+var _revs_before: float = 0.0      ## When the last change started.
 var _shift_left: float = 0.0       ## Seconds without power until the new gear is in.
 
 
@@ -33,6 +34,7 @@ func update(speed: float, delta: float) -> void:
 	if new_gear == gear:
 		return
 	var last_gear := gear
+	_revs_before = get_revs(speed)
 	gear = new_gear
 	if gear > last_gear:
 		_shift_left = _settings.shift_time
@@ -57,8 +59,15 @@ func get_pull(speed: float) -> float:
 	return 1.0 + _settings.gear_pull * (1.0 - 2.0 * used)
 
 
-## Revs of the engine, from 0 to 1.
+## Revs of the engine, from 0 to 1. Changing up, they fall little by little to the new gear.
 func get_revs(speed: float) -> float:
+	var revs := _get_settled_revs(speed)
+	if not is_shifting():
+		return revs
+	return lerpf(revs, _revs_before, smoothstep(0.0, _settings.shift_time, _shift_left))
+
+
+func _get_settled_revs(speed: float) -> float:
 	var revs := absf(speed) * MPS_TO_KMH / _get_top_speed(gear)
 	if gear >= _settings.gear_top_speeds.size() and revs > SOFT_REVS:
 		var room := 1.0 - SOFT_REVS
