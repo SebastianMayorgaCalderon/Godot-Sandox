@@ -6,6 +6,7 @@ same file.
 
 ```
 car_hud.tscn            CarHud, only puts the layers together
+├── MirrorLayer         mirror_layer/
 ├── RaceLayer           race_layer/
 ├── CarLayer            car_layer/
 ├── ScoreLayer          score_layer/
@@ -19,10 +20,11 @@ Lower in the tree is drawn on top.
 
 | Layer | Shows | Its part of the screen | Listens to |
 |---|---|---|---|
+| **MirrorLayer** | Rear-view mirror. Hidden while looking back with R3 | Top center, down to 86 px | `car.camera` |
 | **RaceLayer** | Time, lap, meters left, wrong way, minimap | Top left corner. Top center, from 90 to 150 px. Bottom left corner | `car.progress` |
 | **CarLayer** | Speed, the speed gained by drifting, revs, gear | Bottom right corner | `car` |
 | **ScoreLayer** | Points at risk, multiplier, level ring, spins, checkpoint points, total | Around the car, from 150 px down. Top right corner | `car`, `car.score` |
-| **HelpLayer** | Controls, commands, data of the drift, version of the settings | Only after pressing H: left side above the minimap, right side from 130 px down, first line of the top center | `car`, `car.settings` |
+| **HelpLayer** | Controls, commands, data of the drift, version of the settings | Only after pressing H: left side above the minimap, right side from 130 px down, bottom center | `car`, `car.settings` |
 | **SettingsWarning** | Impossible values in `game_settings.tres` | Center, only when something is wrong | `car.settings` |
 
 **H** shows or hides only the help. The warning is its own layer, so H never

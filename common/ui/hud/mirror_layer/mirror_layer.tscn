@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://common/ui/hud/mirror_layer/mirror_layer.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="Frame"]
+bg_color = Color(0.03, 0.04, 0.05, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.5, 0.55, 0.6, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="ViewportTexture" id="Picture"]
+viewport_path = NodePath("View")
+
+[node name="MirrorLayer" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="View" type="SubViewport" parent="."]
+unique_name_in_owner = true
+size = Vector2i(264, 56)
+positional_shadow_atlas_size = 0
+render_target_update_mode = 0
+
+[node name="ViewCamera" type="Camera3D" parent="View"]
+unique_name_in_owner = true
+keep_aspect = 0
+current = true
+fov = 75.0
+
+[node name="Mirror" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -168.0
+offset_top = 10.0
+offset_right = 168.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Frame")
+
+[node name="Picture" type="TextureRect" parent="Mirror"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+mouse_filter = 2
+texture = SubResource("Picture")
+expand_mode = 1
+flip_h = true

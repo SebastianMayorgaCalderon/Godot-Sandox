@@ -107,6 +107,8 @@ signal started_over
 @export var progress: TrackProgress
 ## Optional. The checkpoints this car has to cross.
 @export var checkpoints: CheckpointProgress
+## Optional. Where the player sees the car from.
+@export var camera: ChaseCamera
 ## Optional HUD to show for this car. Its root must extend [CarHud].
 ## Leave empty for cars that shouldn't show anything (e.g. AI cars).
 @export var hud_scene: PackedScene

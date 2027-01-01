@@ -11,6 +11,7 @@ work too.
   H    hide or show the text
   V    turn off the camera shake, if it makes you dizzy
   C    change car
+  B    hold it to look back, and again to look ahead (or press the right stick)
   F11  full screen or window
 
 To quit, close the window with the X. In full screen: Alt+F4.

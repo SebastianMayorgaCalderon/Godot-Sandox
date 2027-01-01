@@ -5,11 +5,18 @@ extends Camera3D
 ##
 ## Its position and tilt in the car scene are the ones it keeps from the car.
 
+## The player started or stopped looking back.
+signal looking_back_changed(is_looking_back: bool)
+
 const SHAKE_FREQUENCY := 9.0
 
 @export var car: PlayerCarController
 @export var turn_response: float = 6.0       ## Higher = follows direction changes faster.
 @export var slope_response: float = 4.0      ## Higher = tilts faster with the road.
+
+@export_group("Looking back")
+@export_range(0.1, 2.0, 0.05, "suffix:s") var look_back_hold_time: float = 0.5 ## R3 must be held this long, so steering by mistake doesn't do it.
+@export var mirror_offset: Vector3 = Vector3(0.0, 1.5, 2.6) ## Where the mirror sees from. Behind the car, so it doesn't see itself.
 
 @export_group("Falling")
 ## How fast it goes down after a falling car. Lower = it stays above, looking down at it.
@@ -28,6 +35,15 @@ const SHAKE_FREQUENCY := 9.0
 @export var shake_min_speed: float = 61.1    ## Slower than this there is no shake. 61.1 m/s = 220 km/h
 @export var shake_distance: float = 0.05     ## Meters it moves at the fastest speed.
 
+## Hold R3 to look back, and hold it again to look ahead.
+var is_looking_back: bool = false:
+	set(value):
+		if value == is_looking_back:
+			return
+		is_looking_back = value
+		looking_back_changed.emit(value)
+
+var _look_back_held: float = 0.0   ## Seconds R3 has been held.
 var _offset: Vector3
 var _tilt: float = 0.0
 var _yaw: float = 0.0
@@ -46,6 +62,7 @@ func _ready() -> void:
 	top_level = true # Stop inheriting the car's rotation.
 	_shake_noise.frequency = 1.0
 	car.teleported.connect(_snap_behind_car)
+	car.started_over.connect(set.bind("is_looking_back", false))
 	_snap_behind_car()
 
 
@@ -56,12 +73,35 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # Runs after the car's own _physics_process, because parents go first.
 func _physics_process(delta: float) -> void:
+	_read_look_back(delta)
 	_yaw = lerp_angle(_yaw, _get_target_yaw(), 1.0 - exp(-turn_response * delta))
 	_slope = lerpf(_slope, car.get_slope(), 1.0 - exp(-slope_response * delta))
 	fov = lerpf(fov, _get_target_fov(), 1.0 - exp(-fov_response * delta))
 	_shake_time += delta * SHAKE_FREQUENCY
 	_stay_above_fall(delta)
 	_place()
+
+
+## What the rear-view mirror sees from.
+func get_mirror_place() -> Transform3D:
+	return Transform3D(_get_facing(true), car.global_position + _get_facing(false) * mirror_offset)
+
+
+## Each long press changes it once, no matter how long it lasts.
+func _read_look_back(delta: float) -> void:
+	if not Input.is_action_pressed("look_back"):
+		_look_back_held = 0.0
+		return
+	var last_held := _look_back_held
+	_look_back_held += delta
+	if last_held < look_back_hold_time and _look_back_held >= look_back_hold_time:
+		is_looking_back = not is_looking_back
+
+
+func _get_facing(back: bool) -> Basis:
+	if back:
+		return Basis(Vector3.UP, _yaw + PI) * Basis(Vector3.RIGHT, -_slope)
+	return Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _slope)
 
 
 func _snap_behind_car() -> void:
@@ -93,7 +133,7 @@ func _stay_above_fall(delta: float) -> void:
 
 
 func _place() -> void:
-	var facing := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _slope)
+	var facing := _get_facing(is_looking_back)
 	var place := car.global_position + facing * (_offset + _get_shake())
 	var look_down := atan2(_height_above, _offset.z)
 	global_transform = Transform3D(

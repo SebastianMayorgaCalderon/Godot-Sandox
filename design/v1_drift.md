@@ -106,6 +106,12 @@ less time to react.
 - **Hitting a wall** throws sparks and dust. Harder hits throw more.
 - Letting go stops the sparks. When the chain ends, the next drift starts in blue again.
 
+## Looking back
+
+- A **rear-view mirror** at the top shows what is behind, with left and right like a real one.
+- Holding **R3** for 0.5 s turns the whole view around and hides the mirror. Holding it again goes back.
+- The car drives the same while looking back. Starting over always looks ahead.
+
 ## Sound
 
 - The engine goes up with the revs, drops on every change of gear, and is quieter when not accelerating. Wind grows up to about 400 km/h.
@@ -124,6 +130,7 @@ less time to react.
 | Steer | Left stick | A / D |
 | Hide the HUD (to test) | - | H |
 | Fullscreen or window | - | F11 |
+| Look back or ahead (hold 0.5 s) | Press the right stick (R3) | B |
 | Camera shake on or off | - | V |
 | Handbrake: drift, spin, brake | Left bumper (L1 on PlayStation, LB on Xbox, L on Nintendo) | Space |
 

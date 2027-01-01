@@ -6,9 +6,12 @@
 [ext_resource type="PackedScene" path="res://common/ui/hud/score_layer/score_layer.tscn" id="4_score_layer"]
 [ext_resource type="PackedScene" path="res://common/ui/hud/help_layer/help_layer.tscn" id="5_help_layer"]
 [ext_resource type="PackedScene" path="res://common/ui/hud/settings_warning/settings_warning.tscn" id="6_settings_warning"]
+[ext_resource type="PackedScene" path="res://common/ui/hud/mirror_layer/mirror_layer.tscn" id="7_mirror_layer"]
 
 [node name="CarHud" type="CanvasLayer"]
 script = ExtResource("1_script")
+
+[node name="MirrorLayer" parent="." instance=ExtResource("7_mirror_layer")]
 
 [node name="RaceLayer" parent="." instance=ExtResource("2_race_layer")]
 
