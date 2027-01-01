@@ -9,10 +9,20 @@ extends Camera3D
 signal looking_back_changed(is_looking_back: bool)
 
 const SHAKE_FREQUENCY := 9.0
+const SOLID_LAYERS := 1 | 2        ## Ground and scenery. The camera doesn't go through them when looking around.
+const WALL_GAP := 0.5              ## Meters it stays away from them.
 
 @export var car: PlayerCarController
 @export var turn_response: float = 6.0       ## Higher = follows direction changes faster.
 @export var slope_response: float = 4.0      ## Higher = tilts faster with the road.
+
+@export_group("Looking around")
+## How far the right stick moves the camera around the car. It always comes back by itself.
+@export_range(0.0, 80.0, 1.0, "radians_as_degrees") var look_side_angle: float = deg_to_rad(45.0)
+## More than this and the camera would touch the ground.
+@export_range(0.0, 15.0, 1.0, "radians_as_degrees") var look_up_angle: float = deg_to_rad(10.0)
+@export_range(0.0, 40.0, 1.0, "radians_as_degrees") var look_down_angle: float = deg_to_rad(20.0)
+@export var look_response: float = 7.0       ## Higher = follows the stick faster.
 
 @export_group("Looking back")
 @export_range(0.1, 2.0, 0.05, "suffix:s") var look_back_hold_time: float = 0.5 ## R3 must be held this long, so steering by mistake doesn't do it.
@@ -43,6 +53,7 @@ var is_looking_back: bool = false:
 		is_looking_back = value
 		looking_back_changed.emit(value)
 
+var _look: Vector2                 ## Angles added by the right stick. + = left and up.
 var _look_back_held: float = 0.0   ## Seconds R3 has been held.
 var _offset: Vector3
 var _tilt: float = 0.0
@@ -74,6 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # Runs after the car's own _physics_process, because parents go first.
 func _physics_process(delta: float) -> void:
 	_read_look_back(delta)
+	_look = _look.lerp(_get_target_look(), 1.0 - exp(-look_response * delta))
 	_yaw = lerp_angle(_yaw, _get_target_yaw(), 1.0 - exp(-turn_response * delta))
 	_slope = lerpf(_slope, car.get_slope(), 1.0 - exp(-slope_response * delta))
 	fov = lerpf(fov, _get_target_fov(), 1.0 - exp(-fov_response * delta))
@@ -85,6 +97,11 @@ func _physics_process(delta: float) -> void:
 ## What the rear-view mirror sees from.
 func get_mirror_place() -> Transform3D:
 	return Transform3D(_get_facing(true), car.global_position + _get_facing(false) * mirror_offset)
+
+
+func _get_target_look() -> Vector2:
+	var stick := Input.get_vector("look_left", "look_right", "look_down", "look_up")
+	return Vector2(-stick.x * look_side_angle, stick.y * (look_up_angle if stick.y > 0.0 else look_down_angle))
 
 
 ## Each long press changes it once, no matter how long it lasts.
@@ -134,10 +151,22 @@ func _stay_above_fall(delta: float) -> void:
 
 func _place() -> void:
 	var facing := _get_facing(is_looking_back)
+	facing = Basis(Vector3.UP, _look.x) * facing * Basis(Vector3.RIGHT, _look.y)
 	var place := car.global_position + facing * (_offset + _get_shake())
 	var look_down := atan2(_height_above, _offset.z)
 	global_transform = Transform3D(
-			facing * Basis(Vector3.RIGHT, _tilt - look_down), place + Vector3.UP * _height_above)
+			facing * Basis(Vector3.RIGHT, _tilt - look_down), _avoid_walls(place) + Vector3.UP * _height_above)
+
+
+## Comes closer to the car if looking around would put it inside the mountain.
+func _avoid_walls(place: Vector3) -> Vector3:
+	if _look.length() < 0.01:
+		return place
+	var from := car.global_position + Vector3.UP * 1.5
+	var away := from.direction_to(place)
+	var query := PhysicsRayQueryParameters3D.create(from, place + away * WALL_GAP, SOLID_LAYERS, [car.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.position - away * WALL_GAP if hit else place
 
 
 ## Moves the camera a little up, down and sideways, but never turns it.

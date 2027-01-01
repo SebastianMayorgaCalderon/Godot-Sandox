@@ -97,7 +97,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -480.0
+offset_top = -500.0
 offset_right = 860.0
 offset_bottom = -250.0
 grow_vertical = 0
@@ -111,6 +111,7 @@ Space / left bumper (L1, LB or L): handbrake
 Steer + handbrake: drift (at {drift_min_speed} km/h or more). Let go to change sides
 Let go and pull again right away (at {spin_min_speed} km/h or more): short = half turn, long = full turn
 R / Share, View or - button: back to the start
+Right stick / arrows: look around a little
 Hold R3 (press the right stick) / hold B: look back, and hold again to look ahead
 1: plane    2: curved track    3: mountain    C: change car    H: hide this
 F11: full screen    L: old console look    V: turn off camera shake

@@ -110,6 +110,8 @@ less time to react.
 
 - A **rear-view mirror** at the top shows what is behind, with left and right like a real one.
 - Holding **R3** for 0.5 s turns the whole view around and hides the mirror. Holding it again goes back.
+- The **right stick** moves the camera a little around the car, in both views: up to 45 degrees to each side.
+  It comes back when let go. That is never enough to see behind: only R3 does it.
 - The car drives the same while looking back. Starting over always looks ahead.
 
 ## Sound
@@ -130,6 +132,7 @@ less time to react.
 | Steer | Left stick | A / D |
 | Hide the HUD (to test) | - | H |
 | Fullscreen or window | - | F11 |
+| Look around a little | Right stick | Arrows |
 | Look back or ahead (hold 0.5 s) | Press the right stick (R3) | B |
 | Camera shake on or off | - | V |
 | Handbrake: drift, spin, brake | Left bumper (L1 on PlayStation, LB on Xbox, L on Nintendo) | Space |

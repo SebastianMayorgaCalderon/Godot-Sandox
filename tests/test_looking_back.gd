@@ -14,6 +14,8 @@ func _run_tests() -> void:
 	await _test_mirror()
 	await _test_short_press()
 	await _test_long_press()
+	await _test_looking_around()
+	await _test_near_a_wall()
 	await _test_starting_over()
 	_test_buttons()
 
@@ -50,6 +52,45 @@ func _test_long_press() -> void:
 	_check("it stays after letting go", _camera.is_looking_back)
 	await _hold(HOLD * 4)
 	_check("holding again, even for long, looks ahead", not _camera.is_looking_back and _get_ahead(_camera) > 0.9 and _mirror.visible)
+
+
+func _test_looking_around() -> void:
+	print("\nRight stick")
+	for back: bool in [false, true]:
+		await _drive()
+		_camera.is_looking_back = back
+		var view := "looking back" if back else "looking ahead"
+		await _ticks(2)
+		var normal := _camera.global_basis
+		for side: String in ["look_left", "look_right", "look_up", "look_down"]:
+			Input.action_press(side)
+			await _ticks(90)
+			var local := normal.inverse() * -_camera.global_basis.z
+			var moved: float = {look_left = -local.x, look_right = local.x, look_up = local.y, look_down = -local.y}[side]
+			_check("%s, %s moves it that way" % [view, side], moved > 0.1, moved)
+			_check("but never enough to see the other side", signf(_get_ahead(_camera)) == (-1.0 if back else 1.0) and absf(_get_ahead(_camera)) > 0.6, _get_ahead(_camera))
+			_check("nor to touch the ground", _camera.global_position.y > _car.global_position.y + 1.0, _camera.global_position.y)
+			Input.action_release(side)
+			await _ticks(90)
+			_check("and it comes back", _camera.global_basis.z.angle_to(normal.z) < 0.02)
+
+
+func _test_near_a_wall() -> void:
+	print("\nNext to a wall")
+	await _restart()
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(1.0, 20.0, 60.0)
+	wall.add_child(shape)
+	wall.position = Vector3(-3.5, 0.0, 0.0)
+	_track.add_child(wall)
+	Input.action_press("look_right")
+	await _ticks(90)
+	_check("the camera stays on this side", _camera.global_position.x > -3.0, _camera.global_position.x)
+	Input.action_release("look_right")
+	wall.free()
+	await _ticks(90)
 
 
 func _test_starting_over() -> void:
