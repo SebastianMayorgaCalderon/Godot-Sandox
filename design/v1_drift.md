@@ -103,6 +103,8 @@ less time to react.
 - Above 220 km/h the camera shakes a little. V or `shake_strength` = 0 turns it off, because it makes some people dizzy.
 - **Sparks** come out of the rear wheels while drifting. Each level has its color, the same as the ring, and throws more sparks: blue, green, yellow, orange, red.
 - **Smoke** comes out of the rear wheels while the car slides. It fades near the camera to keep the road visible.
+- **Drifting really fast**, from 130 km/h, the tail lights leave red streaks that follow the curve, and the air flies
+  past the car. They are longest from 230 km/h. Settings: `LightTrails` in the car scene.
 - **Hitting a wall** throws sparks and dust. Harder hits throw more.
 - Letting go stops the sparks. When the chain ends, the next drift starts in blue again.
 

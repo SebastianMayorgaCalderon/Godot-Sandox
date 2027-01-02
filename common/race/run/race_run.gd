@@ -11,12 +11,16 @@ signal countdown_changed(number: int)
 ## [param time] is in seconds. [param score] already includes the points that were at risk.
 signal finished(time: float, score: int)
 
+## A moment after the finish, when the car has been seen crossing it.
+signal result_ready
+
 ## Crossed the finish line, but it doesn't count because a checkpoint is missing.
 signal checkpoint_missed
 
 enum State { FREE, COUNTDOWN, RUNNING, FINISHED }
 
 const COUNTDOWN_FROM := 3
+const RESULT_WAIT := 0.8           ## Seconds from the finish to its result.
 
 @export var car: PlayerCarController
 @export var progress: TrackProgress
@@ -25,6 +29,8 @@ const COUNTDOWN_FROM := 3
 @export var score: DriftScore
 ## Drives the car to a stop after the finish.
 @export var finish_driver: CarInput
+## What the player did, for the result.
+@export var stats: RaceStats
 
 ## Only on a circuit. The track sets it.
 var laps: int = 1
@@ -32,6 +38,7 @@ var laps: int = 1
 var _state := State.FREE
 var _countdown: float = 0.0        ## Seconds left.
 var _number: int = 0
+var _result_wait: float = 0.0      ## Seconds left to show the result.
 var _time: float = 0.0
 var _crossed: int = 0              ## Checkpoints, adding up every lap.
 var _last_travelled: float = 0.0
@@ -52,6 +59,10 @@ func _physics_process(delta: float) -> void:
 		State.RUNNING:
 			_time += delta
 			_check_finish(delta)
+		State.FINISHED when _result_wait > 0.0:
+			_result_wait -= delta
+			if _result_wait <= 0.0:
+				result_ready.emit()
 
 
 func get_state() -> State:
@@ -107,6 +118,7 @@ func _check_finish(delta: float) -> void:
 	# The line was crossed between two frames.
 	_time -= delta * (_last_travelled - line) / (_last_travelled - before)
 	_state = State.FINISHED
+	_result_wait = RESULT_WAIT
 	if score:
 		score.close()
 	_driver = car.input_source

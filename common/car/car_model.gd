@@ -10,6 +10,8 @@ extends Node3D
 ## The model was swapped, or shown for the first time.
 signal vehicle_shown
 
+const REAR_LIGHTS := "rear light"            ## Part of the name of their material in the pack of vehicles.
+
 @export var car: PlayerCarController
 
 @export_group("Vehicle")
@@ -87,6 +89,30 @@ func show_vehicle(new_vehicle: PackedScene) -> void:
 			mesh.reparent(_body)
 	model.free()
 	vehicle_shown.emit()
+
+
+## The middle of the left and right rear lights, from the car. Models that don't
+## name them get two usual places.
+func get_rear_lights() -> Array[Vector3]:
+	var places: Array[Vector3] = [Vector3(-0.7, 0.85, 2.3), Vector3(0.7, 0.85, 2.3)]
+	var boxes: Array[AABB] = []
+	boxes.resize(2)
+	var has_side: Array[bool] = [false, false]
+	for mesh: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
+		var to_body := _body.global_transform.affine_inverse() * mesh.global_transform
+		for i in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(i)
+			if material == null or not material.resource_name.containsn(REAR_LIGHTS):
+				continue
+			for vertex: Vector3 in mesh.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+				var place := to_body * vertex
+				var side := 0 if place.x < 0.0 else 1
+				boxes[side] = boxes[side].expand(place) if has_side[side] else AABB(place, Vector3.ZERO)
+				has_side[side] = true
+	for side in 2:
+		if has_side[side]:
+			places[side] = boxes[side].get_center()
+	return places
 
 
 ## Each wheel hangs from a pivot in its center, so it can steer and roll.

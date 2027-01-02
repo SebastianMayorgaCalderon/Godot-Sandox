@@ -4,16 +4,9 @@
 [ext_resource type="FontFile" path="res://common/retro/font/retro_font_italic.res" id="2_italic"]
 
 [sub_resource type="StyleBoxFlat" id="Background"]
-bg_color = Color(0.03, 0.04, 0.05, 0.85)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.5, 0.55, 0.6, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+bg_color = Color(0.03, 0.04, 0.05, 0.72)
+border_width_left = 5
+border_color = Color(1, 0.6, 0.1, 1)
 
 [node name="ResultsLayer" type="Control"]
 layout_mode = 3
@@ -22,20 +15,21 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("1_script")
+shown_in_results = true
 
 [node name="Panel" type="Panel" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
+anchors_preset = 6
+anchor_left = 1.0
 anchor_top = 0.5
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -210.0
-offset_top = -160.0
-offset_right = 210.0
-offset_bottom = 130.0
+offset_left = -490.0
+offset_top = -230.0
+offset_right = -40.0
+offset_bottom = 230.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Background")
 
@@ -43,66 +37,171 @@ theme_override_styles/panel = SubResource("Background")
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 18.0
-offset_bottom = 76.0
+offset_left = 26.0
+offset_top = 14.0
+offset_bottom = 82.0
 theme_override_fonts/font = ExtResource("2_italic")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 56
 text = "FINISH"
-horizontal_alignment = 1
 
-[node name="TimeCaption" type="Label" parent="Panel"]
-unique_name_in_owner = true
+[node name="ResultScoreCaption" type="Label" parent="Panel"]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 92.0
-offset_bottom = 116.0
-theme_override_colors/font_color = Color(1, 0.6, 0.1, 1)
-theme_override_font_sizes/font_size = 20
-text = "Time"
-horizontal_alignment = 1
-
-[node name="ResultTimeLabel" type="Label" parent="Panel"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 116.0
-offset_bottom = 154.0
-theme_override_font_sizes/font_size = 32
-text = "00'00\"000"
-horizontal_alignment = 1
-
-[node name="ScoreCaption" type="Label" parent="Panel"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 166.0
-offset_bottom = 190.0
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 102.0
+offset_right = 200.0
+offset_bottom = 128.0
 theme_override_colors/font_color = Color(1, 0.6, 0.1, 1)
 theme_override_font_sizes/font_size = 20
 text = "Score"
-horizontal_alignment = 1
 
 [node name="ResultScoreLabel" type="Label" parent="Panel"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 1
+anchor_left = 1.0
 anchor_right = 1.0
-offset_top = 190.0
-offset_bottom = 228.0
-theme_override_font_sizes/font_size = 32
+offset_left = -300.0
+offset_top = 96.0
+offset_right = -26.0
+offset_bottom = 132.0
+theme_override_font_sizes/font_size = 28
 text = "0"
-horizontal_alignment = 1
+horizontal_alignment = 2
 
-[node name="AgainLabel" type="Label" parent="Panel"]
+[node name="ResultTimeCaption" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 152.0
+offset_right = 200.0
+offset_bottom = 178.0
+theme_override_colors/font_color = Color(1, 0.6, 0.1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Time"
+
+[node name="ResultTimeLabel" type="Label" parent="Panel"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 1
+anchor_left = 1.0
 anchor_right = 1.0
+offset_left = -300.0
+offset_top = 146.0
+offset_right = -26.0
+offset_bottom = 182.0
+theme_override_font_sizes/font_size = 28
+text = "0"
+horizontal_alignment = 2
+
+[node name="SplitCaption" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 202.0
+offset_right = 200.0
+offset_bottom = 228.0
+theme_override_colors/font_color = Color(1, 0.6, 0.1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Best split"
+
+[node name="SplitLabel" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 196.0
+offset_right = -26.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 28
+text = "0"
+horizontal_alignment = 2
+
+[node name="TopSpeedCaption" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 252.0
+offset_right = 200.0
+offset_bottom = 278.0
+theme_override_colors/font_color = Color(1, 0.6, 0.1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Top speed"
+
+[node name="TopSpeedLabel" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
 offset_top = 246.0
-offset_bottom = 274.0
+offset_right = -26.0
+offset_bottom = 282.0
+theme_override_font_sizes/font_size = 28
+text = "0"
+horizontal_alignment = 2
+
+[node name="ComboCaption" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 302.0
+offset_right = 200.0
+offset_bottom = 328.0
+theme_override_colors/font_color = Color(1, 0.6, 0.1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Best combo"
+
+[node name="ComboLabel" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 296.0
+offset_right = -26.0
+offset_bottom = 332.0
+theme_override_font_sizes/font_size = 28
+text = "0"
+horizontal_alignment = 2
+
+[node name="SpinsCaption" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 352.0
+offset_right = 200.0
+offset_bottom = 378.0
+theme_override_colors/font_color = Color(1, 0.6, 0.1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Spins"
+
+[node name="SpinsLabel" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 346.0
+offset_right = -26.0
+offset_bottom = 382.0
+theme_override_font_sizes/font_size = 28
+text = "0"
+horizontal_alignment = 2
+
+[node name="AgainLabel" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = -44.0
+offset_bottom = -18.0
 theme_override_font_sizes/font_size = 16
 text = "R / Share, View or -: race again"
-horizontal_alignment = 1

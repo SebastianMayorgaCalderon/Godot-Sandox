@@ -18,6 +18,9 @@
 [ext_resource type="PackedScene" path="res://common/car/lights/car_lights.tscn" id="16_lights"]
 [ext_resource type="Script" path="res://common/race/run/race_run.gd" id="17_race"]
 [ext_resource type="Script" path="res://common/race/run/finish_driver.gd" id="18_finish_driver"]
+[ext_resource type="PackedScene" path="res://common/car/effects/light_trails/light_trails.tscn" id="19_trails"]
+[ext_resource type="Script" path="res://common/race/run/race_stats.gd" id="20_stats"]
+[ext_resource type="Script" path="res://common/car/results_camera.gd" id="21_results_camera"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4.8)
@@ -70,18 +73,25 @@ car = NodePath("..")
 script = ExtResource("14_checkpoints")
 progress = NodePath("../TrackProgress")
 
-[node name="RaceRun" type="Node" parent="." node_paths=PackedStringArray("car", "progress", "checkpoints", "score", "finish_driver")]
+[node name="RaceRun" type="Node" parent="." node_paths=PackedStringArray("car", "progress", "checkpoints", "score", "finish_driver", "stats")]
 script = ExtResource("17_race")
 car = NodePath("..")
 progress = NodePath("../TrackProgress")
 checkpoints = NodePath("../CheckpointProgress")
 score = NodePath("../DriftScore")
 finish_driver = NodePath("FinishDriver")
+stats = NodePath("RaceStats")
 
 [node name="FinishDriver" type="Node" parent="RaceRun" node_paths=PackedStringArray("car", "progress")]
 script = ExtResource("18_finish_driver")
 car = NodePath("../..")
 progress = NodePath("../../TrackProgress")
+
+[node name="RaceStats" type="Node" parent="RaceRun" node_paths=PackedStringArray("car", "race", "checkpoints")]
+script = ExtResource("20_stats")
+car = NodePath("../..")
+race = NodePath("..")
+checkpoints = NodePath("../../CheckpointProgress")
 
 [node name="CarModel" parent="." unique_id=355453166 node_paths=PackedStringArray("car") instance=ExtResource("1_car_model")]
 car = NodePath("..")
@@ -120,6 +130,11 @@ car = NodePath("..")
 
 [node name="Node" type="Node" parent="Camera3D" unique_id=1460851903]
 
+[node name="ResultsCamera" type="Camera3D" parent="." node_paths=PackedStringArray("car")]
+fov = 50.0
+script = ExtResource("21_results_camera")
+car = NodePath("..")
+
 [node name="SkidMarks" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("car")]
 cast_shadow = 0
 custom_aabb = AABB(-20000, -1000, -20000, 40000, 2000, 40000)
@@ -132,6 +147,10 @@ car = NodePath("..")
 
 [node name="TireSmoke" parent="." node_paths=PackedStringArray("car") instance=ExtResource("8_smoke")]
 car = NodePath("..")
+
+[node name="LightTrails" parent="." node_paths=PackedStringArray("car", "model") instance=ExtResource("19_trails")]
+car = NodePath("..")
+model = NodePath("../CarModel")
 
 [node name="WallImpact" parent="." node_paths=PackedStringArray("car") instance=ExtResource("9_impact")]
 car = NodePath("..")

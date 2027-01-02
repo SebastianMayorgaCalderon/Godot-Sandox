@@ -17,6 +17,7 @@ func _run_tests() -> void:
 	await _test_when_there_are_sparks()
 	await _test_spark_textures()
 	await _test_tire_smoke()
+	await _test_light_trails()
 	await _test_wall_impact()
 	await _test_hiding_hud()
 	await _test_shake_key()
@@ -151,6 +152,20 @@ func _test_tire_smoke() -> void:
 
 
 ## The plane has no walls, so this adds one across the road.
+func _test_light_trails() -> void:
+	print("\nLight trails")
+	var trails: LightTrails = _car.get_node("LightTrails")
+	_check("one for each tail light", trails._lights.size() == 2 and trails._lights[0].x < -0.2 and trails._lights[1].x > 0.2 and trails._lights[0].z > 1.5, trails._lights)
+	for case: Array in [["fast and drifting", 200.0, true, true], ["fast without drifting", 200.0, false, false], ["slow and drifting", 90.0, true, false]]:
+		await _drive_at(case[1] / 3.6)
+		_driver.commands.handbrake = case[2]
+		_driver.commands.steer = LEFT if case[2] else 0.0
+		await _ticks(25)
+		_check("%s: %s" % [case[0], "yes" if case[3] else "no"], (trails._strength > 0.3) == case[3] and trails._air.emitting == case[3], trails._strength)
+	await _restart()
+	_check("they go away with the car", trails._strength < 0.01 and not trails._air.emitting, trails._strength)
+
+
 func _test_wall_impact() -> void:
 	print("\nWall impact")
 	var wall := StaticBody3D.new()

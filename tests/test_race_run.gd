@@ -26,6 +26,7 @@ func _run_tests() -> void:
 	_race.checkpoint_missed.connect(func() -> void: _missed += 1)
 	await _test_countdown()
 	await _test_whole_race()
+	await _test_stats()
 	await _test_finish_drifting()
 	await _test_after_finish()
 	await _test_missed_checkpoint()
@@ -69,8 +70,34 @@ func _test_whole_race() -> void:
 	_check("the HUD counts them", shown == ["Lap 1/3", "Lap 2/3", "Lap 3/3"], shown)
 	_check("it ends after the third one", _results.size() == 1 and absf(_car.progress.get_travelled() - _length * 3.0) < 10.0, _car.progress.get_travelled())
 	_check("the time is the real one", absf(_race.get_time() - ticks * TICK) < 0.05, [_race.get_time(), ticks * TICK])
+	_check("the finish is seen before the result", not (_find("Panel") as Control).visible)
+	await _ticks(60)
 	_check("the result is on the screen", (_find("Panel") as Control).visible and (_find("ResultTimeLabel") as Label).text == RaceTime.format(_race.get_time()), (_find("ResultTimeLabel") as Label).text)
 	_check("with the score", (_find("ResultScoreLabel") as Label).text == ScoreDisplay.format_points(_car.score.get_total()) and _results[0][1] == _car.score.get_total(), _results)
+
+
+func _test_stats() -> void:
+	print("\nWhat the player did")
+	var stats := _race.stats
+	_check("it has a best split", stats.best_split > 3.0 and stats.best_split < 20.0 and (_find("SplitLabel") as Label).text == RaceTime.format(stats.best_split), stats.best_split)
+	_check("and the top speed", absf(stats.top_speed * 3.6 - 220.0) < 1.0 and (_find("TopSpeedLabel") as Label).text == "220 km/h", stats.top_speed * 3.6)
+	_check("without drifts there is no combo", stats.longest_chain == 0 and stats.best_multiplier == 1)
+	_check("the camera shows the car", root.get_camera_3d() is ResultsCamera and root.get_camera_3d().global_position.distance_to(_car.global_position) < 6.0, root.get_camera_3d())
+	var hud := root.get_camera_3d().get_parent().find_children("*", "CarHud", true, false)[0]
+	var shown := hud.get_children().filter(func(layer: HudLayer) -> bool: return layer.visible).map(func(layer: Node) -> String: return layer.name)
+	_check("without the rest of the HUD", shown == ["ResultsLayer", "SettingsWarning"], shown)
+
+	_start_over()
+	_check("starting over brings the HUD and the camera back", root.get_camera_3d() is ChaseCamera and (_find("CarLayer") as Control).visible)
+	_check("and counts from 0", stats.best_split < 0.0 and stats.top_speed == 0.0)
+	await _seconds_until(func() -> bool: return _race.get_state() == RaceRun.State.RUNNING)
+	for turn: Array in [[false, 1], [true, 1], [true, 2], [true, 3], [false, 3], [false, 0], [true, 1], [false, 1]]:
+		_car.spin_updated.emit(turn[0], turn[1])
+	_check("two spins: 540 and 180 degrees", stats.spins == 2 and stats.spin_half_turns == 4, [stats.spins, stats.spin_half_turns])
+	_car.drift_level_changed.emit(3)
+	_car.drift_chain_updated.emit(5, 0.0, 0.0)
+	_car.drift_chain_updated.emit(1, 0.0, 0.0)
+	_check("and the best combo", stats.best_multiplier == 9 and stats.longest_chain == 5, [stats.best_multiplier, stats.longest_chain])
 
 
 func _test_finish_drifting() -> void:

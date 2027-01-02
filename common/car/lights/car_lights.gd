@@ -47,5 +47,5 @@ func _light_up_model() -> void:
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
 			var material := mesh.mesh.surface_get_material(i)
-			if material != null and material.resource_name.containsn("rear light"):
+			if material != null and material.resource_name.containsn(CarModel.REAR_LIGHTS):
 				mesh.set_surface_override_material(i, _tail_material if is_on else null)
