@@ -147,7 +147,7 @@ func _on_wall_hit(_point: Vector3, _normal: Vector3, impact_speed: float) -> voi
 ## Changing down is softer.
 func _on_gear_changed(gear: int, last_gear: int) -> void:
 	_set_volume(_shift, 1.0 if gear > last_gear else 0.4)
-	_shift.pitch_scale = randf_range(0.96, 1.04)
+	_shift.pitch_scale = randf_range(0.92, 1.06)
 	_shift.play()
 
 

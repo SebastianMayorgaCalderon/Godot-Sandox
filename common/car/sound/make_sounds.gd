@@ -111,15 +111,40 @@ func _make_wall_hit() -> PackedFloat32Array:
 	return _finish(sound)
 
 
-## The clack of the lever and a short pop from the exhaust.
+## Changing gear as heard from behind the car: the gearbox lets go and grabs the
+## next gear, and with the throttle closed the turbo breathes out and the exhaust
+## burbles. Everything comes from noise, because a clean note sounds like a toy.
 func _make_shift() -> PackedFloat32Array:
-	var sound := _silence(0.22)
-	var pop := 0.0
-	for i in sound.size():
-		var time := float(i) / RATE
-		pop = lerpf(pop, _random.randf_range(-1.0, 1.0), 0.12)
-		sound[i] = 0.5 * sin(TAU * 950.0 * time) * exp(-time * 90.0) + 0.9 * sin(TAU * 105.0 * time) * exp(-time * 28.0)
-		sound[i] += pop * 3.0 * exp(-absf(time - 0.045) * 60.0)
+	const SECONDS := 0.5
+	# [second, strength, how fast it dies]: out of the old gear, and into the new one.
+	var hits := _silence(SECONDS)
+	for hit: Array in [[0.0, 0.55, 260.0], [0.085, 1.0, 190.0]]:
+		for i in range(int(hit[0] * RATE), hits.size()):
+			hits[i] += _random.randf_range(-1.0, 1.0) * hit[1] * exp(-(float(i) / RATE - hit[0]) * hit[2])
+	var sound := _silence(SECONDS)
+	# Heavy and dull, like metal inside a case full of oil.
+	for tone: Array in [[85.0, 1.6, 1.0], [170.0, 2.2, 0.8], [390.0, 2.5, 0.35], [1150.0, 1.5, 0.12]]:
+		_add(sound, _ring_once(hits, tone[0], tone[1]), tone[2])
+
+	# Unburnt fuel popping in the exhaust: irregular, and weaker each time.
+	var pops := _silence(SECONDS)
+	var at := 0.05
+	while at < 0.36:
+		var strength := _random.randf_range(0.35, 1.0) * exp(-at * 5.0)
+		for i in range(int(at * RATE), mini(int((at + 0.012) * RATE), pops.size())):
+			pops[i] += _random.randf_range(-1.0, 1.0) * strength
+		at += _random.randf_range(0.018, 0.05)
+	for tone: Array in [[110.0, 2.0, 0.75], [240.0, 1.8, 0.5], [620.0, 1.2, 0.2]]:
+		_add(sound, _ring_once(pops, tone[0], tone[1]), tone[2])
+
+	# The turbo: air that comes out fast and dies out.
+	var air := _silence(SECONDS)
+	for i in air.size():
+		var time := float(i) / RATE - 0.03
+		if time > 0.0:
+			air[i] = _random.randf_range(-1.0, 1.0) * minf(time / 0.025, 1.0) * exp(-time * 11.0)
+	_add(sound, _ring_once(air, 1900.0, 0.8), 0.22)
+	_add(sound, _ring_once(air, 3400.0, 0.9), 0.1)
 	return _finish(sound)
 
 
@@ -181,6 +206,13 @@ func _ring(source: PackedFloat32Array, frequency: float, focus: float) -> Packed
 		last = value
 		sound[at] = value
 	return _level(sound, 1.0)
+
+
+## Like [method _ring], for sounds that don't repeat: the end doesn't reach the beginning.
+func _ring_once(source: PackedFloat32Array, frequency: float, focus: float) -> PackedFloat32Array:
+	var padded := source.duplicate()
+	padded.resize(source.size() * 2)
+	return _ring(padded, frequency, focus).slice(0, source.size())
 
 
 func _add(sound: PackedFloat32Array, other: PackedFloat32Array, strength: float) -> void:
