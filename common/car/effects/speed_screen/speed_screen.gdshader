@@ -18,6 +18,8 @@ uniform float clear_edge = 0.5;
 
 uniform float lines = 0.0;                  // From 0 to 1.
 uniform vec3 line_color : source_color = vec3(0.25, 0.72, 1.0);
+uniform float line_glow = 1.0;
+uniform float line_width = 1.0;
 uniform float line_count = 210.0;           // Around the whole circle.
 uniform float line_inner = 0.3;             // Screen heights from the vanishing point without lines.
 
@@ -42,7 +44,7 @@ float draw_lines(vec2 from_center, float count, float seed) {
 	float size = mix(0.2, 0.5, random(vec2(cell, seed + 7.0)));
 	float t = along / size;
 	float shape = t < 1.0 ? smoothstep(0.0, 0.18, t) * (1.0 - t) : 0.0;
-	float width = mix(0.0018, 0.0062, chance * chance) * (0.5 + radius) * sqrt(shape) * 1.6;
+	float width = mix(0.0018, 0.0062, chance * chance) * line_width * (0.5 + radius) * sqrt(shape) * 1.6;
 	float middle = 0.5 + 0.5 * (random(vec2(cell, seed + 9.0)) - 0.5);
 	float away = abs(fract(turn * count) - middle) / count * TAU * radius;
 	return exists * shape * smoothstep(width, width * 0.35, away);
@@ -68,9 +70,13 @@ void fragment() {
 		vec2 pixel = (floor(SCREEN_UV * square * pixel_lines) + 0.5) / pixel_lines;
 		vec2 from_center = pixel - vanishing_point * square;
 		float light = draw_lines(from_center, line_count, 1.0) + draw_lines(from_center, line_count * 0.43, 20.0) * 1.2;
+		// The fastest levels add two more layers, little by little.
+		float extra = smoothstep(0.5, 1.1, lines);
+		light += (draw_lines(from_center, line_count * 0.77, 40.0) + draw_lines(from_center, line_count * 1.31, 60.0)) * extra;
 		light *= smoothstep(line_inner, line_inner + 0.35, from_way) * smoothstep(0.2, 0.42, from_car);
 		// The brightest ones get a white core.
-		color += (line_color * light + vec3(0.35) * light * light) * (0.6 + 0.6 * lines);
+		light = min(light, 1.0);
+		color += (line_color * light + vec3(0.25) * light * light) * (0.75 + 0.35 * lines) * line_glow;
 	}
 	COLOR = vec4(color, 1.0);
 }

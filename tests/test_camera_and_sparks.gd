@@ -170,15 +170,23 @@ func _test_light_trails() -> void:
 func _test_speed_screen() -> void:
 	print("\nBlur and speed lines")
 	var screen: SpeedScreen = _car.get_node("SpeedScreen")
-	var last := -1.0
-	for kmh: float in [100.0, 200.0, 260.0, 340.0]:
-		await _drive_at(kmh / 3.6)
-		_car.settings.max_speed = kmh
-		await _ticks(90)
-		_check("%.0f km/h: %s" % [kmh, "nothing" if kmh < 150.0 else "more than before"],
-				(screen._blur < 0.01 and not screen.visible) if kmh < 150.0 else (screen._blur > last and screen.visible), [screen._blur, screen._lines])
-		last = screen._blur
-	_check("lines too", screen._lines > 0.5, screen._lines)
+	var last_blur := -1.0
+	var last_lines := -1.0
+	for case: Array in [[100.0, 0], [150.0, 1], [200.0, 2], [250.0, 3], [300.0, 4]]:
+		await _drive_at(case[0] / 3.6)
+		_car.settings.max_speed = case[0]
+		await _ticks(120)
+		_check("%.0f km/h is level %d" % case, screen._level == case[1] and screen.visible == (case[1] > 0), screen._level)
+		_check("with more blur and lines than the one before", screen._blur > last_blur and screen._lines > last_lines, [screen._blur, screen._lines])
+		last_blur = screen._blur
+		last_lines = screen._lines
+	screen._update_level(screen.levels[3].from_speed - screen.margin + 1.0)
+	_check("slowing down a little keeps the level", screen._level == 4, screen._level)
+	screen._update_level(screen.levels[3].from_speed - screen.margin - 1.0)
+	_check("and a bit more loses it", screen._level == 3, screen._level)
+	screen._flash = 0.0
+	screen._update_level(screen.levels[3].from_speed)
+	_check("a flash announces a new level", screen._level == 4 and screen._flash == 1.0)
 	var point: Vector2 = screen._material.get_shader_parameter("vanishing_point")
 	_check("they come out of where the car goes", absf(point.x - 0.5) < 0.05 and point.y > 0.1 and point.y < 0.6, point)
 	_check("under the HUD and the old console colors", screen.layer < (root.get_node("RetroScreen") as CanvasLayer).layer)
