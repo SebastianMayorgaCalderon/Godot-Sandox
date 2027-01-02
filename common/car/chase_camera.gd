@@ -60,6 +60,7 @@ var _slope: float = 0.0
 var _height_above: float = 0.0  ## Extra meters over its place, left behind by a falling car.
 var _last_car_height: float = 0.0
 var _shake_time: float = 0.0
+## V turns off what makes some people dizzy: the shake, and the blur of [SpeedScreen].
 ## Stays off when going to another track.
 static var _is_shake_on: bool = true
 var _shake_noise := FastNoiseLite.new()
@@ -89,6 +90,10 @@ func _physics_process(delta: float) -> void:
 	_shake_time += delta * SHAKE_FREQUENCY
 	_stay_above_fall(delta)
 	_place()
+
+
+static func is_shake_on() -> bool:
+	return _is_shake_on
 
 
 ## What the rear-view mirror sees from.

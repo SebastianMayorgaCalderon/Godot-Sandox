@@ -9,7 +9,7 @@ The controls are on the screen. PlayStation, Xbox and Nintendo controllers
 work too.
 
   H    hide or show the text
-  V    turn off the camera shake, if it makes you dizzy
+  V    turn off the camera shake and the blur, if they make you dizzy
   C    change car
   B    hold it to look back (or press the right stick)
   F11  full screen or window

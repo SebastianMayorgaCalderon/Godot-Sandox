@@ -1,8 +1,8 @@
 extends HudLayer
 ## Rear-view mirror. It hides while the whole screen looks back.
 ##
-## The streaks and the air of the speed effect use the visual layer 2, and the
-## mirror doesn't show them: they would pass right in front of it.
+## The streaks of the tail lights use the visual layer 2, and the mirror doesn't
+## show them: they would pass right in front of it.
 ##
 ## It draws the world a second time, so it is small and stops when nobody sees it.
 

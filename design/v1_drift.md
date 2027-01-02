@@ -103,8 +103,10 @@ less time to react.
 - Above 220 km/h the camera shakes a little. V or `shake_strength` = 0 turns it off, because it makes some people dizzy.
 - **Sparks** come out of the rear wheels while drifting. Each level has its color, the same as the ring, and throws more sparks: blue, green, yellow, orange, red.
 - **Smoke** comes out of the rear wheels while the car slides. It fades near the camera to keep the road visible.
-- **Drifting really fast**, from 130 km/h, the tail lights leave red streaks that follow the curve, and the air flies
-  past the car. They are longest from 230 km/h. Settings: `LightTrails` in the car scene.
+- **Drifting really fast**, from 130 km/h, the tail lights leave red streaks that follow the curve,.
+  They are longest from 230 km/h. Settings: `LightTrails` in the car scene.
+- **The edges of the screen blur** from 130 km/h, and from 140 km/h **speed lines** come out of the point the car travels to.
+  The car and the road ahead stay sharp. Settings: `SpeedScreen` in the car scene.
 - **Hitting a wall** throws sparks and dust. Harder hits throw more.
 - Letting go stops the sparks. When the chain ends, the next drift starts in blue again.
 
@@ -136,7 +138,7 @@ less time to react.
 | Fullscreen or window | - | F11 |
 | Look around a little | Right stick | Arrows |
 | Look back (hold) | Press the right stick (R3) | B |
-| Camera shake on or off | - | V |
+| Camera shake and blur on or off | - | V |
 | Handbrake: drift, spin, brake | Left bumper (L1 on PlayStation, LB on Xbox, L on Nintendo) | Space |
 
 The right thumb stays free, so the face buttons can be used for resets (v3) and

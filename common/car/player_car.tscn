@@ -20,7 +20,8 @@
 [ext_resource type="Script" path="res://common/race/run/finish_driver.gd" id="18_finish_driver"]
 [ext_resource type="PackedScene" path="res://common/car/effects/light_trails/light_trails.tscn" id="19_trails"]
 [ext_resource type="Script" path="res://common/race/run/race_stats.gd" id="20_stats"]
-[ext_resource type="Script" path="res://common/car/results_camera.gd" id="21_results_camera"]
+[ext_resource type="PackedScene" path="res://common/car/results_camera/results_camera.tscn" id="21_results_camera"]
+[ext_resource type="PackedScene" path="res://common/car/effects/speed_screen/speed_screen.tscn" id="22_speed_screen"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4.8)
@@ -130,9 +131,7 @@ car = NodePath("..")
 
 [node name="Node" type="Node" parent="Camera3D" unique_id=1460851903]
 
-[node name="ResultsCamera" type="Camera3D" parent="." node_paths=PackedStringArray("car")]
-fov = 50.0
-script = ExtResource("21_results_camera")
+[node name="ResultsCamera" parent="." node_paths=PackedStringArray("car") instance=ExtResource("21_results_camera")]
 car = NodePath("..")
 
 [node name="SkidMarks" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("car")]
@@ -151,6 +150,9 @@ car = NodePath("..")
 [node name="LightTrails" parent="." node_paths=PackedStringArray("car", "model") instance=ExtResource("19_trails")]
 car = NodePath("..")
 model = NodePath("../CarModel")
+
+[node name="SpeedScreen" parent="." node_paths=PackedStringArray("car") instance=ExtResource("22_speed_screen")]
+car = NodePath("..")
 
 [node name="WallImpact" parent="." node_paths=PackedStringArray("car") instance=ExtResource("9_impact")]
 car = NodePath("..")

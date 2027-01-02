@@ -18,6 +18,7 @@ func _run_tests() -> void:
 	await _test_spark_textures()
 	await _test_tire_smoke()
 	await _test_light_trails()
+	await _test_speed_screen()
 	await _test_wall_impact()
 	await _test_hiding_hud()
 	await _test_shake_key()
@@ -161,9 +162,33 @@ func _test_light_trails() -> void:
 		_driver.commands.handbrake = case[2]
 		_driver.commands.steer = LEFT if case[2] else 0.0
 		await _ticks(25)
-		_check("%s: %s" % [case[0], "yes" if case[3] else "no"], (trails._strength > 0.3) == case[3] and trails._air.emitting == case[3], trails._strength)
+		_check("%s: %s" % [case[0], "yes" if case[3] else "no"], (trails._strength > 0.3) == case[3], trails._strength)
 	await _restart()
-	_check("they go away with the car", trails._strength < 0.01 and not trails._air.emitting, trails._strength)
+	_check("they go away with the car", trails._strength < 0.01, trails._strength)
+
+
+func _test_speed_screen() -> void:
+	print("\nBlur and speed lines")
+	var screen: SpeedScreen = _car.get_node("SpeedScreen")
+	var last := -1.0
+	for kmh: float in [100.0, 200.0, 260.0, 340.0]:
+		await _drive_at(kmh / 3.6)
+		_car.settings.max_speed = kmh
+		await _ticks(90)
+		_check("%.0f km/h: %s" % [kmh, "nothing" if kmh < 150.0 else "more than before"],
+				(screen._blur < 0.01 and not screen.visible) if kmh < 150.0 else (screen._blur > last and screen.visible), [screen._blur, screen._lines])
+		last = screen._blur
+	_check("lines too", screen._lines > 0.5, screen._lines)
+	var point: Vector2 = screen._material.get_shader_parameter("vanishing_point")
+	_check("they come out of where the car goes", absf(point.x - 0.5) < 0.05 and point.y > 0.1 and point.y < 0.6, point)
+	_check("under the HUD and the old console colors", screen.layer < (root.get_node("RetroScreen") as CanvasLayer).layer)
+	await _press_shake()
+	await _ticks(90)
+	_check("V turns the blur off, but not the lines", screen._blur < 0.01 and screen._lines > 0.5, [screen._blur, screen._lines])
+	await _press_shake()
+	_car.settings.max_speed = RULES_TOP_SPEED
+	await _restart()
+	_check("starting over clears everything", not screen.visible and screen._blur < 0.01)
 
 
 func _test_wall_impact() -> void:

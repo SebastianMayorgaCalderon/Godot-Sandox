@@ -1,7 +1,6 @@
 class_name LightTrails
 extends Node3D
-## Sense of speed: drifting really fast, the tail lights leave red streaks behind
-## and the air flies past the car.
+## Drifting really fast, the tail lights leave red streaks behind.
 ##
 ## The streaks follow the real path of each light, so they curve with the drift.
 
@@ -20,10 +19,6 @@ extends Node3D
 @export var end_width: float = 0.5
 @export var end_drop: float = 0.35           ## Meters they come down at the end.
 
-@export_group("Air")
-## Share of the particles at the lowest speed, from 0 to 1.
-@export_range(0.0, 1.0) var fewest_particles: float = 0.35
-
 const MPS_TO_KMH := 3.6
 
 var _strength: float = 0.0                   ## From 0, hidden, to 1.
@@ -32,7 +27,6 @@ var _paths: Array[PackedVector3Array] = []   ## Of each light, the newest point 
 var _mesh := ImmediateMesh.new()
 
 @onready var _streaks: MeshInstance3D = %Streaks
-@onready var _air: GPUParticles3D = %Air
 
 
 func _ready() -> void:
@@ -47,9 +41,6 @@ func _ready() -> void:
 # Runs after the car's own _physics_process, because parents go first.
 func _physics_process(delta: float) -> void:
 	_strength = lerpf(_strength, _get_target_strength(), 1.0 - exp(-response * delta))
-	_air.emitting = _strength > 0.1
-	_air.amount_ratio = lerpf(fewest_particles, 1.0, _strength)
-	_air.global_basis = Basis(Vector3.UP, car.get_travel_yaw())
 	for i in _lights.size():
 		_paths[i].insert(0, car.global_transform * _lights[i])
 		_shorten(i)
@@ -82,8 +73,6 @@ func _clear() -> void:
 	for light in _lights:
 		_paths.append(PackedVector3Array())
 	_mesh.clear_surfaces()
-	_air.restart()
-	_air.emitting = false
 
 
 ## Cuts the path exactly at its length, so the end doesn't tremble between frames.

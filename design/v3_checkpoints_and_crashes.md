@@ -110,7 +110,7 @@ with other cars are off for 1 second after any reset or tow.
 3. **Finish:** it only counts with every checkpoint crossed. If one is missing, the screen says so.
    The points at risk are banked with their multiplier, and nothing changes the score after that.
 4. **Result:** the car brakes by itself and is seen from a low, tilted camera, like the cover of an old
-   street racing game. Beside it: score, time, shortest time between two checkpoints, top speed,
+   street racing game. Every 4 seconds it changes to another angle (`common/car/results_camera/`). Beside it: score, time, shortest time between two checkpoints, top speed,
    best combo and spins. **R** starts over right away.
 
 The flat plane has no race: it is for practicing.

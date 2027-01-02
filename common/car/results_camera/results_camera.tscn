@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://common/car/results_camera/results_camera.gd" id="1_script"]
+[ext_resource type="Script" path="res://common/car/results_camera/camera_shot.gd" id="2_shot"]
+
+[sub_resource type="Resource" id="Cover"]
+resource_name = "Cover"
+script = ExtResource("2_shot")
+from = Vector3(-3.9, 0.75, 2.5)
+look_at = Vector3(0.35, 0.55, 0.1)
+tilt = -9.0
+fov = 50.0
+side_shift = 0.9
+movement = Vector3(0, 0, 0.9)
+
+[sub_resource type="Resource" id="Front"]
+resource_name = "Front"
+script = ExtResource("2_shot")
+from = Vector3(-2.6, 0.5, -4.2)
+look_at = Vector3(0, 0.5, -0.4)
+tilt = 8.0
+fov = 50.0
+side_shift = 1.0
+movement = Vector3(0.9, 0, 0)
+
+[sub_resource type="Resource" id="FrontWheel"]
+resource_name = "FrontWheel"
+script = ExtResource("2_shot")
+from = Vector3(-2.3, 0.42, -2.9)
+look_at = Vector3(-0.4, 0.45, -0.9)
+tilt = -6.0
+fov = 48.0
+side_shift = 0.7
+movement = Vector3(0, 0.1, 0.7)
+
+[sub_resource type="Resource" id="HighRear"]
+resource_name = "HighRear"
+script = ExtResource("2_shot")
+from = Vector3(3.2, 2.9, 5.0)
+look_at = Vector3(0, 0.3, -0.3)
+tilt = 0.0
+fov = 48.0
+side_shift = 1.2
+movement = Vector3(-1.2, -0.3, 0)
+
+[sub_resource type="Resource" id="TailLights"]
+resource_name = "TailLights"
+script = ExtResource("2_shot")
+from = Vector3(1.5, 0.55, 4.0)
+look_at = Vector3(0, 0.6, 1.6)
+tilt = 10.0
+fov = 46.0
+side_shift = 0.8
+movement = Vector3(-1.0, 0, 0)
+
+[sub_resource type="Resource" id="Side"]
+resource_name = "Side"
+script = ExtResource("2_shot")
+from = Vector3(-5.4, 0.6, -0.2)
+look_at = Vector3(0, 0.6, -0.1)
+tilt = 0.0
+fov = 48.0
+side_shift = 1.2
+movement = Vector3(0, 0, -1.4)
+
+[node name="ResultsCamera" type="Camera3D"]
+script = ExtResource("1_script")
+shots = Array[ExtResource("2_shot")]([SubResource("Cover"), SubResource("Front"), SubResource("FrontWheel"), SubResource("HighRear"), SubResource("TailLights"), SubResource("Side")])

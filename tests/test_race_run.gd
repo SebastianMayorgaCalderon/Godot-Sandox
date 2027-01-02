@@ -87,6 +87,15 @@ func _test_stats() -> void:
 	var shown := hud.get_children().filter(func(layer: HudLayer) -> bool: return layer.visible).map(func(layer: Node) -> String: return layer.name)
 	_check("without the rest of the HUD", shown == ["ResultsLayer", "SettingsWarning"], shown)
 
+	var camera: ResultsCamera = root.get_camera_3d()
+	var places: Array[Vector3] = []
+	for shot in camera.shots:
+		await _ticks(roundi(camera.shot_time * 60.0))
+		var place := _car.global_transform.affine_inverse() * camera.global_position
+		_check("another angle, above the ground and seeing the car", places.all(func(other: Vector3) -> bool: return other.distance_to(place) > 1.0) \
+				and place.y > 0.2 and place.length() > 2.0 and not camera.is_position_behind(_car.global_position), place)
+		places.append(place)
+
 	_start_over()
 	_check("starting over brings the HUD and the camera back", root.get_camera_3d() is ChaseCamera and (_find("CarLayer") as Control).visible)
 	_check("and counts from 0", stats.best_split < 0.0 and stats.top_speed == 0.0)
