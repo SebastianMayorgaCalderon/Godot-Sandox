@@ -105,8 +105,8 @@ less time to react.
 - **Smoke** comes out of the rear wheels while the car slides. It fades near the camera to keep the road visible.
 - **Drifting really fast**, from 130 km/h, the tail lights leave red streaks that follow the curve,.
   They are longest from 230 km/h. Settings: `LightTrails` in the car scene.
-- **The effect of speed has four levels**, from 130, 180, 230 and 280 km/h. Each one has more blur at the edges of the
-  screen and more speed lines, thicker, closer to the car and of another color. A flash of lines announces each level.
+- **The effect of speed has three levels**, from 130, 180 and 230 km/h. Each one has more blur at the edges of the
+  screen and more speed lines, closer to the car and of another color. A flash of lines announces each level.
   The car and the road ahead stay sharp. Settings: the `levels` of `SpeedScreen` in the car scene.
 - **Hitting a wall** throws sparks and dust. Harder hits throw more.
 - Letting go stops the sparks. When the chain ends, the next drift starts in blue again.
