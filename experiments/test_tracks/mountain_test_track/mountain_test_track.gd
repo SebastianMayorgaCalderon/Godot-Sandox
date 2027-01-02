@@ -57,6 +57,10 @@ func _is_out_of_bounds(point: Vector3) -> bool:
 	return point.y < _centerline.curve.get_closest_point(point).y - fall_depth
 
 
+func _get_drivable_half_width() -> float:
+	return road_width * 0.5 + shoulder_width
+
+
 ## The line starts at the start, but the road begins a little before.
 func _sample_centerline() -> PackedVector3Array:
 	var centers := super()

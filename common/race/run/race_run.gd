@@ -124,6 +124,9 @@ func _check_finish(delta: float) -> void:
 	var line := _get_finish_line()
 	if before >= line or _last_travelled < line:
 		return
+	# Falling beside the finish is not crossing it. The car comes back behind it.
+	if not progress.is_over_road():
+		return
 	if _crossed < checkpoints.distances.size() * (laps if progress.is_circuit() else 1):
 		checkpoint_missed.emit()
 		return

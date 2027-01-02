@@ -16,6 +16,8 @@ signal wrong_way_changed(is_wrong_way: bool)
 ## The race started over, and with it the lap and the distance.
 signal restarted
 
+## A car this far under the road is already falling.
+const FALLING_DEPTH := 1.5
 const DIRECTION_STEP := 1.0 ## Meters between the points that tell where the track goes.
 
 @export var car: PlayerCarController
@@ -30,6 +32,9 @@ var line: Path3D:
 
 ## Meters from the start where the race ends. The track sets it. Negative = at the end of the line.
 var finish_distance: float = -1.0
+
+## Meters from the center line to where a car can still drive. The track sets it.
+var half_width: float = INF
 
 var _offset: float = 0.0           ## Closest point of the line, in meters from its first point.
 var _travelled: float = 0.0        ## Like the offset, but keeps counting after a lap and goes down in reverse.
@@ -95,6 +100,21 @@ func is_wrong_way() -> bool:
 ## The point of the center line closest to the car.
 func get_closest_point() -> Vector3:
 	return line.to_global(line.curve.sample_baked(_offset))
+
+
+## False for a car that went over the edge. Jumping over the road is fine.
+func is_over_road() -> bool:
+	return is_above_ground() and absf(get_side()) <= half_width
+
+
+## False when it is already under the road.
+func is_above_ground() -> bool:
+	return car.global_position.y >= get_closest_point().y - FALLING_DEPTH
+
+
+## Meters from the center line without counting the height. + = right.
+func get_side() -> float:
+	return (car.global_position - get_closest_point()).dot(get_track_direction().cross(Vector3.UP).normalized())
 
 
 ## A point of the center line further down the track, in meters from the car.

@@ -16,8 +16,6 @@ signal next_changed(index: int)
 
 ## More meters than this in one frame is a shortcut or a jump, not driving.
 const LONGEST_STEP := 20.0
-## A car this far under the road is already falling, and crosses nothing.
-const FALLING_DEPTH := 1.5
 
 @export var progress: TrackProgress
 
@@ -78,7 +76,7 @@ func _on_progress_updated(_lap: int, _lap_distance: float, _side_distance: float
 	var passed_at := progress.get_last_pass(distances[_next])
 	if passed_at <= before or passed_at <= _last_crossed_at:
 		return
-	if progress.car.global_position.y < progress.get_closest_point().y - FALLING_DEPTH:
+	if not progress.is_above_ground():
 		return
 	_last_crossed_at = passed_at
 	_crossed_part = (passed_at - before) / (_last_travelled - before)
@@ -92,7 +90,7 @@ func _remember_place() -> void:
 	var direction := progress.get_track_direction()
 	var right := direction.cross(Vector3.UP).normalized()
 	var center := progress.get_closest_point()
-	var side := (progress.car.global_position - center).dot(right)
+	var side := progress.get_side()
 	center += right * clampf(side, -respawn_side_limit, respawn_side_limit) + Vector3.UP * 0.05
 	_respawn_place = Transform3D(Basis.looking_at(direction), center)
 	_can_respawn = true

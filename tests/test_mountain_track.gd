@@ -27,6 +27,7 @@ func _run_tests() -> void:
 	await _test_falls()
 	await _test_fall_before_any_checkpoint()
 	await _test_fall_while_drifting()
+	await _test_finish()
 	await _test_keys()
 
 
@@ -173,6 +174,44 @@ func _test_fall_while_drifting() -> void:
 	await _seconds_until(func() -> bool: return _respawns > 0)
 	_check("nothing of the drift is left", not _car.is_drifting() and is_zero_approx(_car.get_slip_angle())
 			and is_zero_approx(_score.get_total()), [_car.get_slip_angle(), _score.get_total()])
+
+
+## Only the road leads to the finish: falling past it doesn't count.
+func _test_finish() -> void:
+	print("\nFalling beside the finish")
+	var race := _car.race
+	var finishes: Array[float] = []
+	race.finished.connect(func(time: float, _total: int) -> void: finishes.append(time))
+	var finish := _car.progress.finish_distance
+	for case: Array in [[40.0, -25.0, 200.0], [25.0, -45.0, 150.0], [15.0, -60.0, 250.0], [60.0, -20.0, 300.0]]:
+		await _go_to_start()
+		_place(finish - 100.0, 0.0, 0.0, 100.0)
+		await _ticks(2)
+		race._crossed = _car.checkpoints.distances.size()
+		_car.checkpoints._remember_place()
+		_place(finish - case[0], _half_road - 1.0, case[1], case[2])
+		_respawns = 0
+		finishes.clear()
+		var farthest := 0.0
+		while _respawns == 0 and race._time < 20.0 and finishes.is_empty():
+			await _ticks(1)
+			farthest = maxf(farthest, _car.progress.get_travelled())
+		_check("%.0f m before it at %.0f km/h: not finished" % [case[0], case[2]], finishes.is_empty() and _respawns == 1 and race.get_state() == RaceRun.State.RUNNING, [finishes, farthest - finish])
+		while finishes.is_empty() and race._time < 40.0:
+			_drive(false)
+			await _ticks(1)
+		_check("coming back and crossing it does", finishes.size() == 1, finishes)
+
+	print("\nCrossing the finish on the road")
+	for side: float in [-_half_road + 2.0, 0.0, _half_road + 1.0]:
+		for jump: float in [0.0, 4.0]:
+			await _go_to_start()
+			_place(finish - 30.0, side, 0.0, 200.0)
+			_car.global_position.y += jump
+			race._crossed = _car.checkpoints.distances.size()
+			finishes.clear()
+			await _ticks(60)
+			_check("%+.0f m from the center, %.0f m high: finished" % [side, jump], finishes.size() == 1, finishes)
 
 
 func _test_keys() -> void:

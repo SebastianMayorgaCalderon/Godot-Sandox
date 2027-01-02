@@ -36,6 +36,11 @@ func _build_sides(_centers: PackedVector3Array, _rights: PackedVector3Array) -> 
 	pass
 
 
+## Meters from the center line to the edge. Override it if there is more ground beside the road.
+func _get_drivable_half_width() -> float:
+	return road_width * 0.5
+
+
 func _rebuild() -> void:
 	# Setters also run while the scene is loading, before the nodes exist.
 	if not is_node_ready():
@@ -48,6 +53,7 @@ func _rebuild() -> void:
 	_checkpoints.place(_centerline, road_width)
 	if not Engine.is_editor_hint():
 		_car.checkpoints.respawn_side_limit = road_width * 0.5 - RESPAWN_MARGIN
+		_car.progress.half_width = _get_drivable_half_width()
 
 
 func _is_circuit() -> bool:

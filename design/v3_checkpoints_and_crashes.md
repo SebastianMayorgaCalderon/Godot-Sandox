@@ -117,6 +117,7 @@ with other cars are off for 1 second after any reset or tow.
 1. **Countdown:** 3, 2, 1, GO! The engine revs but the car doesn't move. Each number lasts `countdown_step`.
 2. **Race:** 3 laps on a circuit, or until the finish line on a road from A to B.
 3. **Finish:** it only counts with every checkpoint crossed. If one is missing, the screen says so.
+   The car must cross it over the road: falling off the edge beside it brings the car back, and the race goes on.
    The points at risk are banked with their multiplier, and nothing changes the score after that.
 4. **Result:** the car brakes by itself and is seen from a low, tilted camera, like the cover of an old
    street racing game. Every 4 seconds it changes to another angle (`common/car/results_camera/`). Beside it: score, time, shortest time between two checkpoints, top speed,
