@@ -1,6 +1,15 @@
 # Drift sparks
 
-Until there are textures, a shader draws the sparks (`shared/spark.gdshader`). Using your own art needs no code.
+The sparks are burning metal, like those of an angle grinder. Each rear wheel has two groups: a dense stream
+that follows the path (`RearLeft`, `RearRight`) and loose sparks that jump and fall (`...Spray`).
+
+- **Amount per level:** **Level Amounts** in **DriftSparks**.
+- **Colors, from hot to cold:** the material of **Plain Mesh**.
+- **Thickness and length:** the size of **Plain Mesh**. If you change the length, set half of it as its **Center Offset** in Y.
+- **Curve of the stream:** **Wheel Direction** and **Wind**.
+- **Light on the road:** **Glow Energy**.
+
+Until there are textures, a shader draws the sparks (`hot_metal.gdshader`). Using your own art needs no code.
 
 ## Adding textures
 

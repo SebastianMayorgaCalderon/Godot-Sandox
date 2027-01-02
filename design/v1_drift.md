@@ -101,7 +101,8 @@ less time to react.
 - The camera looks where the car is **travelling**, not where it faces.
 - **The view opens little by little with speed**, from 65 degrees standing still to 110 at 504 km/h. It never jumps.
 - Above 220 km/h the camera shakes a little. V or `shake_strength` = 0 turns it off, because it makes some people dizzy.
-- **Sparks** come out of the rear wheels while drifting. Each level has its color, the same as the ring, and throws more sparks: blue, green, yellow, orange, red.
+- **Sparks** come out of the rear wheels while drifting. They are burning metal, like those of an angle
+  grinder: white where they are born, then orange and red. Each level throws more. The color of the level is on the ring.
 - **Smoke** comes out of the rear wheels while the car slides. It fades near the camera to keep the road visible.
 - **Drifting really fast**, from 130 km/h, the tail lights leave red streaks that follow the curve,.
   They are longest from 230 km/h. Settings: `LightTrails` in the car scene.
@@ -109,7 +110,7 @@ less time to react.
   screen and more speed lines, closer to the car and of another color. A flash of lines announces each level.
   The car and the road ahead stay sharp. Settings: the `levels` of `SpeedScreen` in the car scene.
 - **Hitting a wall** throws sparks and dust. Harder hits throw more.
-- Letting go stops the sparks. When the chain ends, the next drift starts in blue again.
+- Letting go stops the sparks. When the chain ends, the next drift starts with few again.
 
 ## Looking back
 

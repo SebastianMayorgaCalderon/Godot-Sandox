@@ -10,7 +10,7 @@ var _sparks: Array[Node]
 
 func _run_tests() -> void:
 	_camera = _car.get_node("Camera3D")
-	_sparks = _car.get_node("DriftSparks").get_children()
+	_sparks = _car.get_node("DriftSparks").find_children("*", "GPUParticles3D")
 	await _test_view_opens_with_speed()
 	await _test_shake()
 	await _test_sparks_show_level()
@@ -82,8 +82,7 @@ func _test_sparks_show_level() -> void:
 		var level: int = case[1]
 		for wheel: GPUParticles3D in _sparks:
 			var color := (wheel.process_material as ParticleProcessMaterial).color
-			_check("level %d has its color" % level, wheel.emitting and ring.level == level
-					and color.is_equal_approx(DriftPalette.get_level_color(level)), color.to_html(false))
+			_check("level %d throws hot metal" % level, wheel.emitting and ring.level == level and color == Color.WHITE, color.to_html(false))
 		_check("and more sparks than the last one", _sparks[0].amount_ratio > last_amount, _sparks[0].amount_ratio)
 		last_amount = _sparks[0].amount_ratio
 
@@ -94,14 +93,14 @@ func _test_when_there_are_sparks() -> void:
 	await _ticks(2)
 	_check("they stop on release", not _sparks[0].emitting)
 	await _ticks(40)
-	var color := (_sparks[0].process_material as ParticleProcessMaterial).color
-	_check("and go back to the first color when the chain ends", color.is_equal_approx(DriftPalette.get_level_color(0)), color)
+	_check("and go back to the first amount when the chain ends", is_equal_approx(_sparks[0].amount_ratio, _car.get_node("DriftSparks").level_amounts[0]), _sparks[0].amount_ratio)
+	_check("without their light on the road", not (_car.get_node("DriftSparks/Glow") as Light3D).visible)
 	await _drive_at(_car.get_max_speed())
 	await _ticks(30)
 	_check("none when driving straight", not _sparks[0].emitting)
 	_hold_drift()
 	await _ticks(30)
-	_check("there are when drifting", _sparks[0].emitting)
+	_check("there are when drifting, with their light", _sparks[0].emitting and (_car.get_node("DriftSparks/Glow") as Light3D).visible)
 	await _restart()
 	_check("none after a reset", not _sparks[0].emitting)
 
