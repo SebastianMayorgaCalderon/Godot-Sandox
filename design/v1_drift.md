@@ -15,7 +15,7 @@ than driving straight. No score, rivals or crash penalties yet.
 
 - Turns build up and settle instead of starting and stopping at once.
 - **Grip limits normal steering:** the faster the car goes, the wider it turns. About 36 m of radius at 144 km/h and 88 m at 227. Drifting isn't limited, so at high speed it is the way to take tight corners.
-- The engine pulls hard from a standstill and less near the top speed: 0 to 220 km/h takes 6.3 seconds, with four changes of gear.
+- The engine pulls hard from a standstill and less near the top speed: 0 to 220 km/h takes 8.7 seconds, with four changes of gear.
 - The body leans to the outside of curves, lifts its nose when accelerating, and dips when braking. This is only visual.
 - The front wheels turn with the steering, and countersteer in a drift. All four roll, and the handbrake locks the rear ones.
 - **Models:** free CC0 cars. On the test tracks C switches between 15 of them; they all drive the same.

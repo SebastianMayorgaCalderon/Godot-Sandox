@@ -29,6 +29,7 @@ If a value is impossible, the car stays still and the screen says which one to f
 | The car to straighten more slowly after letting go | `drift_recovery_time` | Higher |
 | More speed without drifting | `max_speed`, `acceleration` | Higher |
 | Gear changes to be felt more | `gear_pull`, `shift_time` | Higher |
+| Each gear to last longer | `acceleration`, `top_speed_acceleration` | Lower |
 | More gear changes | `gear_top_speeds` | More values, closer together |
 | Drifting to matter more than gripping | `grip` | Lower |
 | The car to feel heavier | `turn_buildup`, `turn_settle` | Lower |

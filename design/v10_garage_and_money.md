@@ -43,6 +43,14 @@ The connection is paid once. After that, the part can be bought for any car.
 - **10 slots** during the story, **unlimited** once it is finished.
 - Swap cars before any race.
 
+## Engines
+
+How fast the gears go by depends on the engine of the car. **Early-game engines are
+slower than late-game ones**: each gear lasts longer and takes longer to go in.
+
+- Each engine has its own acceleration, gears and time to change gear.
+- Until then, every car uses the same values, in `game_settings.tres`.
+
 ## Parts and driving
 
 - Parts can change looks, performance or both.
