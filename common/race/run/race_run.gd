@@ -8,6 +8,9 @@ extends Node
 ## The number on screen: 3, 2, 1, and 0 when the race starts.
 signal countdown_changed(number: int)
 
+## [param index] counts the checkpoints of every lap, from 0. [param time] is in seconds.
+signal checkpoint_timed(index: int, time: float)
+
 ## [param time] is in seconds. [param score] already includes the points that were at risk.
 signal finished(time: float, score: int)
 
@@ -31,6 +34,8 @@ const RESULT_WAIT := 0.8           ## Seconds from the finish to its result.
 @export var finish_driver: CarInput
 ## What the player did, for the result.
 @export var stats: RaceStats
+## Compares it with the best race. Optional.
+@export var records: RaceRecords
 
 ## Only on a circuit. The track sets it.
 var laps: int = 1
@@ -47,7 +52,7 @@ var _driver: CarInput              ## Who drove before the finish.
 
 func _ready() -> void:
 	car.started_over.connect(_start)
-	checkpoints.checkpoint_crossed.connect(func(_index: int) -> void: _crossed += 1)
+	checkpoints.checkpoint_crossed.connect(_on_checkpoint_crossed)
 
 
 # Runs after the car and its progress, which are before it in the tree.
@@ -104,6 +109,13 @@ func _show_countdown() -> void:
 		_state = State.RUNNING
 		car.is_held = false
 	countdown_changed.emit(_number)
+
+
+## It happens before this node adds the time of the frame.
+func _on_checkpoint_crossed(_index: int) -> void:
+	_crossed += 1
+	if _state == State.RUNNING:
+		checkpoint_timed.emit(_crossed - 1, _time + get_physics_process_delta_time() * checkpoints.get_crossed_part())
 
 
 func _check_finish(delta: float) -> void:

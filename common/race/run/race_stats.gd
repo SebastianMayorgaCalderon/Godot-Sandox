@@ -5,7 +5,6 @@ extends Node
 
 @export var car: PlayerCarController
 @export var race: RaceRun
-@export var checkpoints: CheckpointProgress
 
 var top_speed: float = 0.0             ## In m/s.
 var longest_chain: int = 0             ## Most drifts in one combo.
@@ -25,7 +24,7 @@ func _ready() -> void:
 	car.drift_level_changed.connect(_on_drift_level_changed)
 	car.spin_updated.connect(_on_spin_updated)
 	car.speed_changed.connect(_on_speed_changed)
-	checkpoints.checkpoint_crossed.connect(_on_checkpoint_crossed)
+	race.checkpoint_timed.connect(_on_checkpoint_timed)
 
 
 func _reset() -> void:
@@ -68,10 +67,7 @@ func _on_spin_updated(_is_spinning: bool, half_turns: int) -> void:
 	_last_half_turns = half_turns
 
 
-func _on_checkpoint_crossed(_index: int) -> void:
-	if not _is_counting():
-		return
-	var now := race.get_time()
-	if _last_crossed_at >= 0.0 and (best_split < 0.0 or now - _last_crossed_at < best_split):
-		best_split = now - _last_crossed_at
-	_last_crossed_at = now
+func _on_checkpoint_timed(_index: int, time: float) -> void:
+	if _last_crossed_at >= 0.0 and (best_split < 0.0 or time - _last_crossed_at < best_split):
+		best_split = time - _last_crossed_at
+	_last_crossed_at = time

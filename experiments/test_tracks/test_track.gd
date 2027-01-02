@@ -35,6 +35,7 @@ static var _chosen_vehicle: int = -1
 func _ready() -> void:
 	if not Engine.is_editor_hint():
 		_car.race.laps = laps
+		_car.race.records.track_id = scene_file_path.get_file().get_basename()
 		_car.progress.line = get_node_or_null("%Centerline")
 		_set_checkpoints(get_node_or_null("%Checkpoints"))
 		_car.reset_to(_start.global_transform)

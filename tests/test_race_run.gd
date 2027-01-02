@@ -73,6 +73,12 @@ func _test_whole_race() -> void:
 	_check("the finish is seen before the result", not (_find("Panel") as Control).visible)
 	await _ticks(60)
 	_check("the result is on the screen", (_find("Panel") as Control).visible and (_find("ResultTimeLabel") as Label).text == RaceTime.format(_race.get_time()), (_find("ResultTimeLabel") as Label).text)
+	var record := RecordBook.read(_race.records._key)
+	_check("the first one is a record", record.time == _race.get_time() and record.score == _car.score.get_total() and (_find("TimeRecordLabel") as Label).text == "TIME RECORD!", [record.time, (_find("TimeRecordLabel") as Label).text])
+	var is_in_order := true
+	for i in range(1, record.splits.size()):
+		is_in_order = is_in_order and record.splits[i] > record.splits[i - 1]
+	_check("with the time at every checkpoint of every lap", record.splits.size() == _car.checkpoints.distances.size() * 3 and is_in_order and record.splits[-1] < record.time, record.splits.size())
 	_check("with the score", (_find("ResultScoreLabel") as Label).text == ScoreDisplay.format_points(_car.score.get_total()) and _results[0][1] == _car.score.get_total(), _results)
 
 

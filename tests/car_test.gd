@@ -17,11 +17,15 @@ var _failures := 0
 
 
 func _initialize() -> void:
+	RecordBook.path = "user://test_records_%d.cfg" % OS.get_process_id() # Never the records of the player.
 	await _load_track()
 	await _run_tests()
 	if is_instance_valid(_track):
 		_track.free() # Looping sounds still playing would be reported as leaks.
 		await _ticks(5)
+	for ending: String in ["", ".broken", ".tmp"]:
+		if FileAccess.file_exists(RecordBook.path + ending):
+			DirAccess.remove_absolute(RecordBook.path + ending)
 	print("\n%s" % ("ALL PASSED" if _failures == 0 else "%d FAILED" % _failures))
 	quit(_failures)
 

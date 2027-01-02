@@ -117,9 +117,15 @@ The flat plane has no race: it is for practicing.
 
 ## Race basics
 
-- Timer, with the gap to the best run at each checkpoint (for example `-0.42`).
+- Timer, with the gap to the best time at each checkpoint (for example `-0.42`): green when ahead, red when behind.
+  The first race has no gaps, because there is nothing to compare with.
 - Instant restart button (R).
 - Best times are saved for each track and each version of the settings, so different versions never compete.
+  Changing the laps or the length of a track also starts new records.
+- The best score is saved apart: it can come from another race. Unfinished races save nothing, and neither do races where
+  `version_name` changed halfway.
+- The file is `records.cfg` in the user folder of the game (**Project > Open User Data Folder**). Deleting it erases the records.
+  If it is damaged, the game starts without records and keeps the old file as `records.cfg.broken`.
 - Each track needs a **center line** the game can read, for direction, resets and race positions.
 - Going the wrong way is measured by where the car travels, not where it faces. It shows a warning after 1 second.
 

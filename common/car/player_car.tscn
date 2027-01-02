@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://common/race/run/race_stats.gd" id="20_stats"]
 [ext_resource type="PackedScene" path="res://common/car/results_camera/results_camera.tscn" id="21_results_camera"]
 [ext_resource type="PackedScene" path="res://common/car/effects/speed_screen/speed_screen.tscn" id="22_speed_screen"]
+[ext_resource type="Script" path="res://common/race/records/race_records.gd" id="23_records"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(2, 0.5, 4.8)
@@ -74,7 +75,7 @@ car = NodePath("..")
 script = ExtResource("14_checkpoints")
 progress = NodePath("../TrackProgress")
 
-[node name="RaceRun" type="Node" parent="." node_paths=PackedStringArray("car", "progress", "checkpoints", "score", "finish_driver", "stats")]
+[node name="RaceRun" type="Node" parent="." node_paths=PackedStringArray("car", "progress", "checkpoints", "score", "finish_driver", "stats", "records")]
 script = ExtResource("17_race")
 car = NodePath("..")
 progress = NodePath("../TrackProgress")
@@ -82,17 +83,22 @@ checkpoints = NodePath("../CheckpointProgress")
 score = NodePath("../DriftScore")
 finish_driver = NodePath("FinishDriver")
 stats = NodePath("RaceStats")
+records = NodePath("RaceRecords")
 
 [node name="FinishDriver" type="Node" parent="RaceRun" node_paths=PackedStringArray("car", "progress")]
 script = ExtResource("18_finish_driver")
 car = NodePath("../..")
 progress = NodePath("../../TrackProgress")
 
-[node name="RaceStats" type="Node" parent="RaceRun" node_paths=PackedStringArray("car", "race", "checkpoints")]
+[node name="RaceStats" type="Node" parent="RaceRun" node_paths=PackedStringArray("car", "race")]
 script = ExtResource("20_stats")
 car = NodePath("../..")
 race = NodePath("..")
-checkpoints = NodePath("../../CheckpointProgress")
+
+[node name="RaceRecords" type="Node" parent="RaceRun" node_paths=PackedStringArray("car", "race")]
+script = ExtResource("23_records")
+car = NodePath("../..")
+race = NodePath("..")
 
 [node name="CarModel" parent="." unique_id=355453166 node_paths=PackedStringArray("car") instance=ExtResource("1_car_model")]
 car = NodePath("..")

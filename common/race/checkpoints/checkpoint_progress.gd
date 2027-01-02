@@ -32,6 +32,7 @@ var respawn_side_limit: float = INF
 
 var _next: int = -1
 var _last_travelled: float = 0.0
+var _crossed_part: float = 1.0     ## See get_crossed_part().
 var _last_crossed_at: float = 0.0  ## In meters travelled. The next one must be further.
 var _respawn_place: Transform3D
 var _can_respawn: bool = false
@@ -44,6 +45,12 @@ func _ready() -> void:
 
 func get_next() -> int:
 	return _next
+
+
+## When the last checkpoint was crossed inside its frame, from 0 to 1. Fast cars need it to
+## have an exact time.
+func get_crossed_part() -> float:
+	return _crossed_part
 
 
 ## False until the first checkpoint is crossed.
@@ -74,6 +81,7 @@ func _on_progress_updated(_lap: int, _lap_distance: float, _side_distance: float
 	if progress.car.global_position.y < progress.get_closest_point().y - FALLING_DEPTH:
 		return
 	_last_crossed_at = passed_at
+	_crossed_part = (passed_at - before) / (_last_travelled - before)
 	_remember_place()
 	var crossed := _next
 	_set_next(_get_after(crossed))

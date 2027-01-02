@@ -144,6 +144,24 @@ theme_override_font_sizes/font_size = 28
 text = "YOU MISSED A CHECKPOINT"
 horizontal_alignment = 1
 
+[node name="GapLabel" type="Label" parent="."]
+layout_mode = 1
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 92.0
+offset_right = 150.0
+offset_bottom = 148.0
+grow_horizontal = 2
+pivot_offset = Vector2(150, 28)
+theme_override_fonts/font = ExtResource("4_italic")
+theme_override_font_sizes/font_size = 44
+text = "-0.42"
+horizontal_alignment = 1
+
 [node name="StartLabel" type="Label" parent="."]
 layout_mode = 1
 unique_name_in_owner = true

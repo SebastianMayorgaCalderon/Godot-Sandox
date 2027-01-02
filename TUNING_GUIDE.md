@@ -53,7 +53,7 @@ The others have five, because the first one is before X2.
 Each idea goes in its own branch, which only changes `game_settings.tres`:
 
 1. Create the branch from the main one, with a name like `tuning/long-combo`.
-2. Change the values and also `version_name`. That name shows at the top of the screen, so you know which one you are playing.
+2. Change the values and also `version_name`. That name shows at the top of the screen, so you know which one you are playing. Each name has its own best times.
 3. Commit before switching branches, so the values aren't lost.
 4. After switching branches with the game open, press **T**.
 
