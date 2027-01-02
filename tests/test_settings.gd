@@ -38,7 +38,7 @@ func _test_real_file() -> void:
 func _test_explains_mistakes() -> void:
 	print("\nMistakes")
 	for case: Array in [
-		["redrift_time", -1.0], ["max_speed", 0.0], ["drift_min_angle", 60.0], ["crash_angle", 120.0], ["drift_steer_share", 2.0],
+		["redrift_time", -1.0], ["max_speed", 0.0], ["drift_min_angle", 60.0], ["crash_angle", 120.0], ["crash_angle", 80.0], ["head_on_angle", 95.0], ["scrape_speed_loss", 110.0], ["drift_steer_share", 2.0],
 		["drift_level_times", [1.0, 5.0, 2.0, 8.0] as Array[float]], ["drift_level_times", [1.0, 2.0] as Array[float]],
 		["level_multipliers", [] as Array[int]], ["points_wait_times", [-1.0, 1.0, 1.0, 1.0, 1.0] as Array[float]],
 	]:

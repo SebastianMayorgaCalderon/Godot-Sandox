@@ -48,6 +48,9 @@ signal spin_updated(is_spinning: bool, half_turns: int)
 ## going straight into it, in m/s: low when grazing it, high when head-on.
 signal wall_hit(point: Vector3, normal: Vector3, impact_speed: float)
 
+## Emitted after [signal wall_hit], with how bad it was. Not for hits while it flies.
+signal wall_hit_judged(kind: WallHits.Kind)
+
 ## Emitted after a hit steep enough to end the chain. See [member GameSettings.crash_angle].
 signal crashed
 
@@ -91,6 +94,7 @@ signal started_over
 @export_group("Walls")
 @export var wall_min_impact: float = 2.0     ## Touching a wall slower than this, in m/s, is not a hit.
 @export var wall_turn_speed: float = 6.0     ## How fast the car lines up with the wall, in rad/s.
+@export_range(0.0, 0.5, 0.05) var wall_rebound: float = 0.2 ## Share of the speed it bounces back with after a slow head-on.
 
 @export_group("Misc")
 @export var gravity: float = 24.0
@@ -122,6 +126,7 @@ var is_held: bool = false
 
 var _free_revs: float = 0.0        ## Revs while it is held.
 var _gearbox: Gearbox
+var _wall_hits: WallHits
 var _speed: float = 0.0
 var _travel_yaw: float = 0.0       ## Direction of movement, in radians around Y.
 var _turn_rate: float = 0.0        ## How fast the path is turning now, in rad/s. + = left.
@@ -148,6 +153,7 @@ func _ready() -> void:
 	_travel_yaw = global_rotation.y
 	_gearbox = Gearbox.new(settings)
 	_gearbox.gear_changed.connect(gear_changed.emit)
+	_wall_hits = WallHits.new(settings)
 	settings.changed.connect(_check_settings)
 	_check_settings()
 	_spawn_hud()
@@ -161,6 +167,7 @@ func _physics_process(delta: float) -> void:
 		_wait_for_start(delta)
 		return
 	var previous_speed := get_speed()
+	_wall_hits.update(delta)
 	var commands := _read_commands()
 	_update_drift_state(commands, delta)
 	_update_chain(commands, delta)
@@ -203,6 +210,7 @@ func _appear_at(target: Transform3D, speed: float) -> void:
 	_free_revs = 0.0
 	_speed = speed
 	_gearbox.reset(speed)
+	_wall_hits.reset()
 	_travel_yaw = global_rotation.y
 	_turn_rate = 0.0
 	_drift_side = 0.0
@@ -602,11 +610,10 @@ func _move(delta: float) -> void:
 		apply_floor_snap()
 	_tilt_with_ground(delta)
 
-	var speed_after_collision := absf(velocity.dot(travel_direction))
 	if is_on_wall():
-		_report_wall_hit(new_velocity)
-		speed_after_collision = _hit_wall(travel_direction * signf(_speed))
-	_speed = signf(_speed) * minf(absf(_speed), speed_after_collision)
+		_touch_wall(travel_direction * _speed)
+	else:
+		_speed = signf(_speed) * minf(absf(_speed), absf(velocity.dot(travel_direction)))
 
 
 ## Where the player tries to take the car: to the side it steers, and forward or back.
@@ -676,20 +683,78 @@ func _tilt_with_ground(delta: float) -> void:
 	global_basis = Basis.looking_at(facing, _ground_normal)
 
 
-func _report_wall_hit(velocity_before: Vector3) -> void:
-	var normal := get_wall_normal()
-	var impact_speed := -velocity_before.dot(normal)
-	if impact_speed < wall_min_impact:
+## [param movement] is how it was moving before touching it, without the height.
+func _touch_wall(movement: Vector3) -> void:
+	var speed := movement.length()
+	if is_zero_approx(speed):
+		_speed = 0.0
 		return
-	var point := global_position
-	for i in get_slide_collision_count():
-		if get_slide_collision(i).get_normal().is_equal_approx(normal):
-			point = get_slide_collision(i).get_position()
-	wall_hit.emit(point, normal, impact_speed)
+	var wall := get_wall_normal()
+	var normal := Vector3(wall.x, 0.0, wall.z).normalized()
+	var impact_speed := -movement.dot(normal)
+	var angle := asin(clampf(impact_speed / speed, 0.0, 1.0))
+	var kind := WallHits.Kind.NONE
+	if impact_speed >= wall_min_impact:
+		kind = _wall_hits.count(angle, speed)
+	if kind == WallHits.Kind.NONE:
+		_lean_on_wall(movement, normal, angle)
+		return
 
-	var speed_before := Vector2(velocity_before.x, velocity_before.z).length()
-	if impact_speed >= speed_before * sin(deg_to_rad(settings.crash_angle)):
-		_crash()
+	wall_hit.emit(_find_contact_point(wall), wall, impact_speed)
+	match kind:
+		WallHits.Kind.SCRAPE:
+			_follow_wall(movement, movement.slide(normal), speed * (1.0 - settings.scrape_speed_loss / 100.0))
+		WallHits.Kind.CRASH when angle <= deg_to_rad(settings.head_on_angle):
+			_follow_wall(movement, movement.slide(normal), speed * (1.0 - settings.crash_speed_loss / 100.0))
+			_crash()
+		WallHits.Kind.CRASH:
+			_stop_sliding()
+			_speed = -_speed * wall_rebound # Back the way it came.
+			_crash()
+		WallHits.Kind.HEAD_ON:
+			_stop_sliding()
+			_speed = 0.0
+			_crash()
+	wall_hit_judged.emit(kind)
+
+
+## Touching a wall without hitting it only takes the speed that goes into it.
+## It doesn't use the velocity left by Godot, which is 0 when the car touches two
+## blocks of a curved wall in the same frame.
+func _lean_on_wall(movement: Vector3, normal: Vector3, angle: float) -> void:
+	if angle > deg_to_rad(settings.head_on_angle):
+		_speed = signf(_speed) * maxf(velocity.dot(movement.normalized()), 0.0)
+	else:
+		var along := movement.slide(normal)
+		_follow_wall(movement, along, along.length())
+
+
+## The path turns along the wall, and the car lines up with it little by little.
+func _follow_wall(movement: Vector3, along: Vector3, new_speed: float) -> void:
+	var turn := movement.signed_angle_to(along, Vector3.UP)
+	_travel_yaw = wrapf(_travel_yaw + turn, -PI, PI)
+	if _is_spinning:
+		_spin_angle -= turn * _drift_side # The wall changes the path, not the rotation.
+	_recovery_rate = wall_turn_speed
+	_speed = signf(_speed) * minf(new_speed, absf(_speed))
+
+
+## A hit ends any drift or spin. Facing backwards, the car is now rolling in reverse.
+func _stop_sliding() -> void:
+	_drift_side = 0.0
+	_is_spinning = false
+	_turn_rate = 0.0
+	if absf(get_slip_angle()) > PI * 0.5:
+		_travel_yaw = wrapf(_travel_yaw + PI, -PI, PI)
+		_speed = -_speed
+	_recovery_rate = wall_turn_speed
+
+
+func _find_contact_point(wall: Vector3) -> Vector3:
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_normal().is_equal_approx(wall):
+			return get_slide_collision(i).get_position()
+	return global_position
 
 
 ## The chain is lost. A drift that survives the hit starts a new one.
@@ -699,18 +764,3 @@ func _crash() -> void:
 		_chain_drifts = 1
 		_gained_speed = 0.0
 	crashed.emit()
-
-
-## Soft hits turn the path along the wall and lose little speed. Hard ones keep
-## only the speed that survived along the old path. Returns the speed left.
-func _hit_wall(moving_direction: Vector3) -> float:
-	var sliding := Vector3(velocity.x, 0.0, velocity.z)
-	var turn := moving_direction.signed_angle_to(sliding, Vector3.UP)
-	if sliding.is_zero_approx() or absf(turn) > deg_to_rad(settings.wall_glide_angle):
-		return maxf(velocity.dot(moving_direction), 0.0)
-
-	_travel_yaw = wrapf(_travel_yaw + turn, -PI, PI)
-	if _is_spinning:
-		_spin_angle -= turn * _drift_side # The wall changes the path, not the rotation.
-	_recovery_rate = wall_turn_speed
-	return sliding.length()

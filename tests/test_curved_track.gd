@@ -21,6 +21,7 @@ func _run_tests() -> void:
 	await _test_start()
 	await _test_walls_are_solid()
 	await _test_hits()
+	await _test_scraping_around_the_curves()
 	await _test_getting_unstuck()
 	await _test_release_into_wall()
 	await _test_hit_while_spinning()
@@ -70,13 +71,37 @@ func _test_hits() -> void:
 		_driver.commands.throttle = 1.0
 		await _ticks(110)
 		var facing := absf(rad_to_deg(_car.global_rotation.y))
-		var expected := 300.0 * cos(deg_to_rad(angle))
 		print("info  %.0f degrees: %.0f km/h left, facing %.0f degrees from the road" % [angle, _speed * KMH, facing])
 		if angle < 45.0:
-			_check("%.0f degrees glides" % angle, absf(_speed * KMH - expected) < 15.0, _speed * KMH)
+			if angle < 30.0:
+				_check("%.0f degrees only scrapes" % angle, absf(_speed * KMH - 270.0) < 3.0, _speed * KMH)
+			else:
+				_check("%.0f degrees loses half, and goes on" % angle, _speed * KMH > 150.0 and _speed * KMH < 220.0, _speed * KMH)
 			_check("and lines up with the wall", facing < 2.0, facing)
 		else:
 			_check("%.0f degrees loses more than half" % angle, _speed * KMH < 150.0, _speed * KMH)
+
+
+## The walls are made of blocks, and the joints between them must not count as crashes.
+func _test_scraping_around_the_curves() -> void:
+	print("\nPushing against the wall all around the track")
+	var kinds: Array[int] = []
+	var on_judged := func(kind: int) -> void: kinds.append(kind)
+	_car.wall_hit_judged.connect(on_judged)
+	for side: float in [-1.0, 1.0]:
+		kinds.clear()
+		await _throw_at_wall(20.0, 10.0 * side, 200.0)
+		_driver.commands.throttle = 1.0
+		for i in 1800:
+			# Always 12 degrees into the wall, following the curves.
+			var road := _car.progress.get_track_direction()
+			var wanted := atan2(-road.x, -road.z) + deg_to_rad(12.0) * side
+			_driver.commands.steer = clampf(angle_difference(_car.get_travel_yaw(), wanted) * 4.0, -1.0, 1.0)
+			await _ticks(1)
+		_check("side %+d: only scrapes" % side, not kinds.is_empty() and kinds.max() == WallHits.Kind.SCRAPE, [kinds.size(), kinds.max()])
+		print("info  %d scrapes in 30 s, %.0f km/h left" % [kinds.size(), _speed * KMH])
+		_check("and the car never gets stuck", _speed * KMH > 120.0, _speed * KMH)
+	_car.wall_hit_judged.disconnect(on_judged)
 
 
 ## After a head-on hit the player needs a way out.

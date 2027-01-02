@@ -82,13 +82,15 @@ func _approach_level(delta: float) -> void:
 
 
 func _follow(camera: Camera3D, delta: float) -> void:
-	var travel := Vector3.FORWARD.rotated(Vector3.UP, car.get_travel_yaw()) * signf(car.get_speed())
+	var travel := Vector3.FORWARD.rotated(Vector3.UP, car.get_travel_yaw()) * (-1.0 if car.get_speed() < 0.0 else 1.0)
 	# Looking back, everything goes away into the point the car comes from.
 	var ahead := 1.0 if travel.dot(-camera.global_basis.z) >= 0.0 else -1.0
 	_flow += absf(car.get_speed()) * delta * line_flow * ahead
 	var screen := camera.get_viewport().get_visible_rect().size
-	var way := camera.unproject_position(camera.global_position + travel * ahead * 100.0) / screen
-	_material.set_shader_parameter("vanishing_point", way)
+	# Travelling sideways to the camera, that point isn't on the screen: the last one stays.
+	if absf(travel.dot(camera.global_basis.z)) > 0.05:
+		var way := camera.unproject_position(camera.global_position + travel * ahead * 100.0) / screen
+		_material.set_shader_parameter("vanishing_point", way)
 	_material.set_shader_parameter("car_point", camera.unproject_position(car.global_position + Vector3.UP * 0.5) / screen)
 	_material.set_shader_parameter("aspect", screen.x / screen.y)
 	_material.set_shader_parameter("pixel_lines", get_window().size.y * get_window().scaling_3d_scale)

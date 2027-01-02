@@ -93,8 +93,7 @@ less time to react.
 
 ## Walls
 
-- **Soft hit (under 45 degrees):** the car glides, lines up with the wall and loses little speed.
-- **Hard hit:** the car stops. Reversing gets it out.
+What each hit does depends on its angle and speed. See [v3](v3_checkpoints_and_crashes.md#crashes).
 
 ## Feel
 

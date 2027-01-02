@@ -43,6 +43,9 @@ const WALL_GAP := 0.5              ## Meters it stays away from them.
 @export_range(0.0, 2.0, 0.1) var shake_strength: float = 1.0
 @export var shake_min_speed: float = 61.1    ## Slower than this there is no shake. 61.1 m/s = 220 km/h
 @export var shake_distance: float = 0.05     ## Meters it moves at the fastest speed.
+## Meters it moves after hitting a wall: a scrape, a hard hit and a head-on.
+@export var hit_distances: Array[float] = [0.12, 0.5, 1.2]
+@export var hit_time: float = 0.45           ## Seconds the shake of a hit lasts.
 
 ## Only while R3 is held.
 var is_looking_back: bool = false:
@@ -60,6 +63,8 @@ var _slope: float = 0.0
 var _height_above: float = 0.0  ## Extra meters over its place, left behind by a falling car.
 var _last_car_height: float = 0.0
 var _shake_time: float = 0.0
+var _hit_shake: float = 0.0        ## Meters, when the last hit happened.
+var _hit_time_left: float = 0.0
 ## V turns off what makes some people dizzy: the shake, and the blur of [SpeedScreen].
 ## Stays off when going to another track.
 static var _is_shake_on: bool = true
@@ -72,6 +77,7 @@ func _ready() -> void:
 	top_level = true # Stop inheriting the car's rotation.
 	_shake_noise.frequency = 1.0
 	car.teleported.connect(_snap_behind_car)
+	car.wall_hit_judged.connect(_on_wall_hit_judged)
 	_snap_behind_car()
 
 
@@ -87,7 +93,8 @@ func _physics_process(delta: float) -> void:
 	_yaw = lerp_angle(_yaw, _get_target_yaw(), 1.0 - exp(-turn_response * delta))
 	_slope = lerpf(_slope, car.get_slope(), 1.0 - exp(-slope_response * delta))
 	fov = lerpf(fov, _get_target_fov(), 1.0 - exp(-fov_response * delta))
-	_shake_time += delta * SHAKE_FREQUENCY
+	_shake_time += delta * SHAKE_FREQUENCY * (1.0 + 2.0 * _get_hit_part())
+	_hit_time_left = maxf(_hit_time_left - delta, 0.0)
 	_stay_above_fall(delta)
 	_place()
 
@@ -116,6 +123,7 @@ func _snap_behind_car() -> void:
 	_yaw = _get_target_yaw()
 	_slope = car.get_slope()
 	_height_above = 0.0
+	_hit_time_left = 0.0
 	_last_car_height = car.global_position.y
 	fov = _get_target_fov()
 	_place()
@@ -167,4 +175,15 @@ func _get_shake() -> Vector3:
 	var speed := absf(car.get_speed())
 	var amount := clampf(inverse_lerp(shake_min_speed, fastest_speed, speed), 0.0, 1.0)
 	var push := Vector3(_shake_noise.get_noise_2d(_shake_time, 0.0), _shake_noise.get_noise_2d(_shake_time, 100.0), 0.0)
-	return push * amount * shake_distance * shake_strength
+	var hit_part := _get_hit_part()
+	return push * (amount * shake_distance + _hit_shake * hit_part * hit_part) * shake_strength
+
+
+## From 1, when it has just hit a wall, to 0.
+func _get_hit_part() -> float:
+	return _hit_time_left / hit_time
+
+
+func _on_wall_hit_judged(kind: WallHits.Kind) -> void:
+	_hit_shake = hit_distances[kind - 1]
+	_hit_time_left = hit_time

@@ -13,7 +13,8 @@ const LEVELS := 4 ## Colors, sounds and sizes are made for this many drift level
 const CAN_BE_ZERO: Array[String] = [
 	"drift_min_speed", "drift_min_turn", "drift_min_angle", "drift_kick", "drift_steer_share",
 	"coast_drag", "handbrake_drag", "extra_speed_fade", "spin_min_speed",
-	"points_per_second", "points_per_half_turn", "points_per_checkpoint", "points_per_jump", "jump_boost", "shift_time", "gear_pull", "crash_angle", "wall_glide_angle", "respawn_speed",
+	"points_per_second", "points_per_half_turn", "points_per_checkpoint", "points_per_jump", "jump_boost", "shift_time", "gear_pull", "crash_angle", "head_on_angle", "head_on_speed",
+	"scrape_speed_loss", "crash_speed_loss", "wall_hit_pause", "respawn_speed",
 	"countdown_step",
 ]
 
@@ -113,10 +114,18 @@ const CAN_BE_ZERO: Array[String] = [
 @export var points_wait_times: Array[float]
 
 @export_group("Crashes")
-## Hitting a wall at this angle or more loses the points and the combo. 0 = along the wall, 90 = head-on.
+## Hitting a wall at this angle or more loses the points and the combo. Less is only a scrape. 0 = along the wall, 90 = straight into it.
 @export_custom(PROPERTY_HINT_NONE, "suffix:°") var crash_angle: float
-## Under this angle the car glides along the wall. Steeper hits stop it.
-@export_custom(PROPERTY_HINT_NONE, "suffix:°") var wall_glide_angle: float
+## Over this angle the hit is head-on: slow, the car bounces back. Fast, it stops dead.
+@export_custom(PROPERTY_HINT_NONE, "suffix:°") var head_on_angle: float
+## From this speed a head-on stops the car dead.
+@export_custom(PROPERTY_HINT_NONE, "suffix:km/h") var head_on_speed: float
+## Speed lost in a scrape, from 0 to 100.
+@export_custom(PROPERTY_HINT_NONE, "suffix:%") var scrape_speed_loss: float
+## Speed lost in a hard hit, from 0 to 100.
+@export_custom(PROPERTY_HINT_NONE, "suffix:%") var crash_speed_loss: float
+## After a hit, time until another one counts. A worse one always counts.
+@export_custom(PROPERTY_HINT_NONE, "suffix:s") var wall_hit_pause: float
 ## Speed the car already has when it comes back to a checkpoint after a fall.
 @export_custom(PROPERTY_HINT_NONE, "suffix:km/h") var respawn_speed: float
 
@@ -162,9 +171,14 @@ func get_problems() -> Array[String]:
 
 	if drift_min_angle > drift_max_angle:
 		problems.append("drift_min_angle can't be greater than drift_max_angle")
-	for setting: String in ["drift_max_angle", "crash_angle", "wall_glide_angle"]:
+	for setting: String in ["drift_max_angle", "crash_angle", "head_on_angle"]:
 		if get(setting) > 90.0:
 			problems.append("%s = %s: can't be more than 90 degrees" % [setting, get(setting)])
+	if crash_angle > head_on_angle and crash_angle <= 90.0:
+		problems.append("crash_angle can't be greater than head_on_angle")
+	for setting: String in ["scrape_speed_loss", "crash_speed_loss"]:
+		if get(setting) > 100.0:
+			problems.append("%s = %s: can't be more than 100%%" % [setting, get(setting)])
 	for setting: String in ["drift_min_turn", "drift_steer_share", "drift_widest_turn", "gear_pull"]:
 		if get(setting) > 1.0:
 			problems.append("%s = %s: goes from 0 to 1" % [setting, get(setting)])

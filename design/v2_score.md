@@ -62,8 +62,8 @@ the level or the speed, and there is no steering, so the points come with a risk
 
 Travelling into a wall at **30° or more** during a drift loses the temp score and
 restarts the chain, so the multiplier goes back to none. The banked score is safe.
-Sliding along a wall costs nothing. This is the "hard hit" of v3, which will add
-the lost speed and the damage.
+Under that angle it is only a scrape: the drift, its level and its points continue.
+The lost speed is in [v3](v3_checkpoints_and_crashes.md#crashes), which will add the damage.
 
 Going back to the start (R) sets everything to 0.
 

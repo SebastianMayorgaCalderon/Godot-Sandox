@@ -42,6 +42,15 @@ car pays for it. Brushing a wall during a good drift stays free.
 The angle is measured from where the car is **travelling**, not where it is
 facing. Otherwise a sideways drift into a wall would be judged wrong.
 
+**How it works now** (damage and the tow come later):
+
+- **Hard hit, 30° to 60°:** the car goes on along the wall with half its speed.
+- **Over 60°, slower than 120 km/h:** it bounces back a little, and the drift ends.
+- **Head-on:** it stops dead, and the drift ends.
+- Each kind shakes the camera more than the one before. **V** turns the shake off.
+- One hit counts once: for 0.5 seconds only a worse one counts, like a scrape that ends head-on into another wall.
+- Every limit is in `game_settings.tres`, under **Crashes**.
+
 ### Hit points
 
 The car starts every race with **100 hit points**. The player reads them from
