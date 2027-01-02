@@ -10,6 +10,9 @@
 [ext_resource type="AudioStream" path="res://common/car/sound/wall_hit.wav" id="8_wall_hit"]
 [ext_resource type="AudioStream" path="res://common/car/sound/checkpoint.wav" id="9_checkpoint"]
 [ext_resource type="AudioStream" path="res://common/car/sound/shift.wav" id="10_shift"]
+[ext_resource type="AudioStream" path="res://common/car/sound/countdown.wav" id="11_countdown"]
+[ext_resource type="AudioStream" path="res://common/car/sound/go.wav" id="12_go"]
+[ext_resource type="AudioStream" path="res://common/car/sound/finish.wav" id="13_finish"]
 
 [node name="CarSound" type="Node"]
 script = ExtResource("1_script")
@@ -57,4 +60,19 @@ bus = &"Effects"
 [node name="Shift" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("10_shift")
 volume_db = -7.0
+bus = &"Effects"
+
+[node name="Countdown" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_countdown")
+volume_db = -10.0
+bus = &"Effects"
+
+[node name="Go" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_go")
+volume_db = -10.0
+bus = &"Effects"
+
+[node name="Finish" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13_finish")
+volume_db = -10.0
 bus = &"Effects"

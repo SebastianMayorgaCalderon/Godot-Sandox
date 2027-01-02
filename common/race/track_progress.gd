@@ -31,7 +31,6 @@ var line: Path3D:
 ## Meters from the start where the race ends. The track sets it. Negative = at the end of the line.
 var finish_distance: float = -1.0
 
-var _time: float = 0.0             ## Seconds since the car crossed the start.
 var _offset: float = 0.0           ## Closest point of the line, in meters from its first point.
 var _travelled: float = 0.0        ## Like the offset, but keeps counting after a lap and goes down in reverse.
 var _side_distance: float = 0.0
@@ -49,20 +48,13 @@ func _physics_process(delta: float) -> void:
 	var last_offset := _offset
 	_find_place()
 	_travelled += _get_step(last_offset, _offset)
-	if _travelled >= 0.0 and get_remaining() > 0.0:
-		_time += delta
 	_update_wrong_way(delta)
 	progress_updated.emit(get_lap(), get_lap_distance(), _side_distance)
 
 
-## Seconds since the car crossed the start. It stops at the finish.
-func get_time() -> float:
-	return _time
-
-
 ## Meters to the finish, or to the end of the lap on a circuit.
 func get_remaining() -> float:
-	var end := finish_distance if finish_distance >= 0.0 and not is_circuit() else _get_length()
+	var end := finish_distance if finish_distance >= 0.0 and not is_circuit() else get_length()
 	return clampf(end - get_lap_distance(), 0.0, end)
 
 
@@ -73,11 +65,11 @@ func get_travelled() -> float:
 
 ## Going back over the start takes the lap away, so crossing it twice doesn't give one for free.
 func get_lap() -> int:
-	return maxi(floori(_travelled / _get_length()) + 1, 1) if is_circuit() else 1
+	return maxi(floori(_travelled / get_length()) + 1, 1) if is_circuit() else 1
 
 
 func get_lap_distance() -> float:
-	return _travelled - (get_lap() - 1) * _get_length() if is_circuit() else _travelled
+	return _travelled - (get_lap() - 1) * get_length() if is_circuit() else _travelled
 
 
 ## Meters travelled when the car last had this distance of the track behind it.
@@ -85,7 +77,11 @@ func get_lap_distance() -> float:
 func get_last_pass(distance: float) -> float:
 	if not is_circuit():
 		return distance if distance <= _travelled else -INF
-	return distance + floorf((_travelled - distance) / _get_length()) * _get_length()
+	return distance + floorf((_travelled - distance) / get_length()) * get_length()
+
+
+func get_length() -> float:
+	return line.curve.get_baked_length()
 
 
 func is_circuit() -> bool:
@@ -101,20 +97,26 @@ func get_closest_point() -> Vector3:
 	return line.to_global(line.curve.sample_baked(_offset))
 
 
+## A point of the center line further down the track, in meters from the car.
+func get_point_ahead(meters: float) -> Vector3:
+	var offset := _offset + meters
+	offset = fposmod(offset, get_length()) if is_circuit() else minf(offset, get_length())
+	return line.to_global(line.curve.sample_baked(offset))
+
+
 ## Where the track goes at the closest point to the car.
 func get_track_direction() -> Vector3:
 	var from := _offset - DIRECTION_STEP
 	var to := _offset + DIRECTION_STEP
 	if is_circuit():
-		from = fposmod(from, _get_length())
-		to = fposmod(to, _get_length())
+		from = fposmod(from, get_length())
+		to = fposmod(to, get_length())
 	var step := line.curve.sample_baked(to) - line.curve.sample_baked(from)
 	return (line.global_basis * step).normalized()
 
 
 ## The car is at the start again, on its first lap.
 func _restart() -> void:
-	_time = 0.0
 	_wrong_way_time = 0.0
 	_set_wrong_way(false)
 	if line == null:
@@ -153,9 +155,5 @@ func _set_wrong_way(value: bool) -> void:
 func _get_step(from: float, to: float) -> float:
 	if not is_circuit():
 		return to - from
-	var half := _get_length() * 0.5
+	var half := get_length() * 0.5
 	return wrapf(to - from, -half, half)
-
-
-func _get_length() -> float:
-	return line.curve.get_baked_length()

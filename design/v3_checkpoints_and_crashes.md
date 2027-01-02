@@ -103,6 +103,16 @@ with other cars are off for 1 second after any reset or tow.
 | Banked score | **Kept** | **Lost** |
 | Hit points | Unchanged | Back to 100 |
 
+## From the start to the finish
+
+1. **Countdown:** 3, 2, 1, GO! The engine revs but the car doesn't move. Each number lasts `countdown_step`.
+2. **Race:** 3 laps on a circuit, or until the finish line on a road from A to B.
+3. **Finish:** it only counts with every checkpoint crossed. If one is missing, the screen says so.
+   The points at risk are banked with their multiplier, and nothing changes the score after that.
+4. **Result:** time and score. The car brakes by itself, and **R** starts over right away.
+
+The flat plane has no race: it is for practicing.
+
 ## Race basics
 
 - Timer, with the gap to the best run at each checkpoint (for example `-0.42`).

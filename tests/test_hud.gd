@@ -46,7 +46,7 @@ func _test_retro_screen() -> void:
 func _test_without_one_layer() -> void:
 	print("\nWithout one layer")
 	_car.find_children("*", "CarHud", true, false)[0].free()
-	for name: String in ["MirrorLayer", "RaceLayer", "CarLayer", "ScoreLayer", "HelpLayer", "SettingsWarning"]:
+	for name: String in ["MirrorLayer", "RaceLayer", "CarLayer", "ScoreLayer", "ResultsLayer", "HelpLayer", "SettingsWarning"]:
 		var hud: CarHud = HUD.instantiate()
 		hud.get_node(name).free()
 		_car.add_child(hud)
@@ -61,7 +61,7 @@ func _test_without_one_layer() -> void:
 		_driver.commands = CarCommands.new()
 		await _ticks(10)
 		_car.settings.emit_changed()
-		_check("the rest works without %s" % name, hud.get_child_count() == 5 and _car.score.get_total() > 0)
+		_check("the rest works without %s" % name, hud.get_child_count() == 6 and _car.score.get_total() > 0)
 		if name != "CarLayer":
 			_check("and shows the speed", (hud.find_child("SpeedLabel", true, false) as Label).text != "0")
 		if name != "ScoreLayer":

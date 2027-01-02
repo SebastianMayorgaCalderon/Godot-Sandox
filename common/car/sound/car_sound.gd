@@ -52,6 +52,9 @@ var _full_volumes: Dictionary[AudioStreamPlayer, float] = {} ## The volume each 
 @onready var _wall_hit: AudioStreamPlayer = $WallHit
 @onready var _checkpoint: AudioStreamPlayer = $Checkpoint
 @onready var _shift: AudioStreamPlayer = $Shift
+@onready var _countdown: AudioStreamPlayer = $Countdown
+@onready var _go: AudioStreamPlayer = $Go
+@onready var _finish: AudioStreamPlayer = $Finish
 
 
 func _ready() -> void:
@@ -68,6 +71,9 @@ func _ready() -> void:
 	car.gear_changed.connect(_on_gear_changed)
 	if car.checkpoints:
 		car.checkpoints.checkpoint_crossed.connect(func(_index: int) -> void: _checkpoint.play())
+	if car.race:
+		car.race.countdown_changed.connect(func(number: int) -> void: (_countdown if number > 0 else _go).play())
+		car.race.finished.connect(func(_time: float, _score: int) -> void: _finish.play())
 
 
 # Runs after the car's own _physics_process, because parents go first.
@@ -147,7 +153,7 @@ func _on_gear_changed(gear: int, last_gear: int) -> void:
 
 func _on_teleported() -> void:
 	_was_drifting = false
-	for player: AudioStreamPlayer in [_level_up, _release, _wall_hit, _checkpoint, _shift]:
+	for player: AudioStreamPlayer in [_level_up, _release, _wall_hit, _checkpoint, _shift, _countdown, _go, _finish]:
 		player.stop()
 
 

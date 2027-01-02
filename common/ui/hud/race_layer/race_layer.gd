@@ -1,8 +1,14 @@
 extends HudLayer
-## The race: time, lap, what is left, wrong way and minimap. Empty on tracks
+## The race: countdown, time, lap, what is left, warnings and minimap. Empty on tracks
 ## without a center line.
 
+const GO_TIME := 0.8       ## Seconds the start stays on screen.
+const MISSED_TIME := 2.5   ## Seconds.
+
 var _progress: TrackProgress
+var _run: RaceRun
+var _start_tween: Tween
+var _missed_tween: Tween
 
 @onready var _minimap: Minimap = %Minimap
 @onready var _race: Control = %Race
@@ -10,10 +16,17 @@ var _progress: TrackProgress
 @onready var _progress_label: Label = %ProgressLabel
 @onready var _remaining_label: Label = %RemainingLabel
 @onready var _wrong_way_label: Label = %WrongWayLabel
+@onready var _start_label: Label = %StartLabel
+@onready var _missed_label: Label = %MissedLabel
 
 
 func bind_to_car(car: PlayerCarController) -> void:
 	_minimap.car = car
+	if car.race:
+		_run = car.race
+		_run.countdown_changed.connect(_on_countdown_changed)
+		_run.checkpoint_missed.connect(_on_checkpoint_missed)
+		car.started_over.connect(_missed_label.hide)
 	if car.progress:
 		_progress = car.progress
 		_progress.progress_updated.connect(_on_progress_updated)
@@ -22,8 +35,8 @@ func bind_to_car(car: PlayerCarController) -> void:
 
 func _on_progress_updated(lap: int, _lap_distance: float, _side_distance: float) -> void:
 	_race.show()
-	_time_label.text = _format_time(_progress.get_time())
-	_progress_label.text = "Lap %d" % lap
+	_time_label.text = RaceTime.format(_run.get_time() if _run else 0.0)
+	_progress_label.text = "Lap %d/%d" % [mini(lap, _run.laps), _run.laps] if _run else "Lap %d" % lap
 	_progress_label.visible = _progress.is_circuit()
 	_remaining_label.text = str(ceili(_progress.get_remaining()))
 
@@ -32,7 +45,22 @@ func _on_wrong_way_changed(is_wrong_way: bool) -> void:
 	_wrong_way_label.visible = is_wrong_way
 
 
-## Like 01'45"592: minutes, seconds and thousandths.
-func _format_time(seconds: float) -> String:
-	var thousandths := floori(seconds * 1000.0)
-	return "%02d'%02d\"%03d" % [thousandths / 60000, thousandths / 1000 % 60, thousandths % 1000]
+func _on_countdown_changed(number: int) -> void:
+	_start_label.text = str(number) if number > 0 else "GO!"
+	_start_label.modulate.a = 1.0
+	_start_label.show()
+	if _start_tween:
+		_start_tween.kill()
+	_start_tween = create_tween()
+	_start_tween.tween_property(_start_label, "scale", Vector2.ONE, 0.2).from(Vector2.ONE * 1.8).set_ease(Tween.EASE_OUT)
+	if number == 0:
+		_start_tween.tween_property(_start_label, "modulate:a", 0.0, GO_TIME)
+		_start_tween.tween_callback(_start_label.hide)
+
+
+func _on_checkpoint_missed() -> void:
+	_missed_label.show()
+	if _missed_tween:
+		_missed_tween.kill()
+	_missed_tween = create_tween()
+	_missed_tween.tween_callback(_missed_label.hide).set_delay(MISSED_TIME)

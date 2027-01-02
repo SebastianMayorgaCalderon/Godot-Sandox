@@ -21,6 +21,9 @@ func _initialize() -> void:
 	_save("wall_hit", _make_wall_hit())
 	_save("checkpoint", _make_checkpoint())
 	_save("shift", _make_shift())
+	_save("countdown", _make_beep([[523.3, 0.0]], 0.3))
+	_save("go", _make_beep([[1046.5, 0.0]], 0.7))
+	_save("finish", _make_beep([[523.3, 0.0], [659.3, 0.12], [784.0, 0.24], [1046.5, 0.36]], 1.3))
 	quit()
 
 
@@ -117,6 +120,22 @@ func _make_shift() -> PackedFloat32Array:
 		pop = lerpf(pop, _random.randf_range(-1.0, 1.0), 0.12)
 		sound[i] = 0.5 * sin(TAU * 950.0 * time) * exp(-time * 90.0) + 0.9 * sin(TAU * 105.0 * time) * exp(-time * 28.0)
 		sound[i] += pop * 3.0 * exp(-absf(time - 0.045) * 60.0)
+	return _finish(sound)
+
+
+## Like the lights of an old arcade race. [param notes] are frequency and second where each one begins.
+func _make_beep(notes: Array, seconds: float) -> PackedFloat32Array:
+	var sound := _silence(seconds)
+	for i in sound.size():
+		var now := float(i) / RATE
+		for note: Array in notes:
+			var time: float = now - note[1]
+			if time < 0.0:
+				continue
+			var turn: float = TAU * note[0] * time
+			# A few odd harmonics: almost a square wave, without its harshness.
+			sound[i] += minf(time / 0.004, 1.0) * exp(-time * 5.0) * (sin(turn) + sin(turn * 3.0) / 4.0 + sin(turn * 5.0) / 10.0)
+		sound[i] *= minf((seconds - now) / 0.03, 1.0) # Ends without a click.
 	return _finish(sound)
 
 

@@ -10,6 +10,7 @@ car_hud.tscn            CarHud, only puts the layers together
 ├── RaceLayer           race_layer/
 ├── CarLayer            car_layer/
 ├── ScoreLayer          score_layer/
+├── ResultsLayer        results_layer/
 ├── HelpLayer           help_layer/
 └── SettingsWarning     settings_warning/
 ```
@@ -21,9 +22,10 @@ Lower in the tree is drawn on top.
 | Layer | Shows | Its part of the screen | Listens to |
 |---|---|---|---|
 | **MirrorLayer** | Rear-view mirror. Hidden while looking back with R3 | Top center, down to 86 px | `car.camera` |
-| **RaceLayer** | Time, lap, meters left, wrong way, minimap | Top left corner. Top center, from 90 to 150 px. Bottom left corner | `car.progress` |
+| **RaceLayer** | Countdown, time, lap, meters left, wrong way, missed checkpoint, minimap | Top left corner. Top center, from 90 to 270 px. Bottom left corner | `car.progress`, `car.race` |
 | **CarLayer** | Speed, the speed gained by drifting, revs, gear | Bottom right corner | `car` |
 | **ScoreLayer** | Points at risk, multiplier, level ring, spins, checkpoint points, total | Around the car, from 150 px down. Top right corner | `car`, `car.score` |
+| **ResultsLayer** | Time and score after the finish | Center, only after the finish | `car.race` |
 | **HelpLayer** | Controls, commands, data of the drift, version of the settings | Only after pressing H: left side above the minimap, right side from 130 px down, bottom center | `car`, `car.settings` |
 | **SettingsWarning** | Impossible values in `game_settings.tres` | Center, only when something is wrong | `car.settings` |
 

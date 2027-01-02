@@ -65,6 +65,12 @@ func _test_descents() -> void:
 		_check("without falling", _respawns == 0, _respawns)
 		_check("the car stays on the road, without jumping", in_air == 0, in_air)
 		_check("every checkpoint counts once, in order", _crossed == range(14), _crossed)
+		await _ticks(2)
+		var time := _car.race.get_time()
+		_check("the race is over, with its time", _car.race.get_state() == RaceRun.State.FINISHED and absf(time - ticks * TICK) < 0.3, [time, ticks * TICK])
+		await _seconds_until(func() -> bool: return absf(_speed) < 1.0)
+		_check("the car stops by itself on the road", _respawns == 0 and absf(_speed) < 1.0 and _get_offset() < 3200.0, [_get_offset(), _get_side()])
+		_check("the time stays", _car.race.get_time() == time)
 
 
 func _test_rock_is_solid() -> void:
@@ -104,11 +110,11 @@ func _test_race_data() -> void:
 	_check("the finish is 2976 m away", absf(_car.progress.get_remaining() - 2976.0) < 3.0, _car.progress.get_remaining())
 	_place(2960.0, 0.0, 0.0, 200.0)
 	await _seconds_until(func() -> bool: return _car.progress.get_remaining() <= 0.0)
-	var time := _car.progress.get_time()
-	await _ticks(20)
-	_check("the time stops at the finish", time > 0.0 and is_equal_approx(_car.progress.get_time(), time), [time, _car.progress.get_time()])
+	await _ticks(2)
+	_check("crossing it without the checkpoints doesn't count", _car.race.get_state() == RaceRun.State.RUNNING)
+	_check("and the screen says why", (_car.find_child("MissedLabel", true, false) as Label).visible)
 	await _go_to_start()
-	_check("and starts again with the race", _car.progress.get_time() < 1.0, _car.progress.get_time())
+	_check("the time starts again with the race", _car.race.get_time() < 1.0, _car.race.get_time())
 
 
 func _test_falls() -> void:

@@ -110,7 +110,7 @@ A, D / left stick: steer
 Space / left bumper (L1, LB or L): handbrake
 Steer + handbrake: drift (at {drift_min_speed} km/h or more). Let go to change sides
 Let go and pull again right away (at {spin_min_speed} km/h or more): short = half turn, long = full turn
-R / Share, View or - button: back to the start
+R / Share, View or - button: start the race over
 Right stick / arrows: look around a little
 Hold R3 (press the right stick) / hold B: look back
 1: plane    2: curved track    3: mountain    C: change car    H: hide this

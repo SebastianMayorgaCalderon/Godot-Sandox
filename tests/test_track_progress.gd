@@ -30,7 +30,7 @@ func _test_start() -> void:
 	await _restart()
 	_check("starts at 0 m of lap 1", _progress.get_lap() == 1 and absf(_progress.get_lap_distance()) < 0.5, _progress.get_lap_distance())
 	_check("the whole lap is left", absf(_progress.get_remaining() - _length) < 1.0, _progress.get_remaining())
-	_check("the time has just begun", _progress.get_time() < 1.0 and _get_label("TimeLabel").text.begins_with("00'00\""), _get_label("TimeLabel").text)
+	_check("the time has just begun", _car.race.get_time() < 1.0 and _get_label("TimeLabel").text.begins_with("00'00\""), _get_label("TimeLabel").text)
 	_check("the HUD shows it", _get_label("ProgressLabel").visible and "Lap 1" in _get_label("ProgressLabel").text, _get_label("ProgressLabel").text)
 
 

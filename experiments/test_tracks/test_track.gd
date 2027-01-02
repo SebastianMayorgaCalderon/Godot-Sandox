@@ -7,7 +7,7 @@ extends Node3D
 ##
 ## The scene needs a [code]%Start[/code] marker and a [code]%PlayerCar[/code].
 ## With a [Path3D] called [code]%Centerline[/code], cars know their lap and place on it,
-## and with a [CheckpointRoute] called [code]%Checkpoints[/code], they earn points there.
+## and race on it. With a [CheckpointRoute] called [code]%Checkpoints[/code], they earn points there.
 
 ## Key action -> track to open.
 const TRACKS: Dictionary[StringName, String] = {
@@ -26,12 +26,15 @@ const VEHICLES: Array[String] = [
 ## Stays chosen when going to another track. -1 = the one from the car's scene.
 static var _chosen_vehicle: int = -1
 
+@export_range(1, 20) var laps: int = 3 ## Of the race. Only on circuits.
+
 @onready var _start: Marker3D = %Start
 @onready var _car: PlayerCarController = %PlayerCar
 
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
+		_car.race.laps = laps
 		_car.progress.line = get_node_or_null("%Centerline")
 		_set_checkpoints(get_node_or_null("%Checkpoints"))
 		_car.reset_to(_start.global_transform)

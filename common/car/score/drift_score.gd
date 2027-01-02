@@ -35,6 +35,7 @@ var _at_risk: float = 0.0
 var _multiplier: int = 1
 var _total: int = 0
 var _was_drifting: bool = false
+var _is_closed: bool = false       ## After the finish nothing changes the score.
 var _paid_half_turns: int = 0      ## Of the current spin.
 var _spin_points: float = 0.0      ## Earned by the current spin.
 var _paid_ramps: Array[JumpRamp] = [] ## Each one pays once, until the score starts over.
@@ -46,12 +47,23 @@ func _ready() -> void:
 	car.drift_updated.connect(_on_drift_updated)
 	car.crashed.connect(_on_car_crashed)
 	car.teleported.connect(reset)
+	car.started_over.connect(_open)
 	car.jump_landed.connect(_on_jump_landed)
 	if car.checkpoints:
 		car.checkpoints.checkpoint_crossed.connect(_on_checkpoint_crossed)
 
 
+## The race is over: what is at risk becomes safe, and nothing else counts until
+## the race starts over.
+func close() -> void:
+	_bank()
+	_is_closed = true
+
+
+## Falling after the finish doesn't take the score away.
 func reset() -> void:
+	if _is_closed:
+		return
 	_at_risk = 0.0
 	_multiplier = 1
 	_total = 0
@@ -59,6 +71,11 @@ func reset() -> void:
 	_paid_half_turns = 0
 	_spin_points = 0.0
 	_paid_ramps.clear()
+
+
+func _open() -> void:
+	_is_closed = false
+	reset()
 
 
 func get_points_at_risk() -> float:
@@ -74,6 +91,9 @@ func get_total() -> int:
 
 
 func _on_drift_updated(is_drifting: bool, _slip_angle: float, _duration: float) -> void:
+	if _is_closed:
+		score_updated.emit(0.0, 1, _total)
+		return
 	# A spin lands and ends its drift at the same time, so its last half turn goes first.
 	_pay_half_turns()
 	# Before reading the level: some drifts end the chain too, and still earned theirs.
@@ -106,11 +126,13 @@ func _pay_half_turns() -> void:
 
 ## The faster the car goes, the more it earns.
 func _on_checkpoint_crossed(_index: int) -> void:
+	if _is_closed:
+		return
 	checkpoint_points_earned.emit(_earn(car.settings.points_per_checkpoint), _was_drifting)
 
 
 func _on_jump_landed(ramp: JumpRamp) -> void:
-	if ramp in _paid_ramps:
+	if _is_closed or ramp in _paid_ramps:
 		return
 	_paid_ramps.append(ramp)
 	jump_points_earned.emit(_earn(car.settings.points_per_jump), _was_drifting)

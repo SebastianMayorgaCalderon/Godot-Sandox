@@ -14,6 +14,7 @@ const CAN_BE_ZERO: Array[String] = [
 	"drift_min_speed", "drift_min_turn", "drift_min_angle", "drift_kick", "drift_steer_share",
 	"coast_drag", "handbrake_drag", "extra_speed_fade", "spin_min_speed",
 	"points_per_second", "points_per_half_turn", "points_per_checkpoint", "points_per_jump", "jump_boost", "shift_time", "gear_pull", "crash_angle", "wall_glide_angle", "respawn_speed",
+	"countdown_step",
 ]
 
 ## Shown on the debug HUD, to know which version is being played.
@@ -118,6 +119,10 @@ const CAN_BE_ZERO: Array[String] = [
 @export_custom(PROPERTY_HINT_NONE, "suffix:°") var wall_glide_angle: float
 ## Speed the car already has when it comes back to a checkpoint after a fall.
 @export_custom(PROPERTY_HINT_NONE, "suffix:km/h") var respawn_speed: float
+
+@export_group("Race")
+## Time of each number of the countdown: 3, 2, 1. Lower = less waiting. 0 = no countdown.
+@export_custom(PROPERTY_HINT_NONE, "suffix:s") var countdown_step: float
 
 
 ## Reads the file again, so a change can be tried without closing the game.

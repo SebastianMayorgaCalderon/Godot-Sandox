@@ -96,6 +96,8 @@ signal started_over
 @export var gravity: float = 24.0
 @export var tilt_response: float = 14.0      ## How fast the car lines up with a slope.
 
+@export var free_rev_response: float = 7.0   ## How fast the engine revs up while the car is held at the start.
+
 @export_group("UI")
 ## Optional. Moves the car when it goes over an edge.
 @export var fall: CarFall
@@ -107,12 +109,18 @@ signal started_over
 @export var progress: TrackProgress
 ## Optional. The checkpoints this car has to cross.
 @export var checkpoints: CheckpointProgress
+## Optional. The race this car is running.
+@export var race: RaceRun
 ## Optional. Where the player sees the car from.
 @export var camera: ChaseCamera
 ## Optional HUD to show for this car. Its root must extend [CarHud].
 ## Leave empty for cars that shouldn't show anything (e.g. AI cars).
 @export var hud_scene: PackedScene
 
+## Waiting for the race to start: the engine revs, but the car stays where it is.
+var is_held: bool = false
+
+var _free_revs: float = 0.0        ## Revs while it is held.
 var _gearbox: Gearbox
 var _speed: float = 0.0
 var _travel_yaw: float = 0.0       ## Direction of movement, in radians around Y.
@@ -148,6 +156,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if is_falling():
 		_follow_fall(delta)
+		return
+	if is_held:
+		_wait_for_start(delta)
 		return
 	var previous_speed := get_speed()
 	var commands := _read_commands()
@@ -189,6 +200,7 @@ func _appear_at(target: Transform3D, speed: float) -> void:
 		fall.stop()
 	global_transform = target
 	velocity = -global_basis.z * speed
+	_free_revs = 0.0
 	_speed = speed
 	_gearbox.reset(speed)
 	_travel_yaw = global_rotation.y
@@ -234,6 +246,8 @@ func get_max_speed() -> float:
 
 ## Revs of the engine, from 0 to 1.
 func get_revs() -> float:
+	if is_held:
+		return maxf(_free_revs, Gearbox.IDLE_REVS)
 	return _gearbox.get_revs(get_speed())
 
 
@@ -305,6 +319,13 @@ func _check_settings() -> void:
 	for problem in problems:
 		push_error("%s: %s" % [settings.resource_path, problem])
 	set_physics_process(problems.is_empty())
+
+
+func _wait_for_start(delta: float) -> void:
+	var commands := _read_commands()
+	_free_revs = lerpf(_free_revs, commands.throttle, 1.0 - exp(-free_rev_response * delta))
+	_move(delta) # Without speed, it only rests on the ground.
+	commands_applied.emit(commands)
 
 
 func _read_commands() -> CarCommands:

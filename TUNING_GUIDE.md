@@ -40,6 +40,7 @@ If a value is impossible, the car stays still and the screen says which one to f
 | Shortcuts to save more time | `jump_boost` | Higher |
 | The points to stay longer by the car | `points_wait_times` | Higher |
 | To get going faster after a fall | `respawn_speed` | Higher |
+| To wait less at the start | `countdown_step` | Lower |
 | More forgiving crashes | `crash_angle` | Higher |
 
 The lists are in level order. `drift_level_times` has four values: X2, X3, X9 and X20.

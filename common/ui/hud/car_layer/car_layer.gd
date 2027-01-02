@@ -16,13 +16,14 @@ var _car: PlayerCarController
 func bind_to_car(car: PlayerCarController) -> void:
 	_car = car
 	car.speed_changed.connect(_on_speed_changed)
+	# Every frame, because the engine also revs without moving.
+	car.commands_applied.connect(func(_commands: CarCommands) -> void: _rev_gauge.revs = car.get_revs())
 	car.drift_speed_updated.connect(_on_drift_speed_updated)
 	car.gear_changed.connect(_on_gear_changed)
 
 
 func _on_speed_changed(speed_mps: float) -> void:
 	_speed_label.text = str(roundi(absf(speed_mps) * MS_TO_KMH))
-	_rev_gauge.revs = _car.get_revs()
 	_gear_label.text = "R" if speed_mps < -0.5 else str(_car.get_gear())
 
 
